@@ -145,8 +145,9 @@ const Bridge = (function () {
   }
 
   function onSerialData(data) {
-    // Raw data arrives as string; forward untouched to the stream buffer.
-    Stream.feed(typeof data === 'string' ? data : String(data));
+    let str = typeof data === 'string' ? data : String(data);
+    if (str && !str.endsWith('.')) str += '.';
+    Stream.feed(str);
   }
 
   function connect() {
