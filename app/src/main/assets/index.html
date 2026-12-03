@@ -3,173 +3,634 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#04121f">
-<title>Radar Display System</title>
+<meta name="theme-color" content="#02060c">
+<title>Tactical Radar HUD — Mohammad Arshad</title>
 <style>
   :root {
-    --bg: #04121f;
-    --bg-panel: #071b2c;
-    --bg-panel-2: #0a2236;
-    --line: #12395a;
-    --green: #00ff9c;
-    --green-dim: #0a8f5f;
-    --amber: #ffb300;
-    --red: #ff4560;
-    --cyan: #33ccff;
-    --text: #cfe8dc;
-    --text-dim: #6e9a8a;
-    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --bg: #02060c;
+    --surface: rgba(8, 18, 30, 0.88);
+    --surface-2: rgba(13, 28, 46, 0.92);
+    --border: rgba(0, 255, 170, 0.18);
+    --border-bright: rgba(0, 255, 170, 0.48);
+    --emerald: #00ffaa;
+    --cyan: #00d4ff;
+    --amber: #ffb703;
+    --danger: #ff1e42;
+    --danger-glow: rgba(255, 30, 66, 0.35);
+    --text: #e2f5ee;
+    --muted: #6c8ea0;
+    --mono: "SFMono-Regular", Consolas, "Roboto Mono", Menlo, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
   html, body {
     margin: 0; padding: 0; height: 100%;
-    background: var(--bg); color: var(--text);
-    font-family: var(--mono); font-size: 14px;
-    overflow: hidden; touch-action: manipulation;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow: hidden;
+    touch-action: manipulation;
     overscroll-behavior: none;
+    user-select: none;
   }
-  #app { display: flex; flex-direction: column; height: 100dvh; }
 
-  /* ---------- Top status bar ---------- */
-  #topbar {
-    display: flex; align-items: center; gap: 8px;
+  /* Subtle tactical background grid */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 255, 170, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 170, 0.025) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Danger screen pulse overlay */
+  #danger-overlay {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    box-shadow: inset 0 0 0 0 transparent;
+    transition: box-shadow 0.2s ease;
+  }
+  body.alert-active #danger-overlay {
+    box-shadow: inset 0 0 42px 6px rgba(255, 30, 66, 0.45);
+    animation: dangerPulse 0.7s infinite alternate;
+  }
+  @keyframes dangerPulse {
+    from { box-shadow: inset 0 0 24px 3px rgba(255, 30, 66, 0.28); }
+    to   { box-shadow: inset 0 0 58px 8px rgba(255, 30, 66, 0.62); }
+  }
+
+  #app {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column;
+    height: 100dvh;
+  }
+
+  /* ================= TOP HUD BAR ================= */
+  #hud-top {
+    flex: 0 0 auto;
     padding: calc(6px + env(safe-area-inset-top)) 10px 6px 10px;
-    background: var(--bg-panel); border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(5, 13, 24, 0.98), rgba(4, 10, 18, 0.92));
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+
+  .hud-row-1 {
+    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 9px;
+    min-width: 0;
+  }
+  #conn-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 8px var(--danger);
     flex: 0 0 auto;
   }
-  #conn-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); flex: 0 0 auto; box-shadow: 0 0 8px var(--red); }
-  #conn-dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
-  #conn-dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-  #conn-state { font-weight: 700; letter-spacing: 1px; font-size: 13px; white-space: nowrap; }
-  #mode-badge {
-    margin-left: auto; padding: 3px 10px; border-radius: 4px;
-    font-size: 11px; font-weight: 700; letter-spacing: 1px;
-    border: 1px solid var(--red); color: var(--red);
-  }
-  #mode-badge.sim { border-color: var(--amber); color: var(--amber); }
-  #mode-badge.live { border-color: var(--green); color: var(--green); }
+  #conn-dot.ok { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+  #conn-dot.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 
-  /* ---------- Main area ---------- */
-  #main { flex: 1 1 auto; display: flex; min-height: 0; position: relative; }
-  #canvas-wrap { flex: 1 1 auto; position: relative; min-width: 0; }
+  #conn-state {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Quick top buttons */
+  .top-actions {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .hud-chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 28px; padding: 0 9px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono); font-size: 11px; font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .hud-chip:active { transform: scale(0.95); }
+
+  #btn-angle-mode {
+    border-color: rgba(0, 212, 255, 0.55);
+    color: var(--cyan);
+    background: rgba(0, 212, 255, 0.1);
+  }
+
+  #buzzer-pill {
+    border-color: rgba(0, 255, 170, 0.35);
+    color: var(--emerald);
+  }
+  #buzzer-pill.alert {
+    border-color: var(--danger);
+    color: #fff;
+    background: var(--danger);
+    box-shadow: 0 0 14px var(--danger-glow);
+    animation: flashBadge 0.45s infinite alternate;
+  }
+  @keyframes flashBadge {
+    from { opacity: 0.85; }
+    to   { opacity: 1; }
+  }
+
+  #btn-settings {
+    width: 30px; padding: 0;
+    border-color: var(--border-bright);
+    color: var(--emerald);
+    font-size: 14px;
+  }
+
+  /* Row 2: School branding + Watermark clickable strip */
+  .hud-row-2 {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: linear-gradient(90deg, rgba(0, 255, 170, 0.08), rgba(0, 212, 255, 0.05), rgba(0, 255, 170, 0.08));
+    border: 1px solid rgba(0, 255, 170, 0.22);
+    border-radius: 7px;
+    padding: 5px 9px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .hud-row-2:active {
+    background: rgba(0, 255, 170, 0.16);
+    border-color: var(--emerald);
+  }
+
+  .school-mini {
+    display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto;
+  }
+  .school-name-line {
+    font-family: var(--sans);
+    font-size: 11px; font-weight: 700;
+    color: #e9fff7;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .school-sub-line {
+    font-size: 9px; color: var(--cyan); letter-spacing: 0.7px;
+    display: flex; align-items: center; gap: 6px; margin-top: 1px;
+  }
+  .team-cta {
+    color: var(--emerald); font-weight: 800;
+    border: 1px solid rgba(0, 255, 170, 0.4);
+    border-radius: 4px; padding: 1px 5px; font-size: 8.5px;
+    background: rgba(0, 255, 170, 0.08);
+  }
+
+  .watermark-tag {
+    flex: 0 0 auto;
+    text-align: right;
+    border-left: 1px solid rgba(0, 255, 170, 0.22);
+    padding-left: 8px;
+  }
+  .wm-label {
+    font-size: 7.5px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase;
+  }
+  .wm-name {
+    font-size: 10px; font-weight: 800; color: var(--emerald);
+    letter-spacing: 0.7px; text-shadow: 0 0 8px rgba(0, 255, 170, 0.45);
+    white-space: nowrap;
+  }
+
+  /* ================= MAIN VIEWPORT ================= */
+  #main {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+    position: relative;
+  }
+
+  #canvas-wrap {
+    flex: 1 1 auto;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   #radar {
-    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
-  }
-  #canvas-hint {
-    position: absolute; top: 8px; left: 10px; font-size: 11px; color: var(--text-dim);
-    pointer-events: none; text-shadow: 0 1px 2px #000;
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
   }
 
-  /* ---------- Side panel (stats) ---------- */
-  #side {
-    flex: 0 0 200px; background: var(--bg-panel); border-left: 1px solid var(--line);
-    padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  /* Tactical corner brackets inside canvas */
+  .corner {
+    position: absolute; width: 14px; height: 14px;
+    border-color: rgba(0, 255, 170, 0.5); border-style: solid;
+    pointer-events: none; z-index: 2;
   }
-  .stat-card { background: var(--bg-panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
-  .stat-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
-  .stat-value { font-size: 17px; color: var(--green); font-weight: 700; margin-top: 2px; word-break: break-all; }
-  .stat-value.small { font-size: 12px; color: var(--text); font-weight: 400; }
-  #last-packet { font-size: 11px; }
+  body.alert-active .corner { border-color: var(--danger); }
+  .corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+  .corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+  .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+  .corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
 
-  /* ---------- Bottom control deck ---------- */
-  #controls {
-    flex: 0 0 auto; background: var(--bg-panel); border-top: 1px solid var(--line);
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+  #mode-pill-overlay {
+    position: absolute; top: 10px; left: 14px; z-index: 3;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px;
+    padding: 3px 7px; border-radius: 4px;
+    background: rgba(2, 8, 16, 0.78);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    pointer-events: none;
   }
-  #controls-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-  .btn {
-    flex: 0 0 auto; min-width: 84px; min-height: 44px;
-    background: var(--bg-panel-2); color: var(--text);
-    border: 1px solid var(--line); border-radius: 8px;
-    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 1px;
-    padding: 8px 12px; cursor: pointer; user-select: none;
-  }
-  .btn:active { background: #0e2f4a; }
-  .btn.primary { border-color: var(--green-dim); color: var(--green); }
-  .btn.danger { border-color: #7a2333; color: var(--red); }
-  .btn.toggle.on { border-color: var(--green); color: var(--green); background: rgba(0,255,156,.08); }
-  .btn.toggle.sim-on { border-color: var(--amber); color: var(--amber); background: rgba(255,179,0,.08); }
+  #mode-pill-overlay.live { border-color: var(--emerald); color: var(--emerald); }
+  #mode-pill-overlay.sim  { border-color: var(--amber); color: var(--amber); }
 
-  /* ---------- Config panel ---------- */
-  #config-panel, #diag-panel {
-    position: fixed; inset: 0; background: rgba(2,10,18,.92); z-index: 30;
-    display: none; flex-direction: column; padding: 12px;
+  #live-hint {
+    position: absolute; top: 10px; right: 14px; z-index: 3;
+    font-size: 9.5px; color: var(--cyan); letter-spacing: 0.6px;
+    background: rgba(2, 8, 16, 0.72);
+    padding: 3px 7px; border-radius: 4px;
+    border: 1px solid rgba(0, 212, 255, 0.22);
+    pointer-events: none;
   }
-  #config-panel.open, #diag-panel.open { display: flex; }
-  .panel-head { display: flex; align-items: center; margin-bottom: 10px; }
-  .panel-title { font-size: 15px; font-weight: 700; letter-spacing: 2px; color: var(--green); }
-  .panel-close { margin-left: auto; }
-  .panel-body { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; }
-  .cfg-row { display: flex; align-items: center; gap: 10px; background: var(--bg-panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
-  .cfg-label { flex: 1 1 auto; font-size: 12px; }
-  .cfg-label small { display: block; color: var(--text-dim); font-size: 10px; margin-top: 2px; }
-  .cfg-input, .cfg-select {
-    flex: 0 0 120px; min-height: 40px; background: var(--bg); color: var(--green);
-    border: 1px solid var(--line); border-radius: 6px; font-family: var(--mono); font-size: 14px; padding: 6px 8px;
-  }
-  .cfg-range { flex: 1 1 auto; accent-color: var(--green); min-height: 32px; }
-  .cfg-range-val { flex: 0 0 56px; text-align: right; color: var(--green); font-size: 14px; }
 
-  /* ---------- Diagnostics ---------- */
+  /* ================= TELEMETRY PANEL ================= */
+  #telemetry {
+    flex: 0 0 210px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-content: start;
+    gap: 6px;
+    overflow-y: auto;
+  }
+
+  .t-card {
+    background: var(--surface-2);
+    border: 1px solid rgba(0, 255, 170, 0.14);
+    border-radius: 7px;
+    padding: 6px 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .t-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2.5px;
+    background: var(--emerald); opacity: 0.6;
+  }
+  .t-card.cyan::before { background: var(--cyan); }
+  .t-card.alert-card {
+    border-color: var(--danger);
+    background: rgba(255, 30, 66, 0.14);
+  }
+  .t-card.alert-card::before { background: var(--danger); opacity: 1; }
+  .t-card.wide { grid-column: span 2; }
+
+  .t-label {
+    font-size: 9px; color: var(--muted); letter-spacing: 0.9px; text-transform: uppercase;
+  }
+  .t-val {
+    font-size: 16px; font-weight: 800; color: var(--emerald);
+    margin-top: 2px; line-height: 1.1;
+  }
+  .t-card.cyan .t-val { color: var(--cyan); }
+  .t-card.alert-card .t-val { color: var(--danger); text-shadow: 0 0 10px var(--danger-glow); }
+  .t-val.mono-sm { font-size: 11px; color: var(--text); font-weight: 600; word-break: break-all; }
+
+  /* ================= BOTTOM CONTROL DOCK ================= */
+  #dock {
+    flex: 0 0 auto;
+    background: rgba(4, 11, 20, 0.96);
+    border-top: 1px solid var(--border);
+    padding: 7px 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+  }
+
+  #dock-scroll {
+    display: flex; gap: 7px; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #dock-scroll::-webkit-scrollbar { display: none; }
+
+  .c-btn {
+    flex: 0 0 auto;
+    min-width: 78px; height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    font-family: var(--mono); font-size: 11px; font-weight: 800;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .c-btn:active { transform: scale(0.95); }
+  .c-btn.primary {
+    border-color: var(--emerald);
+    color: var(--emerald);
+    background: rgba(0, 255, 170, 0.1);
+  }
+  .c-btn.danger {
+    border-color: rgba(255, 30, 66, 0.65);
+    color: var(--danger);
+    background: rgba(255, 30, 66, 0.08);
+  }
+  .c-btn.amber-on {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(255, 183, 3, 0.14);
+  }
+  .c-btn.cyan-on {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0, 212, 255, 0.12);
+  }
+
+  /* ================= MODALS (TEAM, SETTINGS, LOGS) ================= */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(1, 5, 12, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    width: 100%; max-width: 520px; max-height: 88dvh;
+    background: #061220;
+    border: 1px solid var(--border-bright);
+    border-radius: 14px;
+    box-shadow: 0 0 36px rgba(0, 255, 170, 0.14);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px;
+    background: rgba(0, 255, 170, 0.06);
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title {
+    font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: var(--emerald);
+  }
+  .modal-close {
+    height: 30px; padding: 0 10px;
+    border-radius: 6px; background: rgba(255, 30, 66, 0.14);
+    border: 1px solid rgba(255, 30, 66, 0.5);
+    color: var(--danger); font-family: var(--mono);
+    font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+
+  .modal-body {
+    flex: 1 1 auto; overflow-y: auto;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  /* Team Modal specific */
+  .school-hero {
+    background: linear-gradient(135deg, rgba(0, 255, 170, 0.12), rgba(0, 212, 255, 0.08));
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: 1.5px;
+    color: var(--cyan); border: 1px solid rgba(0, 212, 255, 0.45);
+    border-radius: 999px; padding: 2px 10px; margin-bottom: 8px;
+  }
+  .hero-school {
+    font-family: var(--sans); font-size: 15px; font-weight: 800;
+    color: #fff; line-height: 1.35;
+  }
+  .hero-meta {
+    margin-top: 6px; font-size: 11px; color: var(--emerald); font-weight: 700;
+  }
+  .hero-project {
+    margin-top: 6px; font-size: 11px; color: var(--muted);
+  }
+
+  .section-cap {
+    font-size: 10px; font-weight: 800; letter-spacing: 1.4px;
+    color: var(--cyan); text-transform: uppercase;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+    padding-bottom: 4px; margin-top: 4px;
+  }
+
+  .member-list { display: flex; flex-direction: column; gap: 8px; }
+  .member-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .member-avatar {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: rgba(0, 255, 170, 0.14);
+    border: 1px solid var(--emerald);
+    color: var(--emerald);
+    font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto;
+  }
+  .member-info { flex: 1 1 auto; min-width: 0; }
+  .member-name { font-family: var(--sans); font-size: 13px; font-weight: 700; color: #fff; }
+  .member-role { font-size: 10.5px; color: var(--cyan); margin-top: 2px; }
+  .member-del {
+    background: rgba(255, 30, 66, 0.15); border: 1px solid rgba(255, 30, 66, 0.5);
+    color: var(--danger); border-radius: 6px;
+    width: 28px; height: 28px; font-weight: 800; cursor: pointer;
+    flex: 0 0 auto;
+  }
+
+  .modal-wm-footer {
+    text-align: center; font-size: 10px; color: var(--muted);
+    padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+  .modal-wm-footer strong { color: var(--emerald); }
+
+  /* Settings rows */
+  .set-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 9px 10px;
+  }
+  .set-row.col { flex-direction: column; align-items: stretch; gap: 6px; }
+  .set-label { font-size: 11.5px; font-weight: 700; color: var(--text); }
+  .set-label small { display: block; font-size: 9.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+
+  .set-input, .set-select {
+    background: #020810; color: var(--emerald);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 7px 9px; font-family: var(--mono); font-size: 12px;
+    min-width: 105px;
+  }
+  .set-row.col .set-input { width: 100%; font-family: var(--sans); }
+
+  .add-member-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .add-member-btn {
+    grid-column: span 2;
+    height: 36px; border-radius: 7px;
+    background: rgba(0, 255, 170, 0.16);
+    border: 1px solid var(--emerald);
+    color: var(--emerald); font-family: var(--mono);
+    font-size: 11px; font-weight: 800; letter-spacing: 1px; cursor: pointer;
+  }
+
+  /* Logs */
   #diag-log {
-    flex: 1 1 auto; overflow-y: auto; background: #020a12; border: 1px solid var(--line);
-    border-radius: 8px; padding: 8px; font-size: 11px; line-height: 1.5;
+    background: #02070e; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px;
+    min-height: 220px; max-height: 60dvh; overflow-y: auto;
+    font-size: 11px; line-height: 1.5;
   }
-  .diag-line { white-space: pre-wrap; word-break: break-all; }
-  .diag-line.err { color: var(--red); }
-  .diag-line.warn { color: var(--amber); }
-  .diag-line.info { color: var(--text-dim); }
+  .log-line.info { color: var(--muted); }
+  .log-line.warn { color: var(--amber); }
+  .log-line.err  { color: var(--danger); }
 
-  /* ---------- Landscape: move stats to right, controls stay bottom ---------- */
+  /* ================= PORTRAIT MOBILE LAYOUT ================= */
   @media (orientation: portrait) {
     #main { flex-direction: column; }
-    #side {
-      flex: 0 0 auto; border-left: none; border-top: 1px solid var(--line);
-      flex-direction: row; overflow-x: auto; overflow-y: hidden;
+    #telemetry {
+      flex: 0 0 auto;
+      border-left: none;
+      border-top: 1px solid var(--border);
+      display: flex; flex-direction: row;
+      overflow-x: auto; overflow-y: hidden;
+      padding: 6px 8px; gap: 6px;
+      scrollbar-width: none;
     }
-    .stat-card { flex: 0 0 132px; }
-  }
-  @media (max-width: 480px) {
-    #side { flex: 0 0 170px; }
-    .btn { min-width: 76px; }
+    #telemetry::-webkit-scrollbar { display: none; }
+    .t-card { flex: 0 0 104px; padding: 5px 8px; }
+    .t-card.wide { flex: 0 0 142px; }
+    .t-val { font-size: 15px; }
   }
 </style>
 </head>
 <body>
-<div id="app">
-  <div id="topbar">
-    <div id="conn-dot"></div>
-    <div id="conn-state">DISCONNECTED</div>
-    <div id="mode-badge">OFFLINE</div>
-  </div>
+<div id="danger-overlay"></div>
 
-  <div id="main">
+<div id="app">
+  <!-- TOP COMMAND HUD -->
+  <header id="hud-top">
+    <div class="hud-row-1">
+      <div class="status-pill">
+        <span id="conn-dot"></span>
+        <span id="conn-state">DISCONNECTED</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="hud-chip" id="btn-angle-mode" title="Toggle 180° / 360°">360°</button>
+        <button class="hud-chip" id="buzzer-pill" title="Buzzer Status / Mute">BZ: SAFE</button>
+        <button class="hud-chip" id="btn-settings" title="Settings">⚙</button>
+      </div>
+    </div>
+
+    <!-- CLICKABLE SCHOOL & TEAM BRANDING BAR -->
+    <div class="hud-row-2" id="btn-open-team">
+      <div class="school-mini">
+        <div class="school-name-line" id="bar-school-name">R.M. Gyan Dayini Inter College, Rajajipuram, Rajapur, Lakhimpur Kheri</div>
+        <div class="school-sub-line">
+          <span id="bar-class-name">Class 12-A</span>
+          <span>•</span>
+          <span class="team-cta">PROJECT TEAM ▾</span>
+        </div>
+      </div>
+      <div class="watermark-tag">
+        <div class="wm-label">Developed By</div>
+        <div class="wm-name" id="bar-watermark">Mohammad Arshad</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- RADAR VIEWPORT & TELEMETRY -->
+  <main id="main">
     <div id="canvas-wrap">
       <canvas id="radar"></canvas>
-      <div id="canvas-hint"></div>
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <div id="mode-pill-overlay">OFFLINE</div>
+      <div id="live-hint">AZ 000° | F:--- R:---</div>
     </div>
-    <div id="side"></div>
-  </div>
+    <aside id="telemetry"></aside>
+  </main>
 
-  <div id="controls">
-    <div id="controls-scroll"></div>
+  <!-- BOTTOM TACTICAL DOCK -->
+  <footer id="dock">
+    <div id="dock-scroll"></div>
+  </footer>
+</div>
+
+<!-- TEAM & SCHOOL MODAL -->
+<div class="modal-backdrop" id="team-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">SCIENCE PROJECT MANIFEST</div>
+      <button class="modal-close" id="team-close">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div class="school-hero">
+        <div class="hero-badge">SCIENCE EXHIBITION MODEL</div>
+        <div class="hero-school" id="modal-school-name"></div>
+        <div class="hero-meta" id="modal-class-name"></div>
+        <div class="hero-project" id="modal-project-title"></div>
+      </div>
+
+      <div class="section-cap">PROJECT TEAM MEMBERS</div>
+      <div class="member-list" id="modal-member-list"></div>
+
+      <button class="add-member-btn" id="team-goto-settings">+ EDIT / ADD MEMBERS IN SETTINGS</button>
+
+      <div class="modal-wm-footer">
+        System UI &amp; Bridge Engineered by <strong id="modal-watermark">Mohammad Arshad</strong>
+      </div>
+    </div>
   </div>
 </div>
 
-<div id="config-panel">
-  <div class="panel-head">
-    <div class="panel-title">CONFIGURATION</div>
-    <button class="btn panel-close" id="cfg-close">CLOSE</button>
+<!-- SETTINGS MODAL -->
+<div class="modal-backdrop" id="settings-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">SYSTEM CONFIGURATION</div>
+      <button class="modal-close" id="settings-close">SAVE &amp; CLOSE</button>
+    </div>
+    <div class="modal-body" id="settings-body"></div>
   </div>
-  <div class="panel-body" id="cfg-body"></div>
 </div>
 
-<div id="diag-panel">
-  <div class="panel-head">
-    <div class="panel-title">DIAGNOSTICS</div>
-    <button class="btn panel-close" id="diag-close">CLOSE</button>
+<!-- DIAGNOSTICS LOG MODAL -->
+<div class="modal-backdrop" id="diag-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">SYSTEM DIAGNOSTICS</div>
+      <button class="modal-close" id="diag-close">CLOSE</button>
+    </div>
+    <div class="modal-body">
+      <div id="diag-log"></div>
+    </div>
   </div>
-  <div id="diag-log"></div>
 </div>
 
 <script src="app.js"></script>
