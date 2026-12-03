@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arduino / Genuino -->
+    <usb-device vendor-id="9025" />   <!-- 0x2341 -->
+    <usb-device vendor-id="10755" />  <!-- 0x2A03 Arduino.org -->
+    <!-- CH340 / CH341 clones -->
+    <usb-device vendor-id="6790" />   <!-- 0x1A86 -->
+    <!-- Silicon Labs CP210x -->
+    <usb-device vendor-id="4292" />   <!-- 0x10C4 -->
+    <!-- FTDI -->
+    <usb-device vendor-id="1027" />   <!-- 0x0403 -->
+    <!-- Teensy / generic -->
+    <usb-device vendor-id="5824" />   <!-- 0x16C0 -->
+</resources>
