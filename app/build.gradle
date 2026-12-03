@@ -29,6 +29,5 @@ android {
 
 dependencies {
     implementation "androidx.appcompat:appcompat:1.7.0"
-    // USB serial driver collection: CDC-ACM (Uno/Mega), CH340, CP210x, FTDI
-    implementation "com.github.felHR85:usb-serial:3.5.0"
+    implementation "com.github.felHR85:UsbSerial:6.1.0"
 }
