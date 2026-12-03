@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04121f">
+<title>Radar Display System</title>
+<style>
+  :root {
+    --bg: #04121f;
+    --bg-panel: #071b2c;
+    --bg-panel-2: #0a2236;
+    --line: #12395a;
+    --green: #00ff9c;
+    --green-dim: #0a8f5f;
+    --amber: #ffb300;
+    --red: #ff4560;
+    --cyan: #33ccff;
+    --text: #cfe8dc;
+    --text-dim: #6e9a8a;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--mono); font-size: 14px;
+    overflow: hidden; touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+  #app { display: flex; flex-direction: column; height: 100dvh; }
+
+  /* ---------- Top status bar ---------- */
+  #topbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: calc(6px + env(safe-area-inset-top)) 10px 6px 10px;
+    background: var(--bg-panel); border-bottom: 1px solid var(--line);
+    flex: 0 0 auto;
+  }
+  #conn-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); flex: 0 0 auto; box-shadow: 0 0 8px var(--red); }
+  #conn-dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  #conn-dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  #conn-state { font-weight: 700; letter-spacing: 1px; font-size: 13px; white-space: nowrap; }
+  #mode-badge {
+    margin-left: auto; padding: 3px 10px; border-radius: 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    border: 1px solid var(--red); color: var(--red);
+  }
+  #mode-badge.sim { border-color: var(--amber); color: var(--amber); }
+  #mode-badge.live { border-color: var(--green); color: var(--green); }
+
+  /* ---------- Main area ---------- */
+  #main { flex: 1 1 auto; display: flex; min-height: 0; position: relative; }
+  #canvas-wrap { flex: 1 1 auto; position: relative; min-width: 0; }
+  #radar {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #canvas-hint {
+    position: absolute; top: 8px; left: 10px; font-size: 11px; color: var(--text-dim);
+    pointer-events: none; text-shadow: 0 1px 2px #000;
+  }
+
+  /* ---------- Side panel (stats) ---------- */
+  #side {
+    flex: 0 0 200px; background: var(--bg-panel); border-left: 1px solid var(--line);
+    padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  }
+  .stat-card { background: var(--bg-panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .stat-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+  .stat-value { font-size: 17px; color: var(--green); font-weight: 700; margin-top: 2px; word-break: break-all; }
+  .stat-value.small { font-size: 12px; color: var(--text); font-weight: 400; }
+  #last-packet { font-size: 11px; }
+
+  /* ---------- Bottom control deck ---------- */
+  #controls {
+    flex: 0 0 auto; background: var(--bg-panel); border-top: 1px solid var(--line);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+  }
+  #controls-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .btn {
+    flex: 0 0 auto; min-width: 84px; min-height: 44px;
+    background: var(--bg-panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    padding: 8px 12px; cursor: pointer; user-select: none;
+  }
+  .btn:active { background: #0e2f4a; }
+  .btn.primary { border-color: var(--green-dim); color: var(--green); }
+  .btn.danger { border-color: #7a2333; color: var(--red); }
+  .btn.toggle.on { border-color: var(--green); color: var(--green); background: rgba(0,255,156,.08); }
+  .btn.toggle.sim-on { border-color: var(--amber); color: var(--amber); background: rgba(255,179,0,.08); }
+
+  /* ---------- Config panel ---------- */
+  #config-panel, #diag-panel {
+    position: fixed; inset: 0; background: rgba(2,10,18,.92); z-index: 30;
+    display: none; flex-direction: column; padding: 12px;
+  }
+  #config-panel.open, #diag-panel.open { display: flex; }
+  .panel-head { display: flex; align-items: center; margin-bottom: 10px; }
+  .panel-title { font-size: 15px; font-weight: 700; letter-spacing: 2px; color: var(--green); }
+  .panel-close { margin-left: auto; }
+  .panel-body { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; }
+  .cfg-row { display: flex; align-items: center; gap: 10px; background: var(--bg-panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .cfg-label { flex: 1 1 auto; font-size: 12px; }
+  .cfg-label small { display: block; color: var(--text-dim); font-size: 10px; margin-top: 2px; }
+  .cfg-input, .cfg-select {
+    flex: 0 0 120px; min-height: 40px; background: var(--bg); color: var(--green);
+    border: 1px solid var(--line); border-radius: 6px; font-family: var(--mono); font-size: 14px; padding: 6px 8px;
+  }
+  .cfg-range { flex: 1 1 auto; accent-color: var(--green); min-height: 32px; }
+  .cfg-range-val { flex: 0 0 56px; text-align: right; color: var(--green); font-size: 14px; }
+
+  /* ---------- Diagnostics ---------- */
+  #diag-log {
+    flex: 1 1 auto; overflow-y: auto; background: #020a12; border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px; font-size: 11px; line-height: 1.5;
+  }
+  .diag-line { white-space: pre-wrap; word-break: break-all; }
+  .diag-line.err { color: var(--red); }
+  .diag-line.warn { color: var(--amber); }
+  .diag-line.info { color: var(--text-dim); }
+
+  /* ---------- Landscape: move stats to right, controls stay bottom ---------- */
+  @media (orientation: portrait) {
+    #main { flex-direction: column; }
+    #side {
+      flex: 0 0 auto; border-left: none; border-top: 1px solid var(--line);
+      flex-direction: row; overflow-x: auto; overflow-y: hidden;
+    }
+    .stat-card { flex: 0 0 132px; }
+  }
+  @media (max-width: 480px) {
+    #side { flex: 0 0 170px; }
+    .btn { min-width: 76px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div id="conn-dot"></div>
+    <div id="conn-state">DISCONNECTED</div>
+    <div id="mode-badge">OFFLINE</div>
+  </div>
+
+  <div id="main">
+    <div id="canvas-wrap">
+      <canvas id="radar"></canvas>
+      <div id="canvas-hint"></div>
+    </div>
+    <div id="side"></div>
+  </div>
+
+  <div id="controls">
+    <div id="controls-scroll"></div>
+  </div>
+</div>
+
+<div id="config-panel">
+  <div class="panel-head">
+    <div class="panel-title">CONFIGURATION</div>
+    <button class="btn panel-close" id="cfg-close">CLOSE</button>
+  </div>
+  <div class="panel-body" id="cfg-body"></div>
+</div>
+
+<div id="diag-panel">
+  <div class="panel-head">
+    <div class="panel-title">DIAGNOSTICS</div>
+    <button class="btn panel-close" id="diag-close">CLOSE</button>
+  </div>
+  <div id="diag-log"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
