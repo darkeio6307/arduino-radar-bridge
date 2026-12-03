@@ -1,33 +1,39 @@
 /* =========================================================================
- * TACTICAL RADAR HUD SYSTEM — app.js (Ultra Pro Edition)
- * Engineered by Mohammad Arshad
+ * TACTICAL RADAR HUD SYSTEM — app.js (Ultra Pro Max Edition)
+ * Permanent Author Credit: Mohammad Arshad (Locked)
  * Arduino Serial Protocol (UNCHANGED): "ANGLE,VALUE1,VALUE2."
  * ========================================================================= */
 (function () {
 'use strict';
 
-const STORAGE_KEY = 'radar_hud_arshad_v2';
+// Permanently locked developer identity (non-editable)
+const LOCKED_AUTHOR = Object.freeze('Mohammad Arshad');
+const STORAGE_KEY = 'radar_hud_arshad_v3';
+
+/* ============================== SVG ICONS ============================== */
+const ICONS = {
+  buzzerOn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`,
+  buzzerAlert: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  buzzerMuted: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`
+};
 
 /* ============================== DEFAULT CONFIG ========================= */
 const DEFAULT_CONFIG = {
   baudRate: 9600,
-  maxRange: 400,
+  maxRange: 400,               // 400 cm max range
   minValidValue: 1,
-  maxValidValue: 400,
   angleMode: 360,              // 360 or 180
-  dualSensor: true,            // true = V1 at angle, V2 at (angle+180)%360
-  buzzerThreshold: 40,         // cm — triggers buzzer alert when <= this
+  dualSensor: true,            // V1 Front, V2 Rear (angle+180)
+  buzzerThreshold: 25,         // 25 cm buzzer limit
   buzzerSource: 'both',        // 'both' | 'v1' | 'v2'
-  buzzerAudio: true,           // phone speaker tactical beep
-  filterStrength: 1,           // 0..3
+  buzzerAudio: true,           // Phone tactical beep
   targetLifetimeMs: 3600,
-  trailLifetimeMs: 4500,
+  trailLifetimeMs: 4200,
   sweepSmoothing: 0.35,
   gridRings: 4,
   schoolName: 'R.M. Gyan Dayini Inter College, Rajajipuram, Rajapur, Lakhimpur Kheri',
   className: 'Class 12-A',
-  projectTitle: 'Arduino Dual-Sensor Tactical Radar & Alert System',
-  watermarkName: 'Mohammad Arshad',
+  projectTitle: 'Arduino Dual-Sensor Ultrasonic Radar & Buzzer Alert System',
   members: [
     { name: 'Mohammad Arshad', role: 'Lead Developer, UI & Hardware' }
   ]
@@ -37,24 +43,21 @@ function loadConfig() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-    const saved = JSON.parse(raw);
-    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), saved);
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), JSON.parse(raw));
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
   }
 }
 
 function saveConfig() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(CONFIG));
-  } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(CONFIG)); } catch (e) {}
 }
 
 const CONFIG = loadConfig();
 
 /* ============================== STATE ================================== */
 const State = {
-  conn: 'DISCONNECTED',
+  conn: 'READY',
   mode: 'OFFLINE',             // OFFLINE | LIVE | SIM
   running: false,
   paused: false,
@@ -70,6 +73,7 @@ const State = {
   value1: 400,
   value2: 400,
   buzzerActive: false,
+  buzzerMinDist: 400,
   buzzerLastTrigger: 0,
   bridgeAvailable: false
 };
@@ -132,9 +136,8 @@ const BuzzerSound = (function () {
   function trigger(distance) {
     if (!CONFIG.buzzerAudio) return;
     const now = Date.now();
-    // Closer object = faster beep cadence (140ms to 380ms)
-    const ratio = Math.max(0.2, Math.min(1, distance / Math.max(1, CONFIG.buzzerThreshold)));
-    const interval = 130 + ratio * 240;
+    const ratio = Math.max(0.15, Math.min(1, distance / Math.max(1, CONFIG.buzzerThreshold)));
+    const interval = 120 + ratio * 220;
     if (now - lastBeep < interval) return;
     lastBeep = now;
 
@@ -144,13 +147,13 @@ const BuzzerSound = (function () {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(1150 + (1 - ratio) * 550, ctx.currentTime);
-      gain.gain.setValueAtTime(0.11, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.085);
+      osc.frequency.setValueAtTime(1250 + (1 - ratio) * 600, ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + 0.09);
+      osc.stop(ctx.currentTime + 0.085);
     } catch (e) {}
   }
 
@@ -181,15 +184,15 @@ const Bridge = (function () {
     BuzzerSound.unlock();
     if (!available()) {
       setConn('BRIDGE N/A');
-      Diagnostics.err('Android RadarBridge not found. Use SIMULATION mode in browser.');
+      Diagnostics.err('Android USB Bridge not detected. Tap SIMULATE to test UI.');
       return false;
     }
     if (State.mode === 'SIM') Simulation.stop();
     setConn('CONNECTING');
-    Diagnostics.info('Connecting USB @ ' + CONFIG.baudRate + ' baud...');
+    Diagnostics.info('Opening USB serial @ ' + CONFIG.baudRate + ' baud...');
     try {
       const res = native.connect(CONFIG.baudRate);
-      Diagnostics.info('Bridge response: ' + res);
+      Diagnostics.info('Bridge: ' + res);
       if (res === 'CONNECTED' || res === 'RECEIVING') {
         State.mode = 'LIVE';
         State.running = true;
@@ -204,7 +207,7 @@ const Bridge = (function () {
       return false;
     } catch (e) {
       setConn('USB ERROR');
-      Diagnostics.err('Bridge exception: ' + e.message);
+      Diagnostics.err('Bridge error: ' + e.message);
       return false;
     }
   }
@@ -230,7 +233,7 @@ const Bridge = (function () {
       try {
         const st = native.state();
         if (st === 'DISCONNECTED UNEXPECTEDLY') {
-          Diagnostics.err('USB disconnected unexpectedly.');
+          Diagnostics.err('USB cable detached.');
           disconnect('USB DETACHED');
         }
       } catch (e) {}
@@ -252,7 +255,7 @@ const Bridge = (function () {
       Diagnostics.info('Android USB Bridge ready.');
       setConn('READY');
     } else {
-      Diagnostics.warn('Browser preview mode — tap SIM to test radar.');
+      Diagnostics.warn('Browser preview mode — tap SIMULATE.');
       setConn('PREVIEW');
     }
   }
@@ -287,10 +290,7 @@ const Parser = (function () {
 
     const s = raw.trim();
     const parts = s.split(',');
-    if (parts.length < 2 || parts.length > 6) {
-      State.packetsInvalid++;
-      return;
-    }
+    if (parts.length < 2 || parts.length > 6) { State.packetsInvalid++; return; }
 
     const nums = [];
     for (let i = 0; i < parts.length; i++) {
@@ -329,13 +329,11 @@ const Engine = (function () {
   const targets = new Map();
 
   function normAngle(a) {
-    const span = CONFIG.angleMode === 180 ? 180 : 360;
-    if (span === 180) return Math.max(0, Math.min(180, a));
+    if (CONFIG.angleMode === 180) return Math.max(0, Math.min(180, a));
     return ((a % 360) + 360) % 360;
   }
 
   function recordTarget(sensorTag, angleDeg, dist, now) {
-    // Only plot actual detections inside maxRange (ignore open-space max readings like 400)
     if (dist < CONFIG.minValidValue || dist >= CONFIG.maxRange - 1) return;
     const a = normAngle(angleDeg);
     const bin = sensorTag + '_' + Math.round(a / 3);
@@ -346,7 +344,7 @@ const Engine = (function () {
       t = { sensor: sensorTag, angle: a, dist, t: now, danger: isDanger, trail: [] };
       targets.set(bin, t);
     } else {
-      t.dist = t.dist * 0.45 + dist * 0.55;
+      t.dist = t.dist * 0.4 + dist * 0.6;
       t.angle = a;
       t.t = now;
       t.danger = isDanger;
@@ -355,7 +353,7 @@ const Engine = (function () {
     const last = t.trail[t.trail.length - 1];
     if (!last || now - last.t > 120) {
       t.trail.push({ angle: a, dist: t.dist, t: now });
-      if (t.trail.length > 16) t.trail.shift();
+      if (t.trail.length > 14) t.trail.shift();
     }
   }
 
@@ -363,7 +361,7 @@ const Engine = (function () {
     const v1Hit = v1 >= CONFIG.minValidValue && v1 <= CONFIG.buzzerThreshold;
     const v2Hit = v2 >= CONFIG.minValidValue && v2 <= CONFIG.buzzerThreshold;
     let triggered = false;
-    let minDist = CONFIG.buzzerThreshold;
+    let minDist = CONFIG.maxRange;
 
     if (CONFIG.buzzerSource === 'both') {
       triggered = v1Hit || v2Hit;
@@ -371,15 +369,14 @@ const Engine = (function () {
       else if (v1Hit) minDist = v1;
       else if (v2Hit) minDist = v2;
     } else if (CONFIG.buzzerSource === 'v1') {
-      triggered = v1Hit;
-      minDist = v1;
+      triggered = v1Hit; minDist = v1;
     } else {
-      triggered = v2Hit;
-      minDist = v2;
+      triggered = v2Hit; minDist = v2;
     }
 
     if (triggered) {
       State.buzzerActive = true;
+      State.buzzerMinDist = Math.round(minDist);
       State.buzzerLastTrigger = now;
       BuzzerSound.trigger(minDist);
     } else if (now - State.buzzerLastTrigger > 450) {
@@ -437,17 +434,13 @@ const Engine = (function () {
     return c;
   }
 
-  // Unified coordinate mapper for 180° Semi-Circle & 360° Full Circle
   function angleToXY(angleDeg, radius) {
     if (CONFIG.angleMode === 180) {
-      // 0° = right, 90° = straight up, 180° = left
       const rad = -angleDeg * DEG2RAD;
       return { x: Math.cos(rad) * radius, y: Math.sin(rad) * radius };
-    } else {
-      // 0° = straight up, clockwise
-      const rad = (angleDeg - 90) * DEG2RAD;
-      return { x: Math.cos(rad) * radius, y: Math.sin(rad) * radius };
     }
+    const rad = (angleDeg - 90) * DEG2RAD;
+    return { x: Math.cos(rad) * radius, y: Math.sin(rad) * radius };
   }
 
   return {
@@ -457,7 +450,7 @@ const Engine = (function () {
   };
 })();
 
-/* ============================== TACTICAL CANVAS RENDERER =============== */
+/* ============================== ULTRA PRO CANVAS RENDERER ============== */
 const Renderer = (function () {
   let canvas, ctx, dpr = 1, W = 0, H = 0, rafId = null;
 
@@ -493,121 +486,121 @@ const Renderer = (function () {
     ctx.clearRect(0, 0, W, H);
     const is180 = CONFIG.angleMode === 180;
     const cx = W / 2;
-    const cy = is180 ? H - 34 : H / 2;
+    const cy = is180 ? H - 58 : H / 2;
     const R = is180
-      ? Math.max(40, Math.min(W / 2 - 22, H - 64))
-      : Math.max(40, Math.min(W, H) / 2 - 26);
+      ? Math.max(60, Math.min(W / 2 - 22, H - 102))
+      : Math.max(60, Math.min(W, H) / 2 - 22);
 
-    const primaryColor = State.buzzerActive ? '255, 30, 66' : '0, 255, 170';
+    const rgb = State.buzzerActive ? '255, 30, 66' : '0, 255, 178';
 
-    // Radar Scope Backdrop
-    const bgGrad = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
-    bgGrad.addColorStop(0, State.buzzerActive ? 'rgba(55, 8, 20, 0.72)' : 'rgba(6, 36, 48, 0.72)');
-    bgGrad.addColorStop(1, 'rgba(2, 8, 16, 0.92)');
-
-    ctx.fillStyle = bgGrad;
+    // Outer Ambient Radar Aura
+    const aura = ctx.createRadialGradient(cx, cy, R * 0.75, cx, cy, R * 1.15);
+    aura.addColorStop(0, `rgba(${rgb}, 0.14)`);
+    aura.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = aura;
     ctx.beginPath();
-    if (is180) {
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, R, Math.PI, Math.PI * 2);
-      ctx.closePath();
-    } else {
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    }
+    if (is180) { ctx.moveTo(cx, cy); ctx.arc(cx, cy, R * 1.15, Math.PI, Math.PI * 2); ctx.closePath(); }
+    else { ctx.arc(cx, cy, R * 1.15, 0, Math.PI * 2); }
     ctx.fill();
 
-    // Danger Zone Inner Circle (Buzzer Threshold Ring!)
-    const bzR = Math.min(R, R * (CONFIG.buzzerThreshold / CONFIG.maxRange));
-    if (bzR > 4) {
-      ctx.fillStyle = State.buzzerActive ? 'rgba(255, 30, 66, 0.16)' : 'rgba(255, 30, 66, 0.06)';
-      ctx.beginPath();
-      if (is180) {
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, bzR, Math.PI, Math.PI * 2);
-        ctx.closePath();
-      } else {
-        ctx.arc(cx, cy, bzR, 0, Math.PI * 2);
-      }
-      ctx.fill();
+    // Inner Tactical Scope Fill
+    const bg = ctx.createRadialGradient(cx, cy, R * 0.04, cx, cy, R);
+    bg.addColorStop(0, State.buzzerActive ? 'rgba(65, 8, 22, 0.85)' : 'rgba(6, 42, 54, 0.82)');
+    bg.addColorStop(0.7, 'rgba(3, 18, 28, 0.92)');
+    bg.addColorStop(1, 'rgba(1, 7, 14, 0.98)');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    if (is180) { ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, Math.PI, Math.PI * 2); ctx.closePath(); }
+    else { ctx.arc(cx, cy, R, 0, Math.PI * 2); }
+    ctx.fill();
 
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = State.buzzerActive ? 'rgba(255, 30, 66, 0.9)' : 'rgba(255, 30, 66, 0.42)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      if (is180) ctx.arc(cx, cy, bzR, Math.PI, Math.PI * 2);
-      else ctx.arc(cx, cy, bzR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+    // 25 cm Buzzer Danger Zone Core
+    const bzR = Math.max(14, Math.min(R, R * (CONFIG.buzzerThreshold / CONFIG.maxRange)));
+    ctx.fillStyle = State.buzzerActive ? 'rgba(255, 30, 66, 0.28)' : 'rgba(255, 30, 66, 0.1)';
+    ctx.beginPath();
+    if (is180) { ctx.moveTo(cx, cy); ctx.arc(cx, cy, bzR, Math.PI, Math.PI * 2); ctx.closePath(); }
+    else { ctx.arc(cx, cy, bzR, 0, Math.PI * 2); }
+    ctx.fill();
 
-    drawGrid(cx, cy, R, is180, primaryColor);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = State.buzzerActive ? 'rgba(255, 75, 105, 0.98)' : 'rgba(255, 30, 66, 0.6)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    if (is180) ctx.arc(cx, cy, bzR, Math.PI, Math.PI * 2);
+    else ctx.arc(cx, cy, bzR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    drawGrid(cx, cy, R, is180, rgb);
     drawTargets(cx, cy, R, now);
     if (State.mode === 'LIVE' || State.mode === 'SIM') {
-      drawSweep(cx, cy, R, is180, primaryColor);
+      drawSweep(cx, cy, R, is180, rgb);
     }
-    drawCenterHub(cx, cy, primaryColor);
+    drawCenterHub(cx, cy, rgb, now);
     drawBottomHud(cx, cy, R, is180);
   }
 
   function drawGrid(cx, cy, R, is180, rgb) {
     const rings = CONFIG.gridRings;
-    ctx.lineWidth = 1;
     for (let i = 1; i <= rings; i++) {
       const rr = (R * i) / rings;
-      ctx.strokeStyle = i === rings ? `rgba(${rgb}, 0.45)` : `rgba(${rgb}, 0.16)`;
+      ctx.lineWidth = i === rings ? 1.8 : 1;
+      ctx.strokeStyle = i === rings ? `rgba(${rgb}, 0.65)` : `rgba(${rgb}, 0.16)`;
       ctx.beginPath();
       if (is180) ctx.arc(cx, cy, rr, Math.PI, Math.PI * 2);
       else ctx.arc(cx, cy, rr, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Range distance labels
-      ctx.fillStyle = `rgba(${rgb}, 0.65)`;
-      ctx.font = '9px monospace';
+      // Clear "cm" range pill labels
+      const distTxt = Math.round((CONFIG.maxRange * i) / rings) + ' cm';
+      ctx.font = '700 9px monospace';
+      ctx.fillStyle = `rgba(${rgb}, 0.78)`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(Math.round((CONFIG.maxRange * i) / rings) + 'cm', cx + 4, cy - rr + 8);
+      ctx.fillText(distTxt, cx + 5, cy - rr + 9);
     }
 
-    // Outer degree ticks
+    // Outer Compass Bezel Ticks
     const maxDeg = is180 ? 180 : 360;
     for (let a = 0; a <= maxDeg; a += 5) {
       if (!is180 && a === 360) continue;
       const major = a % 30 === 0;
       const mid = a % 15 === 0;
-      const inner = R - (major ? 9 : mid ? 5 : 3);
+      const inner = R - (major ? 10 : mid ? 6 : 3);
       const p1 = Engine.angleToXY(a, inner);
       const p2 = Engine.angleToXY(a, R);
-      ctx.strokeStyle = major ? `rgba(${rgb}, 0.55)` : `rgba(${rgb}, 0.2)`;
+      ctx.lineWidth = major ? 1.4 : 0.9;
+      ctx.strokeStyle = major ? `rgba(${rgb}, 0.7)` : `rgba(${rgb}, 0.22)`;
       ctx.beginPath();
       ctx.moveTo(cx + p1.x, cy + p1.y);
       ctx.lineTo(cx + p2.x, cy + p2.y);
       ctx.stroke();
     }
 
-    // Radial spokes + Angle numbers
+    // Spokes & Degree Labels
     const step = is180 ? 30 : 45;
     for (let a = 0; a <= maxDeg; a += step) {
       if (!is180 && a === 360) continue;
       const p = Engine.angleToXY(a, R);
-      ctx.strokeStyle = `rgba(${rgb}, 0.14)`;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${rgb}, 0.13)`;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.lineTo(cx + p.x, cy + p.y);
       ctx.stroke();
 
-      const lp = Engine.angleToXY(a, R + 13);
-      ctx.fillStyle = 'rgba(155, 200, 215, 0.85)';
-      ctx.font = '700 9.5px monospace';
+      const lp = Engine.angleToXY(a, R + 12);
+      ctx.fillStyle = 'rgba(175, 222, 238, 0.9)';
+      ctx.font = '800 9.5px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(a + '°', cx + lp.x, cy + lp.y);
     }
 
-    // Base line for 180 mode
     if (is180) {
-      ctx.strokeStyle = `rgba(${rgb}, 0.55)`;
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = `rgba(${rgb}, 0.7)`;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(cx - R, cy);
       ctx.lineTo(cx + R, cy);
@@ -617,15 +610,13 @@ const Renderer = (function () {
 
   function drawSweep(cx, cy, R, is180, rgb) {
     const a = Engine.sweepAngle;
-
-    // Smooth tactical phosphor trail using layered wedges (works on all Android WebViews)
-    const trailArc = is180 ? 28 : 42;
-    const steps = 14;
+    const trailArc = is180 ? 32 : 48;
+    const steps = 16;
     for (let i = 0; i < steps; i++) {
       const a1 = a - (trailArc * i) / steps;
       const a2 = a - (trailArc * (i + 1)) / steps;
       if (is180 && (a1 < 0 || a2 < 0)) continue;
-      const alpha = (1 - i / steps) * 0.22;
+      const alpha = (1 - i / steps) * 0.26;
       const p1 = Engine.angleToXY(a1, R);
       const p2 = Engine.angleToXY(a2, R);
       ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
@@ -637,19 +628,23 @@ const Renderer = (function () {
       ctx.fill();
     }
 
-    // Main laser beam
+    // Main Glowing Beam
     const head = Engine.angleToXY(a, R);
-    ctx.strokeStyle = `rgba(${rgb}, 0.96)`;
-    ctx.lineWidth = 2.2;
+    ctx.save();
+    ctx.shadowColor = `rgba(${rgb}, 0.9)`;
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = `rgba(${rgb}, 1)`;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + head.x, cy + head.y);
     ctx.stroke();
+    ctx.restore();
 
-    // Dual-sensor back beam in 360 mode
+    // Rear Sensor Beam (360° dual mode)
     if (!is180 && CONFIG.dualSensor) {
       const rear = Engine.angleToXY((a + 180) % 360, R);
-      ctx.strokeStyle = 'rgba(0, 212, 255, 0.55)';
+      ctx.strokeStyle = 'rgba(0, 217, 255, 0.58)';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
@@ -659,10 +654,9 @@ const Renderer = (function () {
       ctx.setLineDash([]);
     }
 
-    // Glowing tip
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(cx + head.x, cy + head.y, 3, 0, Math.PI * 2);
+    ctx.arc(cx + head.x, cy + head.y, 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -670,78 +664,97 @@ const Renderer = (function () {
     for (const t of Engine.targets.values()) {
       const age = now - t.t;
       if (age > CONFIG.targetLifetimeMs) continue;
-      const fade = Math.max(0.08, 1 - age / CONFIG.targetLifetimeMs);
+      const fade = Math.max(0.1, 1 - age / CONFIG.targetLifetimeMs);
       const rr = Math.min(R, (R * t.dist) / CONFIG.maxRange);
       const p = Engine.angleToXY(t.angle, rr);
       const x = cx + p.x;
       const y = cy + p.y;
 
-      // Trails
+      // Trail dots
       for (let i = 0; i < t.trail.length; i++) {
         const tr = t.trail[i];
         const trFade = Math.max(0, 1 - (now - tr.t) / CONFIG.trailLifetimeMs);
         const trP = Engine.angleToXY(tr.angle, Math.min(R, (R * tr.dist) / CONFIG.maxRange));
         ctx.fillStyle = t.danger
-          ? `rgba(255, 30, 66, ${(0.35 * trFade).toFixed(2)})`
-          : `rgba(0, 212, 255, ${(0.32 * trFade).toFixed(2)})`;
+          ? `rgba(255, 30, 66, ${(0.4 * trFade).toFixed(2)})`
+          : `rgba(0, 217, 255, ${(0.35 * trFade).toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(cx + trP.x, cy + trP.y, 2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      const rgb = t.danger ? '255, 30, 66' : (t.sensor === 'R' ? '0, 212, 255' : '0, 255, 170');
-      const sz = t.danger ? 5.5 : 4;
+      const rgb = t.danger ? '255, 30, 66' : (t.sensor === 'R' ? '0, 217, 255' : '0, 255, 178');
+      const sz = t.danger ? 5.5 : 4.2;
 
-      // Halo glow
-      const g = ctx.createRadialGradient(x, y, 0, x, y, sz * 4.2);
-      g.addColorStop(0, `rgba(${rgb}, ${(0.65 * fade).toFixed(2)})`);
+      // Glow Halo
+      const g = ctx.createRadialGradient(x, y, 0, x, y, sz * 4.5);
+      g.addColorStop(0, `rgba(${rgb}, ${(0.75 * fade).toFixed(2)})`);
       g.addColorStop(1, `rgba(${rgb}, 0)`);
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(x, y, sz * 4.2, 0, Math.PI * 2);
+      ctx.arc(x, y, sz * 4.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Core blip
+      // Core Target Dot
       ctx.fillStyle = `rgba(${rgb}, ${fade.toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(x, y, sz, 0, Math.PI * 2);
       ctx.fill();
 
-      // Tactical Target Lock Box for Danger / Close objects
-      if (t.danger && age < 1200) {
-        const b = 11;
-        ctx.strokeStyle = `rgba(255, 30, 66, ${fade.toFixed(2)})`;
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(x - b, y - b, b * 2, b * 2);
-        ctx.fillStyle = '#ff6b81';
+      // Tactical Crosshair + Live "XX cm" Tag on every fresh detection
+      if (age < 1500) {
+        const b = t.danger ? 11 : 8;
+        ctx.strokeStyle = `rgba(${rgb}, ${(0.9 * fade).toFixed(2)})`;
+        ctx.lineWidth = t.danger ? 1.5 : 1;
+        // Corner reticle brackets
+        ctx.beginPath();
+        ctx.moveTo(x - b, y - b + 4); ctx.lineTo(x - b, y - b); ctx.lineTo(x - b + 4, y - b);
+        ctx.moveTo(x + b - 4, y - b); ctx.lineTo(x + b, y - b); ctx.lineTo(x + b, y - b + 4);
+        ctx.moveTo(x - b, y + b - 4); ctx.lineTo(x - b, y + b); ctx.lineTo(x - b + 4, y + b);
+        ctx.moveTo(x + b - 4, y + b); ctx.lineTo(x + b, y + b); ctx.lineTo(x + b, y + b - 4);
+        ctx.stroke();
+
+        // Distance cm pill label
+        const tag = Math.round(t.dist) + ' cm';
         ctx.font = '800 9.5px monospace';
+        const tw = ctx.measureText(tag).width + 8;
+        const tx = Math.min(W - tw - 6, x + b + 4);
+        const ty = Math.max(14, y - 6);
+        ctx.fillStyle = t.danger ? 'rgba(130, 8, 28, 0.9)' : 'rgba(4, 18, 30, 0.86)';
+        ctx.fillRect(tx, ty - 8, tw, 14);
+        ctx.strokeStyle = `rgba(${rgb}, 0.7)`;
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(tx, ty - 8, tw, 14);
+        ctx.fillStyle = t.danger ? '#ffd1d9' : '#e8faf4';
         ctx.textAlign = 'left';
-        ctx.fillText(Math.round(t.dist) + 'cm', x + b + 3, y - 2);
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, tx + 4, ty - 1);
       }
     }
   }
 
-  function drawCenterHub(cx, cy, rgb) {
-    ctx.fillStyle = `rgba(${rgb}, 0.95)`;
+  function drawCenterHub(cx, cy, rgb, now) {
+    // Pulsing ping wave on active alert
+    if (State.buzzerActive) {
+      const k = (now % 900) / 900;
+      ctx.strokeStyle = `rgba(255, 30, 66, ${(1 - k).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8 + k * 34, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = `rgba(${rgb}, 1)`;
     ctx.beginPath();
-    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = `rgba(${rgb}, 0.45)`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 9, 0, Math.PI * 2);
-    ctx.stroke();
   }
 
   function drawBottomHud(cx, cy, R, is180) {
-    const y = is180 ? H - 10 : Math.min(H - 10, cy + R + 20);
-    ctx.fillStyle = 'rgba(0, 255, 170, 0.8)';
-    ctx.font = '700 10.5px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('RNG ' + CONFIG.maxRange + 'cm  |  BZ ≤' + CONFIG.buzzerThreshold + 'cm', 14, y);
+    const y = H - 8;
+    ctx.font = '700 9.5px monospace';
+    ctx.fillStyle = 'rgba(0, 255, 178, 0.78)';
     ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(0, 212, 255, 0.9)';
-    ctx.fillText('AZ ' + String(Math.round(Engine.sweepAngle)).padStart(3, '0') + '°', W - 14, y);
+    ctx.fillText('MAX ' + CONFIG.maxRange + ' cm  |  AZ ' + String(Math.round(Engine.sweepAngle)).padStart(3, '0') + '°', W - 14, y);
   }
 
   return { init, resize };
@@ -753,9 +766,9 @@ const Simulation = (function () {
   let angle = 0;
   let dir = 1;
   const mockTargets = [
-    { a: 42, d: 28, back: false },   // triggers buzzer!
-    { a: 125, d: 175, back: false },
-    { a: 60, d: 230, back: true }
+    { a: 45,  d: 18,  back: false },  // Inside 25 cm -> triggers Buzzer!
+    { a: 130, d: 185, back: false },
+    { a: 75,  d: 260, back: true }
   ];
 
   function step() {
@@ -770,11 +783,10 @@ const Simulation = (function () {
     let v1 = CONFIG.maxRange;
     let v2 = CONFIG.maxRange;
     for (const m of mockTargets) {
-      const diff = Math.abs(angle - m.a);
-      if (diff < 7) {
+      if (Math.abs(angle - m.a) < 7) {
         const jitter = Math.round((Math.random() - 0.5) * 4);
-        if (!m.back) v1 = Math.max(8, m.d + jitter);
-        else v2 = Math.max(8, m.d + jitter);
+        if (!m.back) v1 = Math.max(5, m.d + jitter);
+        else v2 = Math.max(5, m.d + jitter);
       }
     }
     Parser.handle(angle + ',' + v1 + ',' + v2);
@@ -789,7 +801,7 @@ const Simulation = (function () {
     State.paused = false;
     UI.setModeBadge('SIM');
     UI.setConnectionState('SIMULATION');
-    Diagnostics.info('Simulation active.');
+    Diagnostics.info('Simulation running (targets at 18 cm, 185 cm, 260 cm).');
     timer = setInterval(step, 45);
   }
 
@@ -811,13 +823,19 @@ const Simulation = (function () {
 /* ============================== UI CONTROLLER ========================== */
 const UI = (function () {
   const CARDS = [
-    { id: 'c-ang', label: 'ANGLE',       cls: '',     fn: () => String(Math.round(State.currentAngle)).padStart(3, '0') + '°' },
-    { id: 'c-v1',  label: 'FRONT (V1)',  cls: '',     fn: () => State.value1 + ' cm', alert: () => State.value1 >= CONFIG.minValidValue && State.value1 <= CONFIG.buzzerThreshold },
-    { id: 'c-v2',  label: 'REAR (V2)',   cls: 'cyan', fn: () => State.value2 + ' cm', alert: () => State.value2 >= CONFIG.minValidValue && State.value2 <= CONFIG.buzzerThreshold },
-    { id: 'c-bz',  label: 'BUZZER',      cls: '',     fn: () => State.buzzerActive ? 'ALERT ON' : 'SAFE', alert: () => State.buzzerActive },
-    { id: 'c-tgt', label: 'TARGETS',     cls: 'cyan', fn: () => String(Engine.activeTargetCount(Date.now())) },
-    { id: 'c-rt',  label: 'PKT RATE',    cls: '',     fn: () => State.ratePerSec.toFixed(1) + '/s' },
-    { id: 'c-raw', label: 'LAST PACKET', cls: 'wide', small: true, fn: () => State.lastPacketRaw || 'WAITING...' }
+    { id: 'c-ang', label: 'ANGLE',       cls: '',     val: () => String(Math.round(State.currentAngle)).padStart(3, '0'), unit: '°' },
+    { id: 'c-v1',  label: 'FRONT (V1)',  cls: '',     val: () => String(Math.round(State.value1)), unit: 'cm',
+      bar: () => Math.max(4, 100 - (State.value1 / CONFIG.maxRange) * 100),
+      alert: () => State.value1 >= CONFIG.minValidValue && State.value1 <= CONFIG.buzzerThreshold },
+    { id: 'c-v2',  label: 'REAR (V2)',   cls: 'cyan', val: () => String(Math.round(State.value2)), unit: 'cm',
+      bar: () => Math.max(4, 100 - (State.value2 / CONFIG.maxRange) * 100),
+      alert: () => State.value2 >= CONFIG.minValidValue && State.value2 <= CONFIG.buzzerThreshold },
+    { id: 'c-bz',  label: 'BUZZER',      cls: '',     val: () => State.buzzerActive ? 'ON' : 'SAFE',
+      unit: () => State.buzzerActive ? (State.buzzerMinDist + ' cm') : ('≤' + CONFIG.buzzerThreshold + ' cm'),
+      alert: () => State.buzzerActive },
+    { id: 'c-tgt', label: 'TARGETS',     cls: 'cyan', val: () => String(Engine.activeTargetCount(Date.now())), unit: 'LOCK' },
+    { id: 'c-rt',  label: 'DATA RATE',   cls: '',     val: () => State.ratePerSec.toFixed(1), unit: 'pkt/s' },
+    { id: 'c-raw', label: 'RAW SERIAL',  cls: 'wide', small: true, val: () => State.lastPacketRaw || 'WAITING...', unit: '' }
   ];
 
   function buildTelemetry() {
@@ -827,7 +845,10 @@ const UI = (function () {
       const card = document.createElement('div');
       card.className = 't-card' + (c.cls ? ' ' + c.cls : '');
       card.id = c.id;
-      card.innerHTML = `<div class="t-label">${c.label}</div><div class="t-val${c.small ? ' mono-sm' : ''}">—</div>`;
+      card.innerHTML =
+        `<div class="t-label">${c.label}</div>` +
+        `<div class="t-val${c.small ? ' mono-sm' : ''}"><span class="v-num">—</span><span class="unit"></span></div>` +
+        (c.bar ? `<div class="t-bar-track"><div class="t-bar-fill"></div></div>` : '');
       el.appendChild(card);
     }
   }
@@ -837,22 +858,31 @@ const UI = (function () {
     for (const c of CARDS) {
       const card = document.getElementById(c.id);
       if (!card) continue;
-      card.querySelector('.t-val').textContent = c.fn();
+      card.querySelector('.v-num').textContent = c.val();
+      const u = typeof c.unit === 'function' ? c.unit() : c.unit;
+      card.querySelector('.unit').textContent = u || '';
+      if (c.bar) {
+        const pct = Math.max(0, Math.min(100, c.bar()));
+        card.querySelector('.t-bar-fill').style.width = pct + '%';
+      }
       if (c.alert) card.classList.toggle('alert-card', !!c.alert());
     }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
   }
 
   function syncBranding() {
     document.getElementById('bar-school-name').textContent = CONFIG.schoolName;
     document.getElementById('bar-class-name').textContent = CONFIG.className;
-    document.getElementById('bar-watermark').textContent = CONFIG.watermarkName;
     document.getElementById('btn-angle-mode').textContent = CONFIG.angleMode + '°';
 
-    // Team Modal sync
     document.getElementById('modal-school-name').textContent = CONFIG.schoolName;
     document.getElementById('modal-class-name').textContent = CONFIG.className;
     document.getElementById('modal-project-title').textContent = CONFIG.projectTitle;
-    document.getElementById('modal-watermark').textContent = CONFIG.watermarkName;
 
     const list = document.getElementById('modal-member-list');
     list.innerHTML = '';
@@ -872,23 +902,42 @@ const UI = (function () {
         list.appendChild(item);
       });
     }
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, s => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[s]));
+    updateBuzzerUI();
   }
 
   function updateBuzzerUI() {
     const pill = document.getElementById('buzzer-pill');
+    const iconSlot = document.getElementById('buzzer-icon-slot');
+    const pillTxt = document.getElementById('buzzer-pill-text');
+    const podIcon = document.getElementById('pod-icon-slot');
+    const podState = document.getElementById('hud-bz-state');
+    const podDist = document.getElementById('hud-bz-dist');
+    const bannerTxt = document.getElementById('alert-banner-text');
+
     document.body.classList.toggle('alert-active', State.buzzerActive);
+    pill.classList.remove('alert', 'muted');
+
     if (State.buzzerActive) {
       pill.classList.add('alert');
-      pill.textContent = CONFIG.buzzerAudio ? 'BZ: ALERT!' : 'BZ: MUTE!';
+      iconSlot.innerHTML = ICONS.buzzerAlert;
+      podIcon.innerHTML = ICONS.buzzerAlert;
+      pillTxt.textContent = State.buzzerMinDist + ' cm';
+      podState.textContent = 'BUZZER ON!';
+      podDist.textContent = 'OBJECT @ ' + State.buzzerMinDist + ' cm';
+      bannerTxt.textContent = 'BUZZER ALERT • OBJECT AT ' + State.buzzerMinDist + ' cm';
+    } else if (!CONFIG.buzzerAudio) {
+      pill.classList.add('muted');
+      iconSlot.innerHTML = ICONS.buzzerMuted;
+      podIcon.innerHTML = ICONS.buzzerMuted;
+      pillTxt.textContent = 'MUTED';
+      podState.textContent = 'BUZZER MUTE';
+      podDist.textContent = 'LIMIT ≤ ' + CONFIG.buzzerThreshold + ' cm';
     } else {
-      pill.classList.remove('alert');
-      pill.textContent = CONFIG.buzzerAudio ? 'BZ: SAFE' : 'BZ: OFF';
+      iconSlot.innerHTML = ICONS.buzzerOn;
+      podIcon.innerHTML = ICONS.buzzerOn;
+      pillTxt.textContent = 'SAFE';
+      podState.textContent = 'BUZZER SAFE';
+      podDist.textContent = 'LIMIT ≤ ' + CONFIG.buzzerThreshold + ' cm';
     }
   }
 
@@ -910,7 +959,7 @@ const UI = (function () {
 
   function onReading(n) {
     document.getElementById('live-hint').textContent =
-      'AZ ' + String(Math.round(n.angle)).padStart(3, '0') + '° | F:' + n.value1 + ' R:' + n.value2;
+      'AZ ' + String(Math.round(n.angle)).padStart(3, '0') + '° • F: ' + Math.round(n.value1) + ' cm • R: ' + Math.round(n.value2) + ' cm';
   }
 
   function buildDock() {
@@ -928,28 +977,21 @@ const UI = (function () {
 
     addBtn('CONNECT', 'primary', () => Bridge.connect());
     addBtn('DISCONNECT', 'danger', () => Bridge.disconnect('DISCONNECTED'));
+    addBtn('SIMULATE', 'amber-on', b => {
+      if (Simulation.active) { Simulation.stop(); b.textContent = 'SIMULATE'; }
+      else { Simulation.start(); b.textContent = 'STOP SIM'; }
+    });
     addBtn('PAUSE', '', b => {
       State.paused = !State.paused;
       b.textContent = State.paused ? 'RESUME' : 'PAUSE';
       b.classList.toggle('amber-on', State.paused);
     });
-    addBtn('SIMULATE', 'amber-on', b => {
-      if (Simulation.active) { Simulation.stop(); b.textContent = 'SIMULATE'; }
-      else { Simulation.start(); b.textContent = 'STOP SIM'; }
-    });
     addBtn('CLEAR', '', () => { Engine.clear(); Stream.reset(); });
-    addBtn(CONFIG.buzzerAudio ? 'SOUND: ON' : 'SOUND: OFF', CONFIG.buzzerAudio ? 'cyan-on' : '', b => {
-      CONFIG.buzzerAudio = !CONFIG.buzzerAudio;
-      saveConfig();
-      b.textContent = CONFIG.buzzerAudio ? 'SOUND: ON' : 'SOUND: OFF';
-      b.classList.toggle('cyan-on', CONFIG.buzzerAudio);
-      updateBuzzerUI();
-    });
     addBtn('TEAM', 'cyan-on', () => { syncBranding(); document.getElementById('team-modal').classList.add('open'); });
     addBtn('LOGS', '', () => { Diagnostics.renderAll(); document.getElementById('diag-modal').classList.add('open'); });
   }
 
-  /* -------- SETTINGS PANEL BUILDER -------- */
+  /* -------- SETTINGS PANEL (AUTHOR WATERMARK PERMANENTLY LOCKED) -------- */
   function buildSettings() {
     const body = document.getElementById('settings-body');
     body.innerHTML = '';
@@ -978,7 +1020,7 @@ const UI = (function () {
       i.min = min; i.max = max; i.value = val;
       i.addEventListener('change', () => {
         const v = Number(i.value);
-        if (isFinite(v) && v >= min && v <= max) { onChange(v); saveConfig(); }
+        if (isFinite(v) && v >= min && v <= max) { onChange(v); saveConfig(); syncBranding(); }
       });
       return i;
     };
@@ -998,54 +1040,50 @@ const UI = (function () {
         o.value = v; o.textContent = t; s.appendChild(o);
       });
       s.value = String(val);
-      s.addEventListener('change', () => { onChange(s.value); saveConfig(); });
+      s.addEventListener('change', () => { onChange(s.value); saveConfig(); syncBranding(); });
       return s;
     };
 
-    // 1. Buzzer Settings
+    // 1. Buzzer System
     cap('BUZZER & ALERT SYSTEM');
-    row('Buzzer Alert Range (cm)', 'Triggers red alert & beep when object is closer',
-      numIn(CONFIG.buzzerThreshold, 5, 400, v => { CONFIG.buzzerThreshold = v; }));
-    row('Buzzer Sensor Source', 'Which ultrasonic sensor triggers alarm',
-      selIn([['both', 'Both (V1 & V2)'], ['v1', 'Front Only (V1)'], ['v2', 'Rear Only (V2)']],
+    row('Buzzer Limit (cm)', 'Default 25 cm — red alert & buzzer icon trigger',
+      numIn(CONFIG.buzzerThreshold, 2, 400, v => { CONFIG.buzzerThreshold = v; }));
+    row('Buzzer Sensor Source', 'Select active proximity sensor',
+      selIn([['both', 'Both (V1 & V2)'], ['v1', 'Front (V1)'], ['v2', 'Rear (V2)']],
         CONFIG.buzzerSource, v => { CONFIG.buzzerSource = v; }));
-    row('Phone Speaker Beep', 'Play radar alert sound from phone',
-      selIn([['true', 'Enabled'], ['false', 'Muted']], CONFIG.buzzerAudio, v => {
+    row('Phone Speaker Beep', 'Play tactical beep alongside hardware buzzer',
+      selIn([['true', 'Sound ON'], ['false', 'Muted']], CONFIG.buzzerAudio, v => {
         CONFIG.buzzerAudio = (v === 'true');
         updateBuzzerUI();
-        buildDock();
       }));
 
-    // 2. Radar Settings
-    cap('RADAR & HARDWARE');
-    row('Sweep Arc Mode', 'Switch between 360° circle and 180° half radar',
+    // 2. Radar Hardware
+    cap('RADAR CALIBRATION');
+    row('Max Range (cm)', 'Default 400 cm for ultrasonic sensor',
+      numIn(CONFIG.maxRange, 40, 2000, v => { CONFIG.maxRange = v; }));
+    row('Radar View Mode', 'Switch full 360° or half 180° arc',
       selIn([['360', '360° Full'], ['180', '180° Half']], CONFIG.angleMode, v => {
         CONFIG.angleMode = Number(v);
         Engine.clear();
-        syncBranding();
       }));
-    row('Dual Sensor Plotting', 'Plot V2 opposite (angle+180°) in 360° mode',
-      selIn([['true', 'Dual (V1 + V2)'], ['false', 'Single (V1 Only)']], CONFIG.dualSensor, v => {
+    row('Dual Sensor Mode', 'Plot V2 on rear opposite side (360°)',
+      selIn([['true', 'Dual (V1 + V2)'], ['false', 'Single (V1)']], CONFIG.dualSensor, v => {
         CONFIG.dualSensor = (v === 'true');
       }));
-    row('Maximum Sensor Range (cm)', 'Matches ultrasonic sensor max distance',
-      numIn(CONFIG.maxRange, 40, 2000, v => { CONFIG.maxRange = v; }));
-    row('USB Baud Rate', 'Must match Arduino Serial.begin()',
+    row('USB Baud Rate', 'Must match Arduino firmware',
       numIn(CONFIG.baudRate, 300, 115200, v => { CONFIG.baudRate = v; }));
 
-    // 3. School & Watermark
-    cap('SCHOOL & PROJECT BRANDING');
-    row('School Name', 'Shown on top bar & project manifest',
+    // 3. School Branding (Developer name is locked and NOT editable here)
+    cap('SCHOOL & EXHIBITION DETAILS');
+    row('School Name', 'Editable for school banner',
       txtIn(CONFIG.schoolName, v => { CONFIG.schoolName = v; }), true);
     row('Class / Section', '',
       txtIn(CONFIG.className, v => { CONFIG.className = v; }), true);
     row('Project Title', '',
       txtIn(CONFIG.projectTitle, v => { CONFIG.projectTitle = v; }), true);
-    row('Developer Watermark', 'Top-right professional credit',
-      txtIn(CONFIG.watermarkName, v => { CONFIG.watermarkName = v; }), true);
 
     // 4. Member Manager
-    cap('MANAGE PROJECT MEMBERS');
+    cap('PROJECT TEAM MEMBERS');
     const mList = document.createElement('div');
     mList.className = 'member-list';
 
@@ -1064,9 +1102,7 @@ const UI = (function () {
         del.textContent = '×';
         del.addEventListener('click', () => {
           CONFIG.members.splice(idx, 1);
-          saveConfig();
-          syncBranding();
-          renderEditMembers();
+          saveConfig(); syncBranding(); renderEditMembers();
         });
         item.appendChild(del);
         mList.appendChild(item);
@@ -1075,51 +1111,50 @@ const UI = (function () {
     renderEditMembers();
     body.appendChild(mList);
 
-    // Add New Member Form
     const addBox = document.createElement('div');
     addBox.className = 'add-member-grid';
     const nameIn = document.createElement('input');
     nameIn.className = 'set-input'; nameIn.placeholder = 'Member Name';
     const roleIn = document.createElement('input');
-    roleIn.className = 'set-input'; roleIn.placeholder = 'Role (e.g. Hardware)';
+    roleIn.className = 'set-input'; roleIn.placeholder = 'Role (e.g. Circuit)';
     const addBtn = document.createElement('button');
     addBtn.className = 'add-member-btn';
     addBtn.textContent = '+ ADD TEAM MEMBER';
     addBtn.addEventListener('click', () => {
       const n = nameIn.value.trim();
       if (!n) return;
-      CONFIG.members.push({ name: n, role: roleIn.value.trim() || 'Project Member' });
+      CONFIG.members.push({ name: n, role: roleIn.value.trim() || 'Team Member' });
       nameIn.value = ''; roleIn.value = '';
-      saveConfig();
-      syncBranding();
-      renderEditMembers();
+      saveConfig(); syncBranding(); renderEditMembers();
     });
     addBox.appendChild(nameIn);
     addBox.appendChild(roleIn);
     addBox.appendChild(addBtn);
     body.appendChild(addBox);
+
+    // Locked Author Footer inside Settings
+    const credit = document.createElement('div');
+    credit.className = 'locked-credit-box';
+    credit.innerHTML = `<span>🔒 Developer Credit Locked:</span> <strong>${LOCKED_AUTHOR}</strong>`;
+    body.appendChild(credit);
   }
 
   function bindEvents() {
-    // Top 180° / 360° instant switch
     document.getElementById('btn-angle-mode').addEventListener('click', () => {
       CONFIG.angleMode = CONFIG.angleMode === 360 ? 180 : 360;
       saveConfig();
       Engine.clear();
       syncBranding();
-      Diagnostics.info('Switched radar view to ' + CONFIG.angleMode + '°');
+      Diagnostics.info('Switched view to ' + CONFIG.angleMode + '°');
     });
 
-    // Top Buzzer pill toggles sound mute
     document.getElementById('buzzer-pill').addEventListener('click', () => {
       BuzzerSound.unlock();
       CONFIG.buzzerAudio = !CONFIG.buzzerAudio;
       saveConfig();
       updateBuzzerUI();
-      buildDock();
     });
 
-    // Open Team Modal from School Bar
     document.getElementById('btn-open-team').addEventListener('click', () => {
       syncBranding();
       document.getElementById('team-modal').classList.add('open');
@@ -1133,7 +1168,6 @@ const UI = (function () {
       document.getElementById('settings-modal').classList.add('open');
     });
 
-    // Settings Modal
     document.getElementById('btn-settings').addEventListener('click', () => {
       buildSettings();
       document.getElementById('settings-modal').classList.add('open');
@@ -1144,7 +1178,6 @@ const UI = (function () {
       Renderer.resize();
     });
 
-    // Diagnostics Modal
     document.getElementById('diag-close').addEventListener('click', () => {
       document.getElementById('diag-modal').classList.remove('open');
     });
@@ -1156,13 +1189,13 @@ const UI = (function () {
     syncBranding();
     updateBuzzerUI();
     bindEvents();
-    setInterval(refreshTelemetry, 200);
+    setInterval(refreshTelemetry, 180);
   }
 
   return { init, setConnectionState, setModeBadge, onReading, updateBuzzerUI };
 })();
 
-/* ============================== INIT =================================== */
+/* ============================== BOOT =================================== */
 function boot() {
   UI.init();
   Renderer.init();
