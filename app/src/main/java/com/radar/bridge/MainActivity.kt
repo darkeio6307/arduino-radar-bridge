@@ -27,6 +27,7 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import com.felhr.usbserial.UsbSerialDevice
 import com.felhr.usbserial.UsbSerialInterface
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -49,7 +50,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         private const val ACTION_USB_PERMISSION = "com.radar.bridge.USB_PERMISSION"
         private const val SERVER_PORT = 8080
         private const val BAUD_RATE = 9600
-        private const val UI_PUSH_INTERVAL_MS = 50L // Max 20 Hz to prevent WebView lag
+        private const val UI_PUSH_INTERVAL_MS = 50L // Max 20 Hz to eliminate WebView lag
     }
 
     private lateinit var webView: WebView
@@ -63,7 +64,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     @Volatile private var usbConnected: Boolean = false
     private val serialLineBuffer = StringBuilder(128)
 
-    // Latest-value anti-lag radar buffer (never floods UI thread)
+    // Latest-value anti-lag radar buffer (supports 0..360 deg & 0..600 cm custom range)
     @Volatile private var latestAngle: Int = 90
     @Volatile private var latestDist: Int = 400
     private val radarSeq = AtomicLong(0L)
@@ -79,12 +80,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var serverExecutor: ExecutorService? = null
     @Volatile private var cachedHtmlBytes: ByteArray = ByteArray(0)
 
-    // Full Mirrored State (Host UI + Presenter + Laser + Explainer Cards + Logs)
+    // Full Mirrored State (Host UI + Remote Lock + Custom Range + Single-Dot Mode + Cards + Laser)
     @Volatile private var mirroredHostStateJson: String = "{}"
-    @Volatile private var pendingClientActionJson: String = ""
     private val activeClients = ConcurrentHashMap<String, Long>()
+    private val hostDeviceModel: String = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
 
-    // Throttled UI Push Runnable (keeps WebView silky smooth even under heavy Arduino serial traffic)
+    // Throttled UI Push Runnable
     private val uiPushRunnable = object : Runnable {
         override fun run() {
             val seq = radarSeq.get()
@@ -129,19 +130,17 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Keep screen awake during exhibition demo
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.statusBarColor = Color.parseColor("#040714")
-        window.navigationBarColor = Color.parseColor("#040714")
+        window.statusBarColor = Color.parseColor("#020611")
+        window.navigationBarColor = Color.parseColor("#020611")
 
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
         tts = TextToSpeech(this, this)
 
-        // Preload index.html into memory for ultra-fast wireless serving
         cachedHtmlBytes = loadAssetBytes("index.html")
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#040714"))
+            setBackgroundColor(Color.parseColor("#020611"))
             overScrollMode = View.OVER_SCROLL_NEVER
             settings.apply {
                 javaScriptEnabled = true
@@ -173,7 +172,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         registerUsbReceivers()
         mainHandler.post(uiPushRunnable)
 
-        // Auto-start local wireless server & check USB on startup
         startHttpServer()
         mainHandler.postDelayed({ scanAndConnectUsb() }, 800L)
     }
@@ -209,20 +207,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         mainHandler.removeCallbacks(uiPushRunnable)
         stopHttpServer()
         closeSerialDevice()
-        try {
-            unregisterReceiver(usbReceiver)
-        } catch (_: Exception) {
-        }
-        try {
-            tts?.stop()
-            tts?.shutdown()
-        } catch (_: Exception) {
-        }
+        try { unregisterReceiver(usbReceiver) } catch (_: Exception) {}
+        try { tts?.stop(); tts?.shutdown() } catch (_: Exception) {}
         webView.destroy()
         super.onDestroy()
     }
 
-    // ==================== USB SERIAL ENGINE (ZERO-LAG) ====================
+    // ==================== USB SERIAL ENGINE (0..360 DEG, 0..600 CM) ====================
 
     private fun scanAndConnectUsb() {
         val devices = usbManager.deviceList
@@ -230,9 +221,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             notifyUsbStatus(false, "No USB device")
             return
         }
-        val targetDevice = devices.values.firstOrNull { device ->
-            UsbSerialDevice.isSupported(device)
-        } ?: devices.values.first()
+        val targetDevice = devices.values.firstOrNull { UsbSerialDevice.isSupported(it) }
+            ?: devices.values.first()
 
         if (usbManager.hasPermission(targetDevice)) {
             openSerialDevice(targetDevice)
@@ -305,7 +295,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val angle = parts[0].trim().toIntOrNull() ?: return
         val dist = parts[1].trim().toIntOrNull() ?: return
 
-        if (angle in 0..180 && dist in 0..500) {
+        if (angle in 0..360 && dist in 0..600) {
             latestAngle = angle
             latestDist = dist
             radarSeq.incrementAndGet()
@@ -315,14 +305,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun closeSerialDevice() {
         usbConnected = false
         connectedDeviceName = ""
-        try {
-            serialPort?.close()
-        } catch (_: Exception) {
-        }
-        try {
-            usbConnection?.close()
-        } catch (_: Exception) {
-        }
+        try { serialPort?.close() } catch (_: Exception) {}
+        try { usbConnection?.close() } catch (_: Exception) {}
         serialPort = null
         usbConnection = null
         notifyUsbStatus(false, "Disconnected")
@@ -346,9 +330,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return true
         }
         return try {
-            val socket = ServerSocket(SERVER_PORT).apply {
-                reuseAddress = true
-            }
+            val socket = ServerSocket(SERVER_PORT).apply { reuseAddress = true }
             serverSocket = socket
             serverRunning.set(true)
             val pool = Executors.newFixedThreadPool(8)
@@ -379,15 +361,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun stopHttpServer() {
         serverRunning.set(false)
-        try {
-            serverSocket?.close()
-        } catch (_: Exception) {
-        }
+        try { serverSocket?.close() } catch (_: Exception) {}
         serverSocket = null
-        try {
-            serverExecutor?.shutdownNow()
-        } catch (_: Exception) {
-        }
+        try { serverExecutor?.shutdownNow() } catch (_: Exception) {}
         serverExecutor = null
         activeClients.clear()
         notifyServerStatus()
@@ -471,7 +447,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 }
                 path == "/api/client-action" && method == "POST" -> {
                     if (body.isNotBlank()) {
-                        pendingClientActionJson = body
                         val safe = JSONObject.quote(body)
                         mainHandler.post {
                             webView.evaluateJavascript(
@@ -491,10 +466,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             output.flush()
         } catch (_: Exception) {
         } finally {
-            try {
-                socket.close()
-            } catch (_: Exception) {
-            }
+            try { socket.close() } catch (_: Exception) {}
         }
     }
 
@@ -515,17 +487,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             .append("Connection: close\r\n\r\n")
             .toString()
         out.write(headers.toByteArray(StandardCharsets.US_ASCII))
-        if (body.isNotEmpty()) {
-            out.write(body)
-        }
+        if (body.isNotEmpty()) out.write(body)
     }
 
     private fun pruneClients(now: Long) {
         val it = activeClients.entries.iterator()
         while (it.hasNext()) {
-            if (now - it.next().value > 4500L) {
-                it.remove()
-            }
+            if (now - it.next().value > 4500L) it.remove()
         }
     }
 
@@ -533,11 +501,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val now = System.currentTimeMillis()
         pruneClients(now)
         val ip = detectLocalIpAddress()
+        val clientIps = JSONArray()
+        for (k in activeClients.keys) clientIps.put(k)
+
         val root = JSONObject()
         root.put("serverTime", now)
         root.put("usbConnected", usbConnected)
         root.put("deviceName", connectedDeviceName)
+        root.put("hostName", hostDeviceModel)
         root.put("clients", activeClients.size)
+        root.put("clientIps", clientIps)
         root.put("hostIp", ip)
         root.put("hostUrl", "http://$ip:$SERVER_PORT")
         root.put("usbAngle", latestAngle)
@@ -566,7 +539,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     if (!addr.isLoopbackAddress && addr is Inet4Address) {
                         val ip = addr.hostAddress ?: continue
                         if (ip.startsWith("192.168.") || ip.startsWith("10.") || ip.startsWith("172.")) {
-                            // Prefer Wi-Fi / Hotspot interfaces first
                             if (name.contains("ap") || name.contains("wlan") || name.contains("swlan") || name.contains("softap")) {
                                 preferredIp = ip
                             } else if (preferredIp == null) {
@@ -586,12 +558,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val now = System.currentTimeMillis()
         pruneClients(now)
         val ip = detectLocalIpAddress()
+        val clientIps = JSONArray()
+        for (k in activeClients.keys) clientIps.put(k)
         return JSONObject().apply {
             put("running", serverRunning.get())
             put("ip", ip)
             put("port", SERVER_PORT)
             put("url", "http://$ip:$SERVER_PORT")
+            put("hostName", hostDeviceModel)
             put("clients", activeClients.size)
+            put("clientIps", clientIps)
         }.toString()
     }
 
@@ -610,7 +586,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         return try {
             assets.open(filename).use { it.readBytes() }
         } catch (_: Exception) {
-            "<html><body style='background:#040714;color:#fff;font-family:sans-serif;padding:24px'><h2>index.html missing in assets</h2></body></html>"
+            "<html><body style='background:#020611;color:#fff;font-family:sans-serif;padding:24px'><h2>index.html missing in assets</h2></body></html>"
                 .toByteArray(StandardCharsets.UTF_8)
         }
     }
@@ -618,18 +594,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     // ==================== JAVASCRIPT BRIDGE ====================
 
     inner class AndroidBridge {
-        @JavascriptInterface
-        fun isNativeApp(): Boolean = true
+        @JavascriptInterface fun isNativeApp(): Boolean = true
 
         @JavascriptInterface
-        fun connectUsb() {
-            mainHandler.post { scanAndConnectUsb() }
-        }
+        fun connectUsb() { mainHandler.post { scanAndConnectUsb() } }
 
         @JavascriptInterface
-        fun disconnectUsb() {
-            mainHandler.post { closeSerialDevice() }
-        }
+        fun disconnectUsb() { mainHandler.post { closeSerialDevice() } }
 
         @JavascriptInterface
         fun getUsbStatus(): String {
@@ -652,15 +623,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         @JavascriptInterface
-        fun getServerInfo(): String {
-            return buildServerInfoJson()
-        }
+        fun getServerInfo(): String = buildServerInfoJson()
 
         @JavascriptInterface
         fun pushHostState(json: String) {
-            if (json.isNotBlank()) {
-                mirroredHostStateJson = json
-            }
+            if (json.isNotBlank()) mirroredHostStateJson = json
         }
 
         @JavascriptInterface
@@ -671,19 +638,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     tts?.setSpeechRate(rate.coerceIn(0.6f, 1.8f))
                     tts?.setPitch(pitch.coerceIn(0.6f, 1.6f))
                     tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "radar_alert")
-                } catch (_: Exception) {
-                }
+                } catch (_: Exception) {}
             }
         }
 
         @JavascriptInterface
         fun stopSpeak() {
-            mainHandler.post {
-                try {
-                    tts?.stop()
-                } catch (_: Exception) {
-                }
-            }
+            mainHandler.post { try { tts?.stop() } catch (_: Exception) {} }
         }
 
         @JavascriptInterface
@@ -692,8 +653,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 try {
                     val cb = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cb.setPrimaryClip(ClipData.newPlainText("Radar URL", text))
-                } catch (_: Exception) {
-                }
+                } catch (_: Exception) {}
             }
         }
     }
