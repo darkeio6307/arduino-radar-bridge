@@ -632,6 +632,7 @@ input[type="range"]{width:100%;accent-color:var(--accent);}
   background:radial-gradient(circle,#fff 0%,#ff3358 45%,rgba(255,51,88,0) 75%);
   box-shadow:0 0 18px #ff3358,0 0 36px rgba(255,51,88,0.85);
   transition:opacity 0.14s ease;
+  will-change:left,top,opacity;
 }
 .laser-dot.show{opacity:1;}
 .laser-dot::before{
@@ -702,7 +703,7 @@ body.wireless-mode.remote-locked .lock-shield{display:block;}
 </div>
 
 <main class="app" id="appRoot">
-  <!-- ULTRA-PREMIUM EXHIBITION CREST + LIVE HOST HEADER (FULL SCHOOL & PROJECT NAME VISIBLE!) -->
+  <!-- ULTRA-PREMIUM EXHIBITION CREST + LIVE HOST HEADER -->
   <header class="crest-header">
     <div class="crest-top">
       <button class="icon-btn" id="menuBtn" onclick="openDrawer()" aria-label="Menu">
@@ -742,7 +743,6 @@ body.wireless-mode.remote-locked .lock-shield{display:block;}
 
     <div class="radar-hud-top">
       <span class="hud-chip">ARC <strong id="hudArcLabel">0°–180°</strong></span>
-      <!-- CLICKABLE CUSTOM RANGE BUTTON RIGHT ON THE RADAR! -->
       <button class="hud-chip clickable" id="hudRangeBtn" onclick="openModal('rangeModal')" type="button">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg>
         RANGE <strong id="hudRangeVal">400cm</strong>
@@ -1142,7 +1142,7 @@ body.wireless-mode.remote-locked .lock-shield{display:block;}
     <div class="tab-pane" id="paneInfo">
       <div class="info-box">
         <h5>Project 1: 180° / 360° Ultrasonic Radar &amp; AI Security System</h5>
-        <p>Arduino Uno + HC-SR04 (40 kHz) + Servo Motor wired via USB OTG (9600 baud) to Phone 1. Features Custom Range (20–500 cm), Single-Dot DSP Lock, 12 Hindi Explainer Cards, Neon Laser Pointer, Remote Lock, and Zero-Internet Port 8080 Live Mirror.</p>
+        <p>Arduino Uno + HC-SR04 (40 kHz) + Servo Motor wired via USB OTG (9600 baud) to Phone 1. Features Custom Range (20–500 cm), Single-Dot DSP Lock, Smooth Sweep Interpolation, 12 Hindi Explainer Cards, Neon Laser Pointer, Remote Lock, and Zero-Internet Port 8080 Live Mirror.</p>
       </div>
       <div class="info-box">
         <h5>Project 2: Driver Security System (Anti-Sleep &amp; Speed Control)</h5>
@@ -1211,7 +1211,7 @@ const EXPLAINER_CARDS = [
     formula: "x = cx + r·cos(θ)   |   y = cy − r·sin(θ)",
     points: [
       "हर डिग्री पर सेंसर से मिली दूरी को तुरंत पोलर कोऑर्डिनेट से स्क्रीन पर प्लॉट किया जाता है।",
-      "स्मूद स्वीप बीम असली एयर-ट्रैफ़िक कंट्रोल (ATC) रडार जैसा विज़ुअल अनुभव देती है।"
+      "स्मूद स्वीप इंटरपोलेशन बीम को असली एयर-ट्रैफ़िक कंट्रोल (ATC) रडार जैसा मक्खन विज़ुअल देता है।"
     ],
     focus: "angles",
     focusTag: "0° से 180° पोलर स्कैन"
@@ -1243,8 +1243,8 @@ const EXPLAINER_CARDS = [
   {
     cat: "06 • परफ़ॉर्मेंस",
     title: "ज़ीरो-लैग एंटी-फ़्लड डेटा पाइपलाइन",
-    sub: "Arduino के तेज़ डेटा से ऐप हैंग न हो, इसके लिए नेटिव बफ़र सिर्फ सबसे ताज़ा वैल्यू ही स्क्रीन को देता है।",
-    formula: "Arduino 9600 bps → 50ms नेटिव बफ़र → 60 FPS GPU",
+    sub: "Arduino के तेज़ डेटा से ऐप हैंग न हो, इसके लिए नेटिव बफ़र और स्मूद इंटरपोलेशन सिर्फ ताज़ा वैल्यू को 60 FPS पर दिखाते हैं।",
+    formula: "Arduino 9600 bps → 50ms सिंक → Smooth Sweep GPU",
     points: [
       "पुराने अटके पैकेट अपने आप हट जाते हैं ताकि रडार हमेशा बिल्कुल रियल-टाइम चले।",
       "टेलीमेट्री हर 110 ms में अपडेट होती है जिससे बैटरी बचती है और लैग ज़ीरो रहता है।"
@@ -1356,7 +1356,12 @@ const state = {
   threshold: 25,          // Danger alert limit (5..150 cm)
   dotMode: "single",      // "single" (1 dot only!) | "cluster" | "raw"
 
-  angle: 90,
+  angle: 90,              // Target raw angle from Arduino / Sim / Host
+  displayAngle: 90,       // Smoothly interpolated visual sweep angle (60-144 FPS)
+  sweepVel: 0,            // Estimated angular speed (deg/sec) for lag-free glide
+  sweepDir: 1,            // Sweep direction (+1 or -1) for trailing beam glow
+  lastAngleTime: performance.now(),
+
   dist: 400,
   usbConnected: false,
   usbLabel: "Standby",
@@ -1376,6 +1381,8 @@ const state = {
   laserActive: false,
   laserX: 0.5,
   laserY: 0.4,
+  displayLaserX: 0.5,
+  displayLaserY: 0.4,
 
   // Host & Remote Lock
   hostSelfLocked: false,
@@ -1432,9 +1439,82 @@ const tacticalShell = document.getElementById("tacticalShell");
 let audioCtx = null;
 let lastTelemetryDomUpdate = 0;
 let lastHostPushTime = 0;
+let lastFrameTime = performance.now();
 let wirelessPollBusy = false;
 let canvasW = 500, canvasH = 260;
 let lastUnlockTap = 0;
+
+/* ==================== SMOOTH SWEEP INTERPOLATION ENGINE ==================== */
+function normalizeAngle(val, is360) {
+  if (is360) return (((val % 360) + 360) % 360);
+  return Math.max(0, Math.min(180, val));
+}
+
+function updateSweepTarget(newAngle, now) {
+  const is360 = state.scanMode === 360;
+  const clamped = normalizeAngle(newAngle, is360);
+  const prevTarget = state.angle;
+  const dAng = is360
+    ? (((clamped - prevTarget + 540) % 360) - 180)
+    : (clamped - prevTarget);
+
+  if (Math.abs(dAng) > 0.05) {
+    const dtSec = Math.max(0.02, Math.min(0.35, (now - state.lastAngleTime) / 1000));
+    const instVel = Math.max(-240, Math.min(240, dAng / dtSec));
+
+    // In 180° mode, handle smooth direction bounce at 0° and 180° without overshoot
+    if (!is360 && state.sweepVel !== 0 && Math.sign(instVel) !== Math.sign(state.sweepVel)) {
+      state.sweepVel = instVel * 0.5;
+    } else {
+      state.sweepVel = state.sweepVel * 0.45 + instVel * 0.55;
+    }
+    state.sweepDir = dAng >= 0 ? 1 : -1;
+    state.lastAngleTime = now;
+  } else if (now - state.lastAngleTime > 220) {
+    state.sweepVel *= 0.6;
+  }
+
+  state.angle = clamped;
+}
+
+function stepSmoothSweep(now, dt) {
+  if (state.paused) {
+    state.sweepVel = 0;
+    return;
+  }
+
+  const is360 = state.scanMode === 360;
+  const sinceUpdate = Math.max(0, (now - state.lastAngleTime) / 1000);
+
+  // Velocity-assisted prediction capped to 140ms so beam glides between packets & never drifts if stopped
+  let aimAngle = state.angle;
+  if (sinceUpdate < 0.22 && Math.abs(state.sweepVel) > 1) {
+    const leadSec = Math.min(0.14, sinceUpdate) * (IS_WIRELESS_CLIENT ? 0.65 : 0.35);
+    aimAngle = normalizeAngle(state.angle + state.sweepVel * leadSec, is360);
+  } else if (sinceUpdate >= 0.25) {
+    state.sweepVel *= Math.exp(-10 * dt);
+  }
+
+  // Frame-rate independent exponential smoothing (identical smoothness on 60Hz/90Hz/120Hz/144Hz)
+  const smoothRate = IS_WIRELESS_CLIENT ? 15 : 22;
+  const alpha = 1 - Math.exp(-smoothRate * dt);
+
+  if (is360) {
+    const diff = ((aimAngle - state.displayAngle + 540) % 360) - 180;
+    if (Math.abs(diff) > 120) {
+      state.displayAngle = aimAngle;
+    } else {
+      state.displayAngle = normalizeAngle(state.displayAngle + diff * alpha, true);
+    }
+  } else {
+    const diff = aimAngle - state.displayAngle;
+    if (Math.abs(diff) > 90) {
+      state.displayAngle = aimAngle;
+    } else {
+      state.displayAngle = normalizeAngle(state.displayAngle + diff * alpha, false);
+    }
+  }
+}
 
 /* ==================== INIT ==================== */
 function initApp() {
@@ -1467,23 +1547,25 @@ function initApp() {
   if (IS_NATIVE_HOST) {
     refreshServerInfo();
     setInterval(refreshServerInfo, 2500);
-    setInterval(() => pushStateToNativeHost(false), 65);
+    setInterval(() => pushStateToNativeHost(false), 50);
   } else if (IS_WIRELESS_CLIENT) {
     startWirelessPolling();
   }
 
+  lastFrameTime = performance.now();
   requestAnimationFrame(renderLoop);
 }
 
 /* ==================== SINGLE-DOT / CLUSTER / RAW RADAR DSP ENGINE ==================== */
 function ingestRadarSample(rawAngle, rawDist) {
   if (state.paused) return;
-  const maxAng = state.scanMode === 360 ? 360 : 180;
-  const a = ((Math.round(rawAngle) % maxAng) + maxAng) % (maxAng === 360 ? 360 : 181);
+  const now = performance.now();
+  const is360 = state.scanMode === 360;
+  const a = normalizeAngle(rawAngle, is360);
   const d = Math.max(0, Math.min(600, Math.round(rawDist)));
 
   const prevA = state.angle;
-  state.angle = a;
+  updateSweepTarget(a, now);
 
   // 3-sample median noise filter
   state.medianBuf.push(d);
@@ -1492,7 +1574,6 @@ function ingestRadarSample(rawAngle, rawDist) {
   const filteredDist = sorted[Math.floor(sorted.length / 2)];
   state.dist = filteredDist;
 
-  const now = performance.now();
   const limit = state.maxRange;
   const minSweep = Math.min(prevA, a);
   const maxSweep = Math.max(prevA, a);
@@ -1502,20 +1583,18 @@ function ingestRadarSample(rawAngle, rawDist) {
     if (state.dotMode === "single") {
       // SINGLE-DOT LOCK MODE: Always keep ONLY ONE crisp primary target dot!
       if (state.targets.length === 0) {
-        state.targets.push({ angle: a, dist: filteredDist, lastSeen: now, blink: 1.0, isDanger: filteredDist <= state.threshold });
+        state.targets.push({ angle: a, dist: filteredDist, renderA: a, renderD: filteredDist, lastSeen: now, blink: 1.0, isDanger: filteredDist <= state.threshold });
       } else {
         const cur = state.targets[0];
         const age = now - cur.lastSeen;
         const nearCur = Math.abs(cur.angle - a) <= 18 && Math.abs(cur.dist - filteredDist) <= 28;
         if (nearCur) {
-          // Smoothly track the same object without spawning extra dots
           cur.angle = cur.angle * 0.68 + a * 0.32;
           cur.dist = cur.dist * 0.68 + filteredDist * 0.32;
           cur.lastSeen = now;
           cur.blink = 1.0;
           cur.isDanger = cur.dist <= state.threshold;
         } else if (filteredDist < cur.dist || age > 950) {
-          // Switch single dot cleanly to the closer / newer priority target
           cur.angle = a;
           cur.dist = filteredDist;
           cur.lastSeen = now;
@@ -1544,12 +1623,12 @@ function ingestRadarSample(rawAngle, rawDist) {
         matched.blink = 1.0;
         matched.isDanger = matched.dist <= state.threshold;
       } else {
-        state.targets.push({ angle: a, dist: filteredDist, lastSeen: now, blink: 1.0, isDanger: filteredDist <= state.threshold });
+        state.targets.push({ angle: a, dist: filteredDist, renderA: a, renderD: filteredDist, lastSeen: now, blink: 1.0, isDanger: filteredDist <= state.threshold });
         if (state.targets.length > 6) state.targets.shift();
       }
     } else {
       // RAW DOTS MODE (Classic multi-dot trail for comparison)
-      state.targets.push({ angle: a, dist: filteredDist, lastSeen: now, blink: 0.9, isDanger: filteredDist <= state.threshold });
+      state.targets.push({ angle: a, dist: filteredDist, renderA: a, renderD: filteredDist, lastSeen: now, blink: 0.9, isDanger: filteredDist <= state.threshold });
       if (state.targets.length > 28) state.targets.shift();
     }
 
@@ -1690,7 +1769,14 @@ function getThemeRgb() {
 }
 
 function renderLoop(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+  lastFrameTime = now;
+
   tickSimulation(now);
+  stepSmoothSweep(now, dt);
+
+  const tgtLerp = 1 - Math.exp(-16 * dt);
+  const is360 = state.scanMode === 360;
 
   let closestDanger = null;
   let nearestTarget = null;
@@ -1700,14 +1786,34 @@ function renderLoop(now) {
       state.targets.splice(i, 1);
       continue;
     }
-    t.blink = Math.max(0, t.blink - 0.025);
+
+    // Smoothly interpolate target blip position so targets glide without stepping
+    if (typeof t.renderA !== "number") t.renderA = t.angle;
+    if (typeof t.renderD !== "number") t.renderD = t.dist;
+    if (is360) {
+      const da = ((t.angle - t.renderA + 540) % 360) - 180;
+      t.renderA = normalizeAngle(t.renderA + da * tgtLerp, true);
+    } else {
+      t.renderA = normalizeAngle(t.renderA + (t.angle - t.renderA) * tgtLerp, false);
+    }
+    t.renderD += (t.dist - t.renderD) * tgtLerp;
+
+    t.blink = Math.max(0, t.blink - dt * 1.5);
     t.isDanger = t.dist <= state.threshold;
     if (!nearestTarget || t.dist < nearestTarget.dist) nearestTarget = t;
     if (t.isDanger && (!closestDanger || t.dist < closestDanger.dist)) closestDanger = t;
   }
 
+  // Smoothly interpolate remote Neon Laser Pointer on Phone 2
+  if (IS_WIRELESS_CLIENT && state.laserActive) {
+    const laserAlpha = 1 - Math.exp(-22 * dt);
+    state.displayLaserX += (state.laserX - state.displayLaserX) * laserAlpha;
+    state.displayLaserY += (state.laserY - state.displayLaserY) * laserAlpha;
+    updateLaserDot(true, state.displayLaserX, state.displayLaserY);
+  }
+
   if (state.alertDemo && !closestDanger) {
-    closestDanger = { angle: 88, dist: Math.min(16, state.threshold), isDanger: true, blink: 0.75 + 0.25 * Math.sin(now * 0.015), lastSeen: now, isDemo: true };
+    closestDanger = { angle: 88, dist: Math.min(16, state.threshold), renderA: 88, renderD: Math.min(16, state.threshold), isDanger: true, blink: 0.75 + 0.25 * Math.sin(now * 0.015), lastSeen: now, isDemo: true };
     nearestTarget = closestDanger;
     if (now - state.lastBeepTime >= 260 && state.buzzerEnabled) {
       state.lastBeepTime = now;
@@ -1811,22 +1917,36 @@ function drawRadar(now, closestDanger) {
     }
   }
 
-  // Smooth Radar Sweep Beam
-  const sweepRad = is360 ? ((state.angle - 90) * Math.PI) / 180 : Math.PI - (state.angle * Math.PI) / 180;
+  // Smooth Interpolated Radar Sweep Beam + Directional Trailing Glow Fan
+  const dispAngle = state.displayAngle;
+  const canvasSweepRad = is360
+    ? ((dispAngle - 90) * Math.PI) / 180
+    : Math.PI + (dispAngle * Math.PI) / 180;
+
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx, cy);
-  if (is360) ctx.arc(cx, cy, R, sweepRad - 0.30, sweepRad);
-  else ctx.arc(cx, cy, R, sweepRad - 0.24, sweepRad + 0.02);
+  if (is360) {
+    if (state.sweepDir >= 0) ctx.arc(cx, cy, R, canvasSweepRad - 0.32, canvasSweepRad);
+    else ctx.arc(cx, cy, R, canvasSweepRad, canvasSweepRad + 0.32);
+  } else {
+    if (state.sweepDir >= 0) {
+      const fanStart = Math.max(Math.PI, canvasSweepRad - 0.28);
+      ctx.arc(cx, cy, R, fanStart, canvasSweepRad);
+    } else {
+      const fanEnd = Math.min(Math.PI * 2, canvasSweepRad + 0.28);
+      ctx.arc(cx, cy, R, canvasSweepRad, fanEnd);
+    }
+  }
   ctx.closePath();
   const sGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
-  sGrad.addColorStop(0, isAlert ? "rgba(255,51,88,0.40)" : `rgba(${rgb},0.35)`);
+  sGrad.addColorStop(0, isAlert ? "rgba(255,51,88,0.42)" : `rgba(${rgb},0.36)`);
   sGrad.addColorStop(1, isAlert ? "rgba(255,51,88,0.03)" : `rgba(${rgb},0.03)`);
   ctx.fillStyle = sGrad;
   ctx.fill();
 
-  const bx = cx + R * Math.cos(sweepRad);
-  const by = is360 ? cy + R * Math.sin(sweepRad) : cy - R * Math.sin(sweepRad);
+  const bx = cx + R * Math.cos(canvasSweepRad);
+  const by = cy + R * Math.sin(canvasSweepRad);
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.lineTo(bx, by);
@@ -1843,17 +1963,19 @@ function drawRadar(now, closestDanger) {
 
   for (let i = 0; i < drawList.length; i++) {
     const t = drawList[i];
-    if (!is360 && t.angle > 180) continue;
+    const tAng = typeof t.renderA === "number" ? t.renderA : t.angle;
+    const tDist = typeof t.renderD === "number" ? t.renderD : t.dist;
+    if (!is360 && tAng > 180) continue;
     const age = now - t.lastSeen;
     const fade = t.isDemo ? 1 : Math.max(0, 1 - age / 2600);
     if (fade <= 0.02) continue;
 
-    let rPx = t.dist <= clampedThresh
-      ? Math.max(10, (t.dist / Math.max(1, clampedThresh)) * dangerR)
-      : dangerR + ((t.dist - clampedThresh) / Math.max(1, maxR - clampedThresh)) * (R - dangerR);
+    let rPx = tDist <= clampedThresh
+      ? Math.max(10, (tDist / Math.max(1, clampedThresh)) * dangerR)
+      : dangerR + ((tDist - clampedThresh) / Math.max(1, maxR - clampedThresh)) * (R - dangerR);
     rPx = Math.min(R - 4, rPx);
 
-    const rad = is360 ? ((t.angle - 90) * Math.PI) / 180 : Math.PI - (t.angle * Math.PI) / 180;
+    const rad = is360 ? ((tAng - 90) * Math.PI) / 180 : Math.PI - (tAng * Math.PI) / 180;
     const tx = cx + rPx * Math.cos(rad);
     const ty = is360 ? cy + rPx * Math.sin(rad) : cy - rPx * Math.sin(rad);
     const col = t.isDanger ? "255,51,88" : rgb;
@@ -1902,7 +2024,7 @@ function drawRadar(now, closestDanger) {
       ctx.font = "800 9.5px -apple-system, sans-serif";
       ctx.fillStyle = `rgba(255,255,255,${Math.min(1, fade * 1.15)})`;
       ctx.textAlign = "left";
-      ctx.fillText(`${Math.round(t.dist)}cm`, tx + 11, ty - 4);
+      ctx.fillText(`${Math.round(tDist)}cm`, tx + 11, ty - 4);
     }
   }
 
@@ -1918,7 +2040,8 @@ function drawRadar(now, closestDanger) {
 }
 
 function updateTelemetryDom(closestDanger, nearestTarget) {
-  document.getElementById("valAngle").textContent = `${Math.round(state.angle)}°`;
+  const dispAng = Math.round(state.displayAngle);
+  document.getElementById("valAngle").textContent = `${dispAng}°`;
   const activeDistNum = closestDanger?.isDemo
     ? closestDanger.dist
     : (state.dist > state.maxRange ? null : Math.round(state.dist));
@@ -1931,8 +2054,7 @@ function updateTelemetryDom(closestDanger, nearestTarget) {
   document.getElementById("valBuzzer").textContent = isAlert ? "ALERT" : "SAFE";
 
   // Update Live Tactical Intel Deck (shown when 180° cards are hidden!)
-  const ang = Math.round(state.angle);
-  const sector = ang < 60 ? "RIGHT (0°–60°)" : (ang <= 120 ? "CENTER (60°–120°)" : "LEFT (120°–180°)");
+  const sector = dispAng < 60 ? "RIGHT (0°–60°)" : (dispAng <= 120 ? "CENTER (60°–120°)" : "LEFT (120°–180°)");
   document.getElementById("tacSector").textContent = sector;
   if (nearestTarget) {
     document.getElementById("tacNearest").textContent = `${Math.round(nearestTarget.dist)}cm @ ${Math.round(nearestTarget.angle)}°`;
@@ -1975,6 +2097,9 @@ function toggleScanMode() { setScanMode(state.scanMode === 180 ? 360 : 180); }
 
 function setScanMode(mode) {
   state.scanMode = mode === 360 ? 360 : 180;
+  state.sweepVel = 0;
+  state.angle = normalizeAngle(state.angle, state.scanMode === 360);
+  state.displayAngle = state.angle;
   applyLayoutMode();
   showToast(state.scanMode === 180 ? "180° Mode Active" : "360° Full Radar — Max View");
   pushStateToNativeHost(true);
@@ -2259,6 +2384,7 @@ function setupLaserPointer() {
     const ny = Math.max(0.02, Math.min(0.95, y / window.innerHeight));
     state.laserActive = active;
     state.laserX = nx; state.laserY = ny;
+    state.displayLaserX = nx; state.displayLaserY = ny;
     updateLaserDot(active, nx, ny);
     pushStateToNativeHost(false);
   };
@@ -2409,6 +2535,7 @@ function toggleSimulate() {
 }
 function togglePause() {
   state.paused = !state.paused;
+  if (state.paused) state.sweepVel = 0;
   document.getElementById("btnPause").classList.toggle("on", state.paused);
   showToast(state.paused ? "Radar Paused" : "Radar Resumed");
   pushStateToNativeHost(true);
@@ -2509,7 +2636,7 @@ function copyServerUrl() {
 function pushStateToNativeHost(force) {
   if (!IS_NATIVE_HOST) return;
   const now = performance.now();
-  if (!force && now - lastHostPushTime < 55) return;
+  if (!force && now - lastHostPushTime < 45) return;
   lastHostPushTime = now;
 
   const snapshot = {
@@ -2517,7 +2644,7 @@ function pushStateToNativeHost(force) {
     cv: state.cardsVisible,
     mr: state.maxRange,
     dm: state.dotMode,
-    a: Math.round(state.angle),
+    a: Number(state.angle.toFixed(1)),
     d: Math.round(state.dist),
     sim: state.simulating,
     pause: state.paused,
@@ -2536,7 +2663,7 @@ function pushStateToNativeHost(force) {
     cvTxt: state.customVoice,
     vt: state.voiceTone,
     vc: state.voiceCooldown,
-    tgts: state.targets.map(t => ({ a: Math.round(t.angle), d: Math.round(t.dist), b: Number(t.blink.toFixed(2)), r: t.isDanger ? 1 : 0 })),
+    tgts: state.targets.map(t => ({ a: Number(t.angle.toFixed(1)), d: Number(t.dist.toFixed(1)), b: Number(t.blink.toFixed(2)), r: t.isDanger ? 1 : 0 })),
     logs: state.logs.slice(0, 12),
     mem: state.members
   };
@@ -2547,8 +2674,11 @@ function startWirelessPolling() {
   const poll = async () => {
     if (!wirelessPollBusy) {
       wirelessPollBusy = true;
+      let timer = null;
       try {
-        const res = await fetch("/api/state", { cache: "no-store" });
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        if (ctrl) timer = setTimeout(() => ctrl.abort(), 1200);
+        const res = await fetch("/api/state", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
         if (res.ok) {
           state.wirelessConnected = true;
           applyWirelessSnapshot(await res.json());
@@ -2557,10 +2687,11 @@ function startWirelessPolling() {
         state.wirelessConnected = false;
         updateHostBadge();
       } finally {
+        if (timer) clearTimeout(timer);
         wirelessPollBusy = false;
       }
     }
-    setTimeout(poll, 65);
+    setTimeout(poll, 50);
   };
   poll();
 }
@@ -2574,13 +2705,32 @@ function applyWirelessSnapshot(data) {
   state.clients = data.clients || 1;
 
   let layoutChanged = false;
-  if ((h.sm === 180 || h.sm === 360) && h.sm !== state.scanMode) { state.scanMode = h.sm; layoutChanged = true; }
+  let modeChanged = false;
+  if ((h.sm === 180 || h.sm === 360) && h.sm !== state.scanMode) {
+    state.scanMode = h.sm;
+    layoutChanged = true;
+    modeChanged = true;
+  }
   if (typeof h.cv === "boolean" && h.cv !== state.cardsVisible) { state.cardsVisible = h.cv; layoutChanged = true; }
   if (layoutChanged) applyLayoutMode();
 
+  if (typeof h.pause === "boolean") {
+    state.paused = h.pause;
+    if (state.paused) state.sweepVel = 0;
+  }
+
   if (typeof h.mr === "number" && h.mr !== state.maxRange) { state.maxRange = h.mr; applyRangeUi(); }
   if (h.dm && h.dm !== state.dotMode) { state.dotMode = h.dm; applyDotModeUi(); }
-  if (typeof h.a === "number") state.angle = h.a;
+  if (typeof h.a === "number") {
+    if (modeChanged) {
+      state.sweepVel = 0;
+      state.angle = normalizeAngle(h.a, state.scanMode === 360);
+      state.displayAngle = state.angle;
+      state.lastAngleTime = now;
+    } else {
+      updateSweepTarget(h.a, now);
+    }
+  }
   if (typeof h.d === "number") state.dist = h.d;
   if (typeof h.ad === "boolean") state.alertDemo = h.ad;
   if (typeof h.th === "number" && h.th !== state.threshold) setThreshold(h.th);
@@ -2598,8 +2748,49 @@ function applyWirelessSnapshot(data) {
   }
   updateHostBadge();
 
+  // Preserve smoothly interpolated positions for matched targets on Phone 2
   if (Array.isArray(h.tgts)) {
-    state.targets = h.tgts.map(t => ({ angle: t.a, dist: t.d, lastSeen: now, blink: t.b || 0.3, isDanger: !!t.r }));
+    const prevTargets = state.targets;
+    const usedPrev = new Set();
+    const is360 = state.scanMode === 360;
+    state.targets = h.tgts.map(t => {
+      let bestIdx = -1;
+      let bestScore = 9999;
+      for (let i = 0; i < prevTargets.length; i++) {
+        if (usedPrev.has(i)) continue;
+        const p = prevTargets[i];
+        const da = is360
+          ? Math.abs(((t.a - p.angle + 540) % 360) - 180)
+          : Math.abs(t.a - p.angle);
+        const dd = Math.abs(t.d - p.dist);
+        if (state.dotMode === "single" || (da <= 28 && dd <= 50)) {
+          const score = da * 1.5 + dd;
+          if (score < bestScore) { bestScore = score; bestIdx = i; }
+        }
+      }
+      if (bestIdx >= 0) {
+        usedPrev.add(bestIdx);
+        const prev = prevTargets[bestIdx];
+        return {
+          angle: t.a,
+          dist: t.d,
+          renderA: typeof prev.renderA === "number" ? prev.renderA : prev.angle,
+          renderD: typeof prev.renderD === "number" ? prev.renderD : prev.dist,
+          lastSeen: now,
+          blink: Math.max(prev.blink, t.b || 0.3),
+          isDanger: !!t.r
+        };
+      }
+      return {
+        angle: t.a,
+        dist: t.d,
+        renderA: t.a,
+        renderD: t.d,
+        lastSeen: now,
+        blink: t.b || 0.4,
+        isDanger: !!t.r
+      };
+    });
   }
 
   if (h.theme && h.theme !== state.theme) {
@@ -2629,7 +2820,21 @@ function applyWirelessSnapshot(data) {
     if (h.stab && h.stab !== state.settingsTab) switchSettingsTab(h.stab, true);
   }
 
-  updateLaserDot(!!h.la, h.lx ?? 0.5, h.ly ?? 0.5);
+  // Smooth Neon Laser Pointer sync on Phone 2
+  const wasLaserActive = state.laserActive;
+  const nowLaserActive = !!h.la;
+  const nextLx = h.lx ?? 0.5;
+  const nextLy = h.ly ?? 0.4;
+  state.laserActive = nowLaserActive;
+  state.laserX = nextLx;
+  state.laserY = nextLy;
+  if (!nowLaserActive) {
+    updateLaserDot(false, nextLx, nextLy);
+  } else if (!wasLaserActive) {
+    state.displayLaserX = nextLx;
+    state.displayLaserY = nextLy;
+    updateLaserDot(true, nextLx, nextLy);
+  }
 
   if (typeof h.cvTxt === "string") state.customVoice = h.cvTxt;
   if (h.vt) state.voiceTone = h.vt;
