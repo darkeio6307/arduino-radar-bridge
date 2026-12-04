@@ -3,34 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#010409">
-<title>Tactical Radar HUD — Mohammad Arshad</title>
+<meta name="theme-color" content="#05070e">
+<title>Dual-Sensor Ultrasonic Radar — Mohammad Arshad</title>
 <style>
   :root {
-    --bg: #010409;
-    --bg-deep: #030914;
-    --glass: rgba(8, 20, 34, 0.78);
-    --glass-2: rgba(12, 28, 46, 0.9);
-    --border: rgba(0, 255, 178, 0.16);
-    --border-hi: rgba(0, 255, 178, 0.45);
-    --emerald: #00ffb2;
-    --cyan: #00d9ff;
-    --amber: #ffb703;
-    --danger: #ff1e42;
-    --danger-soft: rgba(255, 30, 66, 0.22);
-    --text: #e8faf4;
-    --muted: #6f94a8;
-    --mono: "SFMono-Regular", Consolas, "Roboto Mono", Menlo, monospace;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #05070e;
+    --accent: #4f9cff;
+    --accent-rgb: 79, 156, 255;
+    --accent-2: #9b6dff;
+    --accent-2-rgb: 155, 109, 255;
+    --danger: #ff335f;
+    --danger-rgb: 255, 51, 95;
+    --ok: #30d158;
+    --warn: #ff9f0a;
+    --glass-bg: rgba(255, 255, 255, 0.055);
+    --glass-bg-hi: rgba(255, 255, 255, 0.1);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --text: #f5f7ff;
+    --text-dim: rgba(226, 232, 248, 0.66);
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
   html, body {
     margin: 0; padding: 0; height: 100%;
-    background: radial-gradient(circle at 50% 42%, #061829 0%, #020710 58%, #010307 100%);
+    background: var(--bg);
     color: var(--text);
-    font-family: var(--mono);
+    font-family: var(--sans);
     font-size: 13px;
     overflow: hidden;
     touch-action: manipulation;
@@ -38,662 +41,2904 @@
     user-select: none;
   }
 
-  /* Aerospace micro-grid + subtle CRT scanlines */
-  body::before {
-    content: "";
-    position: fixed; inset: 0;
-    background-image:
-      linear-gradient(rgba(0, 255, 178, 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 255, 178, 0.025) 1px, transparent 1px);
-    background-size: 24px 24px;
-    pointer-events: none;
-    z-index: 0;
+  /* ================= AMBIENT LIQUID GLASS BACKGROUND ================= */
+  .ambient-stage {
+    position: fixed; inset: 0; overflow: hidden;
+    pointer-events: none; z-index: 0;
   }
-  body::after {
-    content: "";
-    position: fixed; inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 2px,
-      rgba(0, 0, 0, 0.12) 3px
-    );
-    pointer-events: none;
-    z-index: 2;
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(74px); opacity: 0.42;
+    transition: background 0.5s ease, opacity 0.45s ease;
+    will-change: transform;
   }
-
-  /* Fullscreen Danger Glow Frame */
-  #danger-overlay {
-    position: fixed; inset: 0;
-    pointer-events: none; z-index: 6;
-    box-shadow: inset 0 0 0 0 transparent;
-    transition: box-shadow 0.2s ease;
+  .orb-1 {
+    width: 300px; height: 300px; top: -90px; left: -70px;
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.72), transparent 70%);
+    animation: orbFloat1 14s ease-in-out infinite alternate;
   }
-  body.alert-active #danger-overlay {
-    animation: crimsonPulse 0.55s infinite alternate;
+  .orb-2 {
+    width: 340px; height: 340px; bottom: -110px; right: -80px;
+    background: radial-gradient(circle, rgba(var(--accent-2-rgb), 0.68), transparent 70%);
+    animation: orbFloat2 17s ease-in-out infinite alternate;
   }
-  @keyframes crimsonPulse {
-    from { box-shadow: inset 0 0 28px 3px rgba(255, 30, 66, 0.35); }
-    to   { box-shadow: inset 0 0 70px 10px rgba(255, 30, 66, 0.72); }
+  .orb-3 {
+    width: 220px; height: 220px; top: 38%; left: 50%; transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.24), transparent 72%);
   }
 
+  body.alert-active .orb-1,
+  body.alert-active .orb-2 {
+    background: radial-gradient(circle, rgba(var(--danger-rgb), 0.78), transparent 70%);
+    opacity: 0.62;
+  }
+
+  @keyframes orbFloat1 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(35px, 42px) scale(1.12); }
+  }
+  @keyframes orbFloat2 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-38px, -32px) scale(1.1); }
+  }
+
+  /* ================= APP SHELL ================= */
   #app {
     position: relative; z-index: 1;
     display: flex; flex-direction: column;
     height: 100dvh;
+    padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)) 10px;
+    gap: 8px;
   }
 
-  /* ================= TOP COMMAND HEADER ================= */
-  #hud-top {
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shine), 0 12px 32px rgba(0, 0, 0, 0.36);
+  }
+
+  /* ================= TOP FLOATING BAR (FULL PROJECT TITLE VISIBLE) ================= */
+  #top-bar {
     flex: 0 0 auto;
-    padding: calc(6px + env(safe-area-inset-top)) 10px 6px 10px;
-    background: linear-gradient(180deg, rgba(4, 12, 22, 0.96), rgba(3, 9, 18, 0.86));
-    border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(10px);
     display: flex; flex-direction: column; gap: 6px;
+    padding: 7px 9px;
+    border-radius: 18px;
   }
 
-  .hud-row-1 {
-    display: flex; align-items: center; gap: 6px;
+  .top-row-main {
+    display: flex; align-items: center; gap: 7px;
   }
 
-  .status-pill {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: rgba(0, 0, 0, 0.55);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 4px 10px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  .icon-btn {
+    width: 36px; height: 36px; flex: 0 0 auto;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: transform 0.16s var(--ease), background 0.2s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.15); }
+  .icon-btn svg { width: 17px; height: 17px; display: block; }
+
+  .brand-status {
+    display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto;
+  }
+  .app-title {
+    font-size: 12px; font-weight: 800; letter-spacing: -0.15px; line-height: 1.22;
+    color: #fff;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .status-line {
+    display: flex; align-items: center; gap: 5px; margin-top: 2px;
+    font-size: 9.5px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.4px;
+    flex-wrap: wrap;
   }
   #conn-dot {
-    width: 8px; height: 8px; border-radius: 50%;
+    width: 7px; height: 7px; border-radius: 50%;
     background: var(--danger);
-    box-shadow: 0 0 10px var(--danger);
+    box-shadow: 0 0 8px var(--danger);
+    flex: 0 0 auto;
   }
-  #conn-dot.ok   { background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
-  #conn-dot.warn { background: var(--amber);   box-shadow: 0 0 10px var(--amber); }
-  #conn-state {
-    font-size: 10px; font-weight: 800; letter-spacing: 1px;
-    color: var(--text); white-space: nowrap;
+  #conn-dot.ok   { background: var(--ok);   box-shadow: 0 0 9px var(--ok); }
+  #conn-dot.warn { background: var(--warn); box-shadow: 0 0 9px var(--warn); }
+
+  .top-controls-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .top-actions {
-    margin-left: auto;
-    display: flex; align-items: center; gap: 5px;
+  /* Segmented 360° / 180° Switch */
+  .seg-wrap {
+    display: inline-flex; align-items: center;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 2.5px;
+    flex: 0 0 auto;
   }
-
-  .hud-chip {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    height: 30px; padding: 0 9px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, rgba(16, 36, 58, 0.9), rgba(8, 20, 34, 0.95));
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-family: var(--mono); font-size: 10.5px; font-weight: 800;
-    letter-spacing: 0.7px;
-    cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 8px rgba(0,0,0,0.4);
-    transition: transform 0.12s ease, border-color 0.2s ease;
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-dim);
+    font-family: var(--sans); font-size: 10px; font-weight: 700;
+    padding: 4px 10px; border-radius: 8px; cursor: pointer;
+    transition: all 0.22s var(--ease);
   }
-  .hud-chip:active { transform: scale(0.94); }
-
-  #btn-angle-mode {
-    border-color: rgba(0, 217, 255, 0.55);
-    color: var(--cyan);
-    text-shadow: 0 0 8px rgba(0, 217, 255, 0.45);
-  }
-
-  /* Buzzer Chip with SVG Icon */
-  #buzzer-pill {
-    border-color: rgba(0, 255, 178, 0.4);
-    color: var(--emerald);
-  }
-  #buzzer-pill svg {
-    width: 15px; height: 15px; display: block; flex: 0 0 auto;
-  }
-  #buzzer-pill.muted {
-    border-color: rgba(111, 148, 168, 0.4);
-    color: var(--muted);
-  }
-  #buzzer-pill.alert {
-    border-color: var(--danger);
-    background: linear-gradient(180deg, #ff2a4d, #b80d29);
+  .seg-btn.active {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.92), rgba(var(--accent-2-rgb), 0.88));
     color: #fff;
-    box-shadow: 0 0 18px rgba(255, 30, 66, 0.75);
-    animation: buzzerShake 0.35s infinite;
-  }
-  @keyframes buzzerShake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-1.5px) rotate(-2deg); }
-    75% { transform: translateX(1.5px) rotate(2deg); }
+    box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.42);
   }
 
-  #btn-settings {
-    width: 32px; padding: 0;
-    border-color: var(--border-hi);
-    color: var(--emerald);
+  .top-mini-actions {
+    display: flex; align-items: center; gap: 5px; margin-left: auto;
   }
-  #btn-settings svg { width: 16px; height: 16px; display: block; }
 
-  /* Row 2: Premium Branded School + Locked Watermark Strip */
-  .hud-row-2 {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: linear-gradient(90deg, rgba(0, 255, 178, 0.08), rgba(0, 217, 255, 0.06), rgba(0, 255, 178, 0.09));
-    border: 1px solid rgba(0, 255, 178, 0.24);
+  .top-pill-btn {
+    height: 29px; padding: 0 9px; gap: 5px;
     border-radius: 9px;
-    padding: 6px 10px;
-    cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text);
+    font-family: var(--sans); font-size: 10px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex: 0 0 auto;
+    transition: all 0.2s var(--ease);
   }
-  .hud-row-2:active { border-color: var(--emerald); background: rgba(0, 255, 178, 0.14); }
-
-  .school-mini { flex: 1 1 auto; min-width: 0; }
-  .school-name-line {
-    font-family: var(--sans);
-    font-size: 11px; font-weight: 800; color: #f1fff9;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .top-pill-btn:active { transform: scale(0.94); }
+  .top-pill-btn svg { width: 13px; height: 13px; display: block; }
+  .top-pill-btn.wifi-on {
+    border-color: rgba(48, 209, 88, 0.55);
+    background: rgba(48, 209, 88, 0.14);
+    color: #7bf09b;
   }
-  .school-sub-line {
-    display: flex; align-items: center; gap: 6px; margin-top: 2px;
-    font-size: 9px; color: var(--cyan); font-weight: 700; letter-spacing: 0.6px;
+  .top-pill-btn.muted { color: var(--text-dim); opacity: 0.72; }
+  .top-pill-btn.alert {
+    background: linear-gradient(135deg, #ff2a55, #d9043d);
+    border-color: rgba(255, 255, 255, 0.38);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(255, 42, 85, 0.65);
+    animation: pillPulse 0.55s ease-in-out infinite alternate;
   }
-  .team-cta {
-    color: var(--emerald);
-    border: 1px solid rgba(0, 255, 178, 0.42);
-    background: rgba(0, 255, 178, 0.1);
-    border-radius: 4px; padding: 1px 6px; font-size: 8.5px; font-weight: 800;
-  }
-
-  /* Locked Author Badge */
-  .watermark-tag {
-    flex: 0 0 auto; text-align: right;
-    border-left: 1px solid rgba(0, 255, 178, 0.25);
-    padding-left: 9px;
-  }
-  .wm-label {
-    font-size: 7.5px; color: var(--muted); letter-spacing: 1.1px;
-    text-transform: uppercase; display: flex; align-items: center; justify-content: flex-end; gap: 3px;
-  }
-  .wm-label svg { width: 8px; height: 8px; color: var(--emerald); }
-  .wm-name {
-    font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px;
-    background: linear-gradient(90deg, #00ffb2, #00d9ff);
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-    white-space: nowrap;
+  @keyframes pillPulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.06); }
   }
 
-  /* ================= MAIN RADAR STAGE ================= */
-  #main {
-    flex: 1 1 auto; display: flex; min-height: 0; position: relative;
+  /* ================= RADAR CENTER STAGE ================= */
+  #stage {
+    flex: 1 1 auto; min-height: 0; position: relative;
+    border-radius: 24px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
   }
-
-  #canvas-wrap {
-    flex: 1 1 auto; position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  body.alert-active #stage {
+    border-color: rgba(var(--danger-rgb), 0.55);
+    box-shadow: inset 0 0 38px rgba(var(--danger-rgb), 0.24), 0 12px 34px rgba(0, 0, 0, 0.45);
   }
 
   #radar {
     position: absolute; inset: 0; width: 100%; height: 100%; display: block;
   }
 
-  /* HUD Reticle Corners */
-  .corner {
-    position: absolute; width: 16px; height: 16px;
-    border-color: rgba(0, 255, 178, 0.5); border-style: solid;
-    pointer-events: none; z-index: 3;
+  .stage-badge {
+    position: absolute; top: 10px; z-index: 3;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(8, 12, 24, 0.65);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.6px;
+    color: var(--text-dim); pointer-events: none;
+    display: inline-flex; align-items: center; gap: 5px;
   }
-  body.alert-active .corner { border-color: var(--danger); }
-  .corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
-  .corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
-  .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
-  .corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+  #canvas-mode-tag { left: 10px; }
+  #canvas-mode-tag.live { color: var(--ok); border-color: rgba(48, 209, 88, 0.4); }
+  #canvas-mode-tag.sim  { color: var(--warn); border-color: rgba(255, 159, 10, 0.4); }
+  #canvas-mode-tag.wifi { color: #6ecbff; border-color: rgba(110, 203, 255, 0.45); }
 
-  #mode-pill-overlay {
-    position: absolute; top: 11px; left: 15px; z-index: 4;
-    font-size: 9px; font-weight: 800; letter-spacing: 1.2px;
-    padding: 3px 8px; border-radius: 5px;
-    background: rgba(2, 8, 16, 0.85);
-    border: 1px solid var(--danger); color: var(--danger);
+  #canvas-live-tag {
+    right: 10px; font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: rgba(245, 247, 255, 0.9);
+  }
+
+  /* Dynamic Island Proximity Alert */
+  #dynamic-alert {
+    position: absolute; top: 44px; left: 50%; z-index: 4;
+    transform: translateX(-50%) translateY(-16px) scale(0.92);
+    opacity: 0; pointer-events: none;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 14px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 40, 82, 0.94), rgba(185, 12, 52, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    color: #fff; font-size: 11px; font-weight: 700;
+    box-shadow: 0 10px 28px rgba(255, 30, 75, 0.55);
+    white-space: nowrap;
+    transition: all 0.28s var(--ease);
+  }
+  #dynamic-alert svg { width: 15px; height: 15px; flex: 0 0 auto; }
+  body.alert-active #dynamic-alert {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  #voice-pill {
+    position: absolute; bottom: 10px; left: 10px; z-index: 3;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(8, 12, 24, 0.62);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 9.5px; font-weight: 600; color: var(--text-dim);
+    pointer-events: none; transition: all 0.22s ease;
+  }
+  #voice-pill svg { width: 12px; height: 12px; }
+  #voice-pill.active { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.38); }
+  #voice-pill.speaking {
+    color: #fff;
+    background: rgba(var(--accent-rgb), 0.34);
+    border-color: rgba(var(--accent-rgb), 0.78);
+    box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.45);
+  }
+
+  #range-pill {
+    position: absolute; bottom: 10px; right: 10px; z-index: 3;
+    padding: 4px 9px; border-radius: 999px;
+    background: rgba(8, 12, 24, 0.62);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 9.5px; font-weight: 600; color: var(--text-dim);
     pointer-events: none;
   }
-  #mode-pill-overlay.live { border-color: var(--emerald); color: var(--emerald); box-shadow: 0 0 10px rgba(0,255,178,0.2); }
-  #mode-pill-overlay.sim  { border-color: var(--amber);   color: var(--amber);   box-shadow: 0 0 10px rgba(255,183,3,0.2); }
 
-  #live-hint {
-    position: absolute; top: 11px; right: 15px; z-index: 4;
-    font-size: 9.5px; font-weight: 700; color: var(--cyan); letter-spacing: 0.4px;
-    background: rgba(2, 8, 16, 0.82);
-    padding: 3px 8px; border-radius: 5px;
-    border: 1px solid rgba(0, 217, 255, 0.28);
-    pointer-events: none;
+  /* ================= BOTTOM TELEMETRY & FULL SCHOOL BRANDING CAPSULE ================= */
+  #bottom-capsule {
+    flex: 0 0 auto;
+    border-radius: 20px;
+    padding: 9px;
+    display: flex; flex-direction: column; gap: 8px;
   }
 
-  /* Flashing Center-Top Proximity Danger Banner */
-  #alert-banner {
-    position: absolute; top: 38px; left: 50%; transform: translateX(-50%);
-    z-index: 5; display: none; align-items: center; gap: 7px;
-    padding: 5px 14px; border-radius: 999px;
-    background: rgba(255, 20, 58, 0.92);
-    border: 1px solid #ff9eb0;
-    color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: 1px;
-    box-shadow: 0 0 22px rgba(255, 30, 66, 0.85);
-    white-space: nowrap; pointer-events: none;
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
   }
-  body.alert-active #alert-banner { display: inline-flex; animation: bannerBlink 0.45s infinite alternate; }
-  @keyframes bannerBlink { from { opacity: 0.8; transform: translateX(-50%) scale(0.98); } to { opacity: 1; transform: translateX(-50%) scale(1.03); } }
+  .m-tile {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 13px;
+    padding: 7px 7px 6px 7px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: all 0.22s ease;
+  }
+  .m-tile.alert {
+    background: rgba(var(--danger-rgb), 0.18);
+    border-color: rgba(var(--danger-rgb), 0.58);
+  }
+  .m-lbl {
+    font-size: 8.5px; font-weight: 700; color: var(--text-dim);
+    letter-spacing: 0.6px; text-transform: uppercase;
+  }
+  .m-val {
+    margin-top: 2px;
+    font-size: 14.5px; font-weight: 800; color: #fff;
+    font-variant-numeric: tabular-nums;
+    display: flex; align-items: baseline; gap: 2px;
+    white-space: nowrap;
+  }
+  .m-val .u { font-size: 9px; font-weight: 600; color: var(--text-dim); }
+  .m-tile.alert .m-val { color: #ff6b8b; }
+  .m-tile.alert .m-val .u { color: #ffb3c4; }
 
-  /* Floating Visual Buzzer Pod on Radar */
-  #hud-buzzer-pod {
-    position: absolute; bottom: 26px; left: 14px; z-index: 4;
-    display: flex; align-items: center; gap: 7px;
-    padding: 5px 9px; border-radius: 9px;
-    background: rgba(5, 15, 26, 0.85);
-    border: 1px solid rgba(0, 255, 178, 0.28);
-    backdrop-filter: blur(6px);
-    pointer-events: none;
-    transition: all 0.18s ease;
+  .m-bar {
+    margin-top: 4px; height: 3px; width: 100%;
+    border-radius: 99px; background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
   }
-  #hud-buzzer-pod .bz-ring {
-    width: 24px; height: 24px; border-radius: 50%;
-    background: rgba(0, 255, 178, 0.12);
-    border: 1px solid rgba(0, 255, 178, 0.5);
+  .m-bar-fill {
+    height: 100%; width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.15s linear;
+  }
+  .m-tile.alert .m-bar-fill { background: var(--danger); }
+
+  /* Full School Name + Full Address Visible */
+  #brand-footer {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 10px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  #brand-footer:active {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(var(--accent-rgb), 0.45);
+  }
+
+  .school-top-line {
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .school-icon {
+    width: 26px; height: 26px; border-radius: 8px; flex: 0 0 auto;
+    margin-top: 1px;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.24), rgba(var(--accent-2-rgb), 0.24));
+    border: 1px solid rgba(var(--accent-rgb), 0.38);
+    color: var(--accent);
     display: flex; align-items: center; justify-content: center;
-    color: var(--emerald);
   }
-  #hud-buzzer-pod .bz-ring svg { width: 14px; height: 14px; }
-  #hud-buzzer-pod .bz-meta { display: flex; flex-direction: column; line-height: 1.15; }
-  #hud-bz-state { font-size: 9.5px; font-weight: 800; color: var(--emerald); letter-spacing: 0.7px; }
-  #hud-bz-dist  { font-size: 8.5px; color: var(--muted); }
+  .school-icon svg { width: 14px; height: 14px; }
 
-  body.alert-active #hud-buzzer-pod {
-    border-color: var(--danger);
-    background: rgba(65, 6, 18, 0.9);
-    box-shadow: 0 0 18px rgba(255, 30, 66, 0.55);
+  .school-title {
+    font-size: 11px; font-weight: 700; color: #fff;
+    line-height: 1.3;
+    white-space: normal;
+    word-break: break-word;
   }
-  body.alert-active #hud-buzzer-pod .bz-ring {
-    background: var(--danger); border-color: #fff; color: #fff;
-    box-shadow: 0 0 14px var(--danger);
-  }
-  body.alert-active #hud-bz-state { color: #ff6b81; }
-  body.alert-active #hud-bz-dist  { color: #ffd1d9; }
 
-  /* ================= GLASS TELEMETRY STRIP ================= */
-  #telemetry {
-    flex: 0 0 220px;
-    background: rgba(4, 12, 22, 0.9);
-    border-left: 1px solid var(--border);
-    padding: 8px;
-    display: grid; grid-template-columns: repeat(2, 1fr);
-    align-content: start; gap: 7px;
+  .school-bottom-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 9.5px;
+  }
+  .school-meta-left {
+    display: flex; align-items: center; gap: 6px; color: var(--text-dim); font-weight: 600;
+  }
+  .team-link-tag {
+    color: var(--accent); font-weight: 700;
+    background: rgba(var(--accent-rgb), 0.12);
+    border: 1px solid rgba(var(--accent-rgb), 0.3);
+    padding: 1.5px 7px; border-radius: 999px; font-size: 9px;
+  }
+
+  .author-inline {
+    display: inline-flex; align-items: center; gap: 4px;
+    white-space: nowrap; flex: 0 0 auto;
+  }
+  .author-inline svg { width: 9px; height: 9px; color: var(--accent); }
+  .author-inline .lbl { font-size: 8.5px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.4px; }
+  .author-inline .nm {
+    font-size: 10px; font-weight: 800;
+    background: linear-gradient(90deg, #ffffff, var(--accent));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+
+  /* ================= ANIMATED GLASS SLIDEBAR (DRAWER) ================= */
+  #drawer-backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(2, 4, 10, 0.58);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.32s var(--ease);
+  }
+  #drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  #drawer {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 45;
+    width: min(86vw, 330px);
+    padding: calc(15px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)) 14px;
+    background: rgba(11, 15, 28, 0.88);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.6);
+    display: flex; flex-direction: column; gap: 13px;
+    transform: translateX(-104%);
+    transition: transform 0.36s var(--ease);
     overflow-y: auto;
   }
+  #drawer.open { transform: translateX(0); }
 
-  .t-card {
-    background: linear-gradient(180deg, rgba(13, 30, 48, 0.92), rgba(6, 16, 28, 0.95));
-    border: 1px solid rgba(0, 255, 178, 0.16);
-    border-radius: 10px;
-    padding: 7px 9px;
-    position: relative; overflow: hidden;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  .drawer-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .t-card::before {
-    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-    background: linear-gradient(180deg, var(--emerald), transparent);
-  }
-  .t-card.cyan::before { background: linear-gradient(180deg, var(--cyan), transparent); }
-  .t-card.alert-card {
-    border-color: var(--danger);
-    background: linear-gradient(180deg, rgba(80, 10, 24, 0.92), rgba(32, 4, 10, 0.96));
-    box-shadow: 0 0 16px rgba(255, 30, 66, 0.3);
-  }
-  .t-card.alert-card::before { background: var(--danger); }
-  .t-card.wide { grid-column: span 2; }
+  .drawer-brand { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.25; }
+  .drawer-sub { font-size: 10.5px; color: var(--accent); font-weight: 600; margin-top: 3px; }
 
-  .t-label {
-    font-size: 8.5px; font-weight: 700; color: var(--muted);
-    letter-spacing: 1px; text-transform: uppercase;
+  .drawer-sec-title {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.9px;
+    text-transform: uppercase; color: var(--text-dim);
+    margin: 2px 2px -6px 2px;
   }
-  .t-val {
-    font-size: 16px; font-weight: 800; color: var(--emerald);
-    margin-top: 2px; line-height: 1.15;
-    display: flex; align-items: baseline; gap: 3px;
-  }
-  .t-val .unit {
-    font-size: 10px; font-weight: 700; color: var(--muted);
-  }
-  .t-card.cyan .t-val { color: var(--cyan); }
-  .t-card.alert-card .t-val { color: #ff4d6d; text-shadow: 0 0 10px rgba(255, 30, 66, 0.65); }
-  .t-card.alert-card .t-val .unit { color: #ff9eb0; }
-  .t-val.mono-sm { font-size: 11px; color: var(--text); font-weight: 600; word-break: break-all; }
 
-  /* Proximity mini progress bar inside sensor cards */
-  .t-bar-track {
-    margin-top: 5px; height: 3px; width: 100%;
-    background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden;
+  /* Wireless Host Dynamic URL Card inside Slidebar */
+  .wireless-card {
+    padding: 11px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12), rgba(var(--accent-2-rgb), 0.1));
+    border: 1px solid rgba(var(--accent-rgb), 0.32);
+    display: flex; flex-direction: column; gap: 9px;
   }
-  .t-bar-fill {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, var(--emerald), var(--cyan));
-    transition: width 0.14s linear;
+  .wc-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .t-card.alert-card .t-bar-fill { background: var(--danger); }
+  .wc-title-wrap { display: flex; align-items: center; gap: 8px; }
+  .wc-title-wrap svg { width: 17px; height: 17px; color: var(--accent); }
+  .wc-title { font-size: 12.5px; font-weight: 800; color: #fff; }
+  .wc-sub { font-size: 10px; color: var(--text-dim); margin-top: 1px; }
 
-  /* ================= BOTTOM TACTICAL DOCK ================= */
-  #dock {
-    flex: 0 0 auto;
-    background: linear-gradient(180deg, rgba(4, 11, 20, 0.94), rgba(2, 6, 12, 0.99));
-    border-top: 1px solid var(--border);
-    padding: 8px 8px calc(9px + env(safe-area-inset-bottom)) 8px;
+  .url-copy-row {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 8px; border-radius: 11px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.12);
   }
-  #dock-scroll {
-    display: flex; gap: 7px; overflow-x: auto;
-    scrollbar-width: none;
+  .url-text {
+    flex: 1 1 auto; min-width: 0;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    color: #8ee4ff; user-select: text; -webkit-user-select: text;
+    overflow-x: auto; white-space: nowrap; scrollbar-width: none;
   }
-  #dock-scroll::-webkit-scrollbar { display: none; }
+  .url-text::-webkit-scrollbar { display: none; }
+  .mini-copy-btn {
+    height: 28px; padding: 0 9px; border-radius: 8px;
+    background: rgba(var(--accent-rgb), 0.22);
+    border: 1px solid rgba(var(--accent-rgb), 0.5);
+    color: #fff; font-family: var(--sans); font-size: 10.5px; font-weight: 700;
+    cursor: pointer; flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: all 0.18s ease;
+  }
+  .mini-copy-btn.copied {
+    background: rgba(48, 209, 88, 0.28);
+    border-color: rgba(48, 209, 88, 0.7);
+    color: #98ffb2;
+  }
+  .mini-refresh-btn {
+    width: 28px; height: 28px; padding: 0; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text); cursor: pointer; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mini-refresh-btn svg { width: 13px; height: 13px; }
+  .wc-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10px; color: var(--text-dim);
+  }
+  .wc-clients-pill { color: #7bf09b; font-weight: 700; }
 
-  .c-btn {
-    flex: 0 0 auto;
-    min-width: 82px; height: 40px;
-    padding: 0 12px;
-    border-radius: 10px;
-    background: linear-gradient(180deg, rgba(17, 36, 56, 0.92), rgba(8, 19, 32, 0.96));
+  .drawer-actions-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .d-btn {
+    height: 42px; padding: 0 11px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.065);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--text);
-    font-family: var(--mono); font-size: 10.5px; font-weight: 800;
-    letter-spacing: 0.7px;
+    font-family: var(--sans); font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 3px 10px rgba(0,0,0,0.45);
-    transition: transform 0.12s ease;
+    transition: transform 0.14s var(--ease), background 0.18s ease;
   }
-  .c-btn:active { transform: scale(0.95); }
-  .c-btn.primary {
-    border-color: var(--emerald); color: var(--emerald);
-    background: linear-gradient(180deg, rgba(0, 255, 178, 0.18), rgba(0, 255, 178, 0.06));
+  .d-btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
+  .d-btn:active { transform: scale(0.95); }
+  .d-btn.full { grid-column: span 2; }
+  .d-btn.primary {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.92), rgba(var(--accent-2-rgb), 0.88));
+    border-color: rgba(255, 255, 255, 0.25); color: #fff;
+    box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.35);
   }
-  .c-btn.danger {
-    border-color: rgba(255, 30, 66, 0.65); color: #ff5c77;
-    background: linear-gradient(180deg, rgba(255, 30, 66, 0.16), rgba(255, 30, 66, 0.05));
+  .d-btn.danger {
+    background: rgba(var(--danger-rgb), 0.15);
+    border-color: rgba(var(--danger-rgb), 0.42);
+    color: #ff7090;
   }
-  .c-btn.amber-on {
-    border-color: var(--amber); color: var(--amber);
-    background: linear-gradient(180deg, rgba(255, 183, 3, 0.2), rgba(255, 183, 3, 0.06));
-  }
-  .c-btn.cyan-on {
-    border-color: var(--cyan); color: var(--cyan);
-    background: linear-gradient(180deg, rgba(0, 217, 255, 0.18), rgba(0, 217, 255, 0.06));
+  .d-btn.active-state {
+    background: rgba(255, 159, 10, 0.2);
+    border-color: rgba(255, 159, 10, 0.55);
+    color: #ffc35c;
   }
 
-  /* ================= MODALS ================= */
-  .modal-backdrop {
-    position: fixed; inset: 0; z-index: 50;
-    background: rgba(1, 5, 12, 0.88);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    display: none; align-items: center; justify-content: center;
-    padding: 14px;
+  .switch-group, .nav-group { display: flex; flex-direction: column; gap: 7px; }
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
   }
-  .modal-backdrop.open { display: flex; }
+  .sw-left { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; }
+  .sw-left svg { width: 16px; height: 16px; color: var(--accent); }
 
-  .modal-box {
-    width: 100%; max-width: 520px; max-height: 88dvh;
-    background: linear-gradient(180deg, #071626, #030b14);
-    border: 1px solid var(--border-hi);
-    border-radius: 16px;
-    box-shadow: 0 0 44px rgba(0, 255, 178, 0.16);
-    display: flex; flex-direction: column; overflow: hidden;
+  .ios-switch {
+    position: relative; width: 42px; height: 24px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16); border: none;
+    cursor: pointer; flex: 0 0 auto;
+    transition: background 0.25s var(--ease);
   }
-  .modal-head {
+  .ios-switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+    transition: transform 0.25s var(--ease);
+  }
+  .ios-switch.on { background: var(--accent); }
+  .ios-switch.on::after { transform: translateX(18px); }
+
+  .nav-item {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 14px;
-    background: rgba(0, 255, 178, 0.07);
-    border-bottom: 1px solid var(--border);
+    padding: 10px 12px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text); font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: background 0.16s ease, transform 0.14s var(--ease);
   }
-  .modal-title { font-size: 12.5px; font-weight: 800; letter-spacing: 1.5px; color: var(--emerald); }
-  .modal-close {
-    height: 30px; padding: 0 11px; border-radius: 7px;
-    background: rgba(255, 30, 66, 0.15); border: 1px solid rgba(255, 30, 66, 0.55);
-    color: #ff6b81; font-family: var(--mono); font-size: 10.5px; font-weight: 800; cursor: pointer;
+  .nav-item:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.11); }
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+  .nav-left svg { width: 16px; height: 16px; color: var(--accent); }
+  .nav-chev { width: 15px; height: 15px; color: var(--text-dim); }
+
+  .drawer-footer {
+    margin-top: auto;
+    padding: 10px 12px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .modal-body {
-    flex: 1 1 auto; overflow-y: auto; padding: 14px;
-    display: flex; flex-direction: column; gap: 11px;
+  .df-school { font-size: 10.5px; font-weight: 600; color: var(--text-dim); line-height: 1.35; }
+  .df-lock {
+    margin-top: 6px; padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .df-lock svg { width: 12px; height: 12px; color: var(--accent); }
+
+  /* ================= GLASS SHEETS / MODALS ================= */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(2, 4, 10, 0.74);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 12px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.28s var(--ease);
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .sheet-box {
+    width: 100%; max-width: 520px; max-height: 88dvh;
+    background: rgba(14, 19, 34, 0.92);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform: translateY(32px) scale(0.98);
+    transition: transform 0.34s var(--ease);
+  }
+  .sheet-backdrop.open .sheet-box { transform: translateY(0) scale(1); }
+
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .sheet-title { font-size: 14px; font-weight: 800; color: #fff; }
+  .sheet-close {
+    height: 30px; padding: 0 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text); font-family: var(--sans); font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .sheet-body {
+    flex: 1 1 auto; overflow-y: auto; padding: 15px;
+    display: flex; flex-direction: column; gap: 12px;
   }
 
-  .school-hero {
-    background: linear-gradient(135deg, rgba(0, 255, 178, 0.13), rgba(0, 217, 255, 0.08));
-    border: 1px solid var(--border-hi); border-radius: 12px; padding: 14px; text-align: center;
+  .hero-card {
+    padding: 15px; border-radius: 18px; text-align: center;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18), rgba(var(--accent-2-rgb), 0.15));
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
   }
-  .hero-badge {
-    display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: 1.5px;
-    color: var(--cyan); border: 1px solid rgba(0, 217, 255, 0.45);
-    border-radius: 999px; padding: 2px 10px; margin-bottom: 8px;
+  .hero-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12); color: #fff;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px;
   }
-  .hero-school { font-family: var(--sans); font-size: 15px; font-weight: 800; color: #fff; line-height: 1.35; }
-  .hero-meta { margin-top: 6px; font-size: 11px; color: var(--emerald); font-weight: 700; }
-  .hero-project { margin-top: 5px; font-size: 11px; color: var(--muted); }
+  .hero-school { font-size: 14.5px; font-weight: 800; color: #fff; line-height: 1.35; }
+  .hero-class  { font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 6px; }
+  .hero-proj   { font-size: 11.5px; color: var(--text-dim); margin-top: 4px; line-height: 1.35; }
 
-  .section-cap {
-    font-size: 10px; font-weight: 800; letter-spacing: 1.4px; color: var(--cyan);
-    text-transform: uppercase; border-bottom: 1px solid rgba(0, 217, 255, 0.22);
-    padding-bottom: 4px; margin-top: 4px;
+  .sec-cap {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.9px;
+    text-transform: uppercase; color: var(--accent); margin-top: 4px;
   }
+
   .member-list { display: flex; flex-direction: column; gap: 8px; }
-  .member-item {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--glass-2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 12px;
+  .member-card {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 12px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .member-avatar {
-    width: 34px; height: 34px; border-radius: 9px;
-    background: rgba(0, 255, 178, 0.14); border: 1px solid var(--emerald);
-    color: var(--emerald); font-weight: 800; font-size: 14px;
-    display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  .avatar {
+    width: 36px; height: 36px; border-radius: 11px; flex: 0 0 auto;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.85), rgba(var(--accent-2-rgb), 0.85));
+    color: #fff; font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
   }
-  .member-info { flex: 1 1 auto; min-width: 0; }
-  .member-name { font-family: var(--sans); font-size: 13px; font-weight: 700; color: #fff; }
-  .member-role { font-size: 10.5px; color: var(--cyan); margin-top: 2px; }
-  .member-del {
-    background: rgba(255, 30, 66, 0.16); border: 1px solid rgba(255, 30, 66, 0.5);
-    color: #ff6b81; border-radius: 7px; width: 28px; height: 28px; font-weight: 800; cursor: pointer;
+  .m-info { flex: 1 1 auto; min-width: 0; }
+  .m-name { font-size: 13px; font-weight: 700; color: #fff; }
+  .m-role { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+  .m-del {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: rgba(var(--danger-rgb), 0.16); border: 1px solid rgba(var(--danger-rgb), 0.4);
+    color: #ff7090; font-weight: 800; cursor: pointer;
   }
 
-  .locked-credit-box {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 9px; border-radius: 9px;
-    background: rgba(0, 255, 178, 0.06);
-    border: 1px dashed rgba(0, 255, 178, 0.3);
-    font-size: 10.5px; color: var(--muted);
+  /* Help Guide Cards */
+  .help-card {
+    padding: 12px 13px; border-radius: 15px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex; flex-direction: column; gap: 7px;
   }
-  .locked-credit-box strong { color: var(--emerald); letter-spacing: 0.5px; }
+  .help-card.highlight {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12), rgba(var(--accent-2-rgb), 0.09));
+    border-color: rgba(var(--accent-rgb), 0.35);
+  }
+  .help-h {
+    font-size: 12.5px; font-weight: 800; color: #fff;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .help-num {
+    width: 22px; height: 22px; border-radius: 7px; flex: 0 0 auto;
+    background: rgba(var(--accent-rgb), 0.22);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    color: var(--accent); font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .help-p { margin: 0; font-size: 11.5px; color: var(--text-dim); line-height: 1.5; }
+  .help-list {
+    margin: 0; padding-left: 17px;
+    font-size: 11.5px; color: var(--text-dim); line-height: 1.55;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .help-list strong { color: #fff; }
+  .code-pill {
+    display: inline-block; padding: 1px 6px; border-radius: 5px;
+    background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: var(--mono); font-size: 10.5px; color: #8ee4ff;
+  }
 
+  /* Settings Controls */
   .set-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    background: var(--glass-2); border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 9px; padding: 9px 11px;
+    padding: 10px 12px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
   }
   .set-row.col { flex-direction: column; align-items: stretch; gap: 6px; }
-  .set-label { font-size: 11.5px; font-weight: 700; color: var(--text); }
-  .set-label small { display: block; font-size: 9.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-  .set-input, .set-select {
-    background: #020810; color: var(--emerald);
-    border: 1px solid var(--border); border-radius: 7px;
-    padding: 7px 9px; font-family: var(--mono); font-size: 12px; min-width: 104px;
+  .set-lbl { font-size: 12px; font-weight: 600; color: #fff; }
+  .set-lbl small { display: block; font-size: 10px; font-weight: 400; color: var(--text-dim); margin-top: 2px; }
+  .set-in, .set-sel {
+    background: rgba(0, 0, 0, 0.42); color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+    padding: 8px 10px; font-family: var(--sans); font-size: 12px; font-weight: 600;
+    min-width: 118px; outline: none;
   }
-  .set-row.col .set-input { width: 100%; font-family: var(--sans); }
+  .set-in::placeholder { color: rgba(226, 232, 248, 0.38); font-weight: 500; }
+  .set-row.col .set-in { width: 100%; }
 
-  .add-member-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-  .add-member-btn {
-    grid-column: span 2; height: 38px; border-radius: 8px;
-    background: rgba(0, 255, 178, 0.16); border: 1px solid var(--emerald);
-    color: var(--emerald); font-family: var(--mono); font-size: 11px;
-    font-weight: 800; letter-spacing: 1px; cursor: pointer;
-  }
+  .add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .add-grid .d-btn { grid-column: span 2; }
 
-  #diag-log {
-    background: #02070e; border: 1px solid var(--border); border-radius: 9px;
-    padding: 10px; min-height: 220px; max-height: 60dvh; overflow-y: auto;
-    font-size: 11px; line-height: 1.5;
+  .lock-banner {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px; border-radius: 12px;
+    background: rgba(var(--accent-rgb), 0.1);
+    border: 1px dashed rgba(var(--accent-rgb), 0.35);
+    font-size: 11px; color: var(--text-dim);
   }
-  .log-line.info { color: var(--muted); }
-  .log-line.warn { color: var(--amber); }
-  .log-line.err  { color: #ff5c77; }
+  .lock-banner svg { width: 13px; height: 13px; color: var(--accent); }
+  .lock-banner strong { color: #fff; }
 
-  /* ================= PORTRAIT MOBILE LAYOUT ================= */
-  @media (orientation: portrait) {
-    #main { flex-direction: column; }
-    #telemetry {
-      flex: 0 0 auto; border-left: none; border-top: 1px solid var(--border);
-      display: flex; flex-direction: row; overflow-x: auto; overflow-y: hidden;
-      padding: 7px 8px; gap: 7px; scrollbar-width: none;
-    }
-    #telemetry::-webkit-scrollbar { display: none; }
-    .t-card { flex: 0 0 112px; padding: 6px 9px; }
-    .t-card.wide { flex: 0 0 146px; }
-    .t-val { font-size: 15.5px; }
+  /* Logs */
+  .log-box {
+    background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px; padding: 10px; max-height: 200px; overflow-y: auto;
+    font-family: var(--mono); font-size: 11px; line-height: 1.5;
   }
+  .threat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #ffd6e0;
+  }
+  .threat-row:last-child { border-bottom: none; }
+  .threat-cm { color: #ff5c82; font-weight: 800; }
+  .l-info { color: var(--text-dim); }
+  .l-warn { color: var(--warn); }
+  .l-err  { color: #ff6b8b; }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; z-index: 90;
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0; pointer-events: none;
+    padding: 8px 15px; border-radius: 999px;
+    background: rgba(20, 28, 48, 0.94);
+    border: 1px solid rgba(var(--accent-rgb), 0.5);
+    color: #fff; font-size: 11.5px; font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    transition: all 0.25s var(--ease);
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-<div id="danger-overlay"></div>
+<div class="ambient-stage">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
 
 <div id="app">
-  <!-- TOP COMMAND HUD -->
-  <header id="hud-top">
-    <div class="hud-row-1">
-      <div class="status-pill">
-        <span id="conn-dot"></span>
-        <span id="conn-state">READY</span>
+  <!-- TOP FLOATING GLASS BAR -->
+  <header id="top-bar" class="glass">
+    <div class="top-row-main">
+      <button class="icon-btn" id="btn-drawer-open" aria-label="Open Slidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="16" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+
+      <div class="brand-status">
+        <div class="app-title" id="top-project-name">Dual-Sensor Ultrasonic Radar &amp; AI Proximity Security System</div>
+        <div class="status-line">
+          <span id="conn-dot"></span>
+          <span id="conn-state">READY</span>
+        </div>
       </div>
 
-      <div class="top-actions">
-        <button class="hud-chip" id="btn-angle-mode" title="Switch 180° / 360°">360°</button>
-
-        <!-- GLOWING BUZZER ICON CHIP -->
-        <button class="hud-chip" id="buzzer-pill" title="Buzzer Alert & Sound Toggle">
-          <span id="buzzer-icon-slot"></span>
-          <span id="buzzer-pill-text">SAFE</span>
-        </button>
-
-        <button class="hud-chip" id="btn-settings" title="Settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-      </div>
+      <button class="icon-btn" id="btn-help-top" aria-label="Help & Wireless Guide" title="Help & Wireless Setup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
     </div>
 
-    <!-- SCHOOL BRANDING + LOCKED WATERMARK BAR -->
-    <div class="hud-row-2" id="btn-open-team">
-      <div class="school-mini">
-        <div class="school-name-line" id="bar-school-name">R.M. Gyan Dayini Inter College, Rajajipuram, Rajapur, Lakhimpur Kheri</div>
-        <div class="school-sub-line">
-          <span id="bar-class-name">Class 12-A</span>
-          <span>•</span>
-          <span class="team-cta">PROJECT TEAM ▾</span>
-        </div>
+    <div class="top-controls-row">
+      <div class="seg-wrap" role="group" aria-label="Sweep Mode">
+        <button class="seg-btn active" id="seg-360">360°</button>
+        <button class="seg-btn" id="seg-180">180°</button>
       </div>
 
-      <!-- PERMANENT LOCKED WATERMARK -->
-      <div class="watermark-tag">
-        <div class="wm-label">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0v3H9V6z"/></svg>
-          Engineered By
-        </div>
-        <div class="wm-name">Mohammad Arshad</div>
+      <div class="top-mini-actions">
+        <button class="top-pill-btn" id="btn-wifi-top" title="Wireless Dual-Phone Host">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+          </svg>
+          <span id="top-wifi-label">Wireless</span>
+        </button>
+
+        <button class="top-pill-btn" id="btn-buzzer-top" title="Buzzer Status & Sound Toggle">
+          <span id="top-bz-icon"></span>
+          <span id="top-bz-label">Safe</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- RADAR VIEWPORT & TELEMETRY -->
-  <main id="main">
-    <div id="canvas-wrap">
-      <canvas id="radar"></canvas>
-      <div class="corner tl"></div>
-      <div class="corner tr"></div>
-      <div class="corner bl"></div>
-      <div class="corner br"></div>
+  <!-- FULL-BLEED GLASS RADAR VIEWPORT -->
+  <main id="stage" class="glass">
+    <canvas id="radar"></canvas>
 
-      <div id="mode-pill-overlay">OFFLINE</div>
-      <div id="live-hint">AZ 000° • F: 400 cm • R: 400 cm</div>
+    <div id="canvas-mode-tag" class="stage-badge">STANDBY</div>
+    <div id="canvas-live-tag" class="stage-badge">AZ 000° • 400 cm</div>
 
-      <!-- FLASHING PROXIMITY ALERT BANNER -->
-      <div id="alert-banner">
-        <span>⚠</span>
-        <span id="alert-banner-text">BUZZER ALERT • OBJECT &lt; 25 cm</span>
+    <div id="dynamic-alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span id="alert-text">Proximity Alert • &lt; 25 cm</span>
+    </div>
+
+    <div id="voice-pill" class="active">
+      <span id="voice-pill-icon"></span>
+      <span id="voice-pill-text">AI Voice Ready</span>
+    </div>
+
+    <div id="range-pill">Max 400 cm • BZ ≤ 25 cm</div>
+  </main>
+
+  <!-- BOTTOM TELEMETRY + FULL SCHOOL NAME & LOCKED WATERMARK -->
+  <section id="bottom-capsule" class="glass">
+    <div class="metrics-grid">
+      <div class="m-tile">
+        <div class="m-lbl">Angle</div>
+        <div class="m-val"><span id="val-angle">000</span><span class="u">°</span></div>
+        <div class="m-bar"><div class="m-bar-fill" id="bar-angle" style="width:0%"></div></div>
       </div>
 
-      <!-- FLOATING BUZZER ICON POD ON RADAR -->
-      <div id="hud-buzzer-pod">
-        <div class="bz-ring" id="pod-icon-slot"></div>
-        <div class="bz-meta">
-          <span id="hud-bz-state">BUZZER SAFE</span>
-          <span id="hud-bz-dist">LIMIT ≤ 25 cm</span>
+      <div class="m-tile" id="card-front">
+        <div class="m-lbl">Front</div>
+        <div class="m-val"><span id="val-front">400</span><span class="u">cm</span></div>
+        <div class="m-bar"><div class="m-bar-fill" id="bar-front"></div></div>
+      </div>
+
+      <div class="m-tile" id="card-rear">
+        <div class="m-lbl">Rear</div>
+        <div class="m-val"><span id="val-rear">400</span><span class="u">cm</span></div>
+        <div class="m-bar"><div class="m-bar-fill" id="bar-rear"></div></div>
+      </div>
+
+      <div class="m-tile" id="card-status">
+        <div class="m-lbl">Buzzer</div>
+        <div class="m-val"><span id="val-status">SAFE</span></div>
+        <div class="m-bar"><div class="m-bar-fill" id="bar-status" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <!-- FULL SCHOOL NAME (NO ELLIPSIS CUT) + PERMANENT WATERMARK -->
+    <div id="brand-footer" role="button" tabindex="0">
+      <div class="school-top-line">
+        <div class="school-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+          </svg>
+        </div>
+        <div class="school-title" id="footer-school">R.M. Gyan Dayini Inter College, Rajajipuram, Rajapur, Lakhimpur Kheri</div>
+      </div>
+
+      <div class="school-bottom-line">
+        <div class="school-meta-left">
+          <span id="footer-class">Class 12-A</span>
+          <span class="team-link-tag">Team &amp; Project</span>
+        </div>
+        <div class="author-inline">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0v3H9V6z"/></svg>
+          <span class="lbl">By</span>
+          <span class="nm">Mohammad Arshad</span>
         </div>
       </div>
     </div>
-    <aside id="telemetry"></aside>
-  </main>
-
-  <!-- BOTTOM TACTICAL DOCK -->
-  <footer id="dock">
-    <div id="dock-scroll"></div>
-  </footer>
+  </section>
 </div>
 
-<!-- PROJECT TEAM MODAL -->
-<div class="modal-backdrop" id="team-modal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div class="modal-title">SCIENCE PROJECT MANIFEST</div>
-      <button class="modal-close" id="team-close">CLOSE</button>
+<!-- ================= ANIMATED GLASS SLIDEBAR (DRAWER) ================= -->
+<div id="drawer-backdrop"></div>
+<aside id="drawer" aria-label="Control Slidebar">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-brand" id="drawer-project-title">Dual-Sensor Ultrasonic Radar &amp; AI Proximity Security System</div>
+      <div class="drawer-sub" id="drawer-conn-badge">USB Bridge Ready • 400 cm</div>
     </div>
-    <div class="modal-body">
-      <div class="school-hero">
-        <div class="hero-badge">SCIENCE EXHIBITION MODEL</div>
-        <div class="hero-school" id="modal-school-name"></div>
-        <div class="hero-meta" id="modal-class-name"></div>
-        <div class="hero-project" id="modal-project-title"></div>
+    <button class="icon-btn" id="btn-drawer-close" aria-label="Close Slidebar" style="width:32px;height:32px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- WIRELESS DUAL-PHONE SYNC MODULE (DYNAMIC AUTO-IP + COPY) -->
+  <div class="drawer-sec-title">Wireless Dual-Phone Sync</div>
+  <div class="wireless-card" id="wireless-card">
+    <div class="wc-top">
+      <div class="wc-title-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+        <div>
+          <div class="wc-title" id="wc-title">Wireless Host Server</div>
+          <div class="wc-sub" id="wc-sub">Auto-detects dynamic Wi-Fi / Hotspot IP</div>
+        </div>
+      </div>
+      <button class="ios-switch" id="sw-wireless" aria-label="Toggle Wireless Host"></button>
+    </div>
+
+    <div class="url-copy-row">
+      <div class="url-text" id="wireless-url-text">Turn ON Host to get IP</div>
+      <button class="mini-refresh-btn" id="btn-refresh-ip" title="Refresh Dynamic IP">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+      </button>
+      <button class="mini-copy-btn" id="btn-copy-url">Copy</button>
+    </div>
+
+    <div class="wc-meta">
+      <span id="wc-sync-note">Two-way button sync active</span>
+      <span class="wc-clients-pill" id="wc-clients">0 Devices</span>
+    </div>
+  </div>
+
+  <div class="drawer-sec-title">Radar Controls</div>
+  <div class="drawer-actions-grid">
+    <button class="d-btn primary full" id="act-connect">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>
+      <span id="connect-btn-txt">Connect Arduino USB</span>
+    </button>
+    <button class="d-btn danger" id="act-disconnect">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+      <span>Disconnect</span>
+    </button>
+    <button class="d-btn" id="act-sim">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      <span id="sim-btn-txt">Simulate</span>
+    </button>
+    <button class="d-btn" id="act-pause">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+      <span id="pause-btn-txt">Pause</span>
+    </button>
+    <button class="d-btn" id="act-clear">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+      <span>Clear</span>
+    </button>
+  </div>
+
+  <div class="drawer-sec-title">Audio &amp; Sensors</div>
+  <div class="switch-group">
+    <div class="switch-row">
+      <div class="sw-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
+        <span>AI Voice Warning</span>
+      </div>
+      <button class="ios-switch on" id="sw-voice" aria-label="Toggle AI Voice"></button>
+    </div>
+
+    <div class="switch-row">
+      <div class="sw-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        <span>Buzzer Alert Tone</span>
+      </div>
+      <button class="ios-switch on" id="sw-buzzer" aria-label="Toggle Buzzer Sound"></button>
+    </div>
+
+    <div class="switch-row">
+      <div class="sw-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle></svg>
+        <span>Dual 360° Sensors</span>
+      </div>
+      <button class="ios-switch on" id="sw-dual" aria-label="Toggle Dual Sensor"></button>
+    </div>
+  </div>
+
+  <div class="drawer-sec-title">Workspace &amp; Guide</div>
+  <div class="nav-group">
+    <button class="nav-item" id="nav-help">
+      <span class="nav-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span>Help &amp; Wireless Setup Guide</span>
+      </span>
+      <svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+
+    <button class="nav-item" id="nav-team">
+      <span class="nav-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Project Team &amp; School</span>
+      </span>
+      <svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+
+    <button class="nav-item" id="nav-logs">
+      <span class="nav-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span>Intruder Black-Box &amp; Logs</span>
+      </span>
+      <svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+
+    <button class="nav-item" id="nav-settings">
+      <span class="nav-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>Settings &amp; Themes</span>
+      </span>
+      <svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+  </div>
+
+  <div class="drawer-footer">
+    <div class="df-school" id="drawer-school-sub">R.M. Gyan Dayini Inter College, Rajajipuram, Rajapur, Lakhimpur Kheri • Class 12-A</div>
+    <div class="df-lock">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0v3H9V6z"/></svg>
+      <span>Engineered by Mohammad Arshad</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ================= HELP & WIRELESS SETUP SHEET ================= -->
+<div class="sheet-backdrop" id="help-modal">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <div class="sheet-title">Help &amp; Wireless Setup Guide</div>
+      <button class="sheet-close" id="help-close">Done</button>
+    </div>
+    <div class="sheet-body">
+      <div class="help-card highlight">
+        <div class="help-h"><span class="help-num">1</span> Wireless Dual-Phone Mode (Phone 1 Wired + Phone 2 Wireless)</div>
+        <p class="help-p">Run live radar simultaneously on a second phone or laptop with <strong>zero internet</strong> and <strong>full two-way button sync</strong>:</p>
+        <ol class="help-list">
+          <li>Connect <strong>Arduino</strong> to <strong>Phone 1</strong> using USB OTG cable and open this app.</li>
+          <li>Turn ON <strong>Mobile Hotspot</strong> on Phone 1 (or connect both phones to the same Wi-Fi).</li>
+          <li>Open the left <strong>Slidebar</strong> on Phone 1 and turn ON <strong>Wireless Host Server</strong>.</li>
+          <li>The app automatically detects Phone 1's <strong>dynamic IP address</strong> (e.g., <span class="code-pill">http://192.168.43.1:8080</span>). If your network changes, the address updates itself automatically.</li>
+          <li>Tap <strong>Copy</strong> next to the address, connect <strong>Phone 2</strong> to Phone 1's Hotspot, and paste that URL into <strong>Chrome</strong> on Phone 2.</li>
+          <li>Done! Any button you change (<strong>360°/180°, Theme, Buzzer Limit, Custom Voice, Pause, Clear, School/Team</strong>) syncs live across both phones.</li>
+        </ol>
+        <div class="url-copy-row" style="margin-top:4px;">
+          <div class="url-text" id="help-url-text">Turn ON Wireless Host in Slidebar</div>
+          <button class="mini-copy-btn" id="btn-help-copy">Copy URL</button>
+        </div>
       </div>
 
-      <div class="section-cap">PROJECT TEAM MEMBERS</div>
-      <div class="member-list" id="modal-member-list"></div>
+      <div class="help-card">
+        <div class="help-h"><span class="help-num">2</span> USB OTG &amp; Arduino Serial Connection</div>
+        <ul class="help-list">
+          <li><strong>Baud Rate:</strong> Arduino must run at <span class="code-pill">9600</span> baud (changeable in Settings).</li>
+          <li><strong>Data Format:</strong> <span class="code-pill">ANGLE,VALUE1,VALUE2.</span> (Dot <span class="code-pill">.</span> ends each packet).</li>
+          <li><strong>Dual Ultrasonic Sensors:</strong> Front Sensor (<span class="code-pill">V1</span>) plots at exact servo angle; Rear Sensor (<span class="code-pill">V2</span>) plots at <span class="code-pill">Angle + 180°</span> so a 180° servo covers full <strong>360°</strong>.</li>
+          <li>Enable <strong>OTG Connection</strong> in Phone Settings if USB prompt doesn't appear.</li>
+        </ul>
+      </div>
 
-      <button class="add-member-btn" id="team-goto-settings">+ ADD / EDIT MEMBERS IN SETTINGS</button>
+      <div class="help-card">
+        <div class="help-h"><span class="help-num">3</span> Buzzer (≤ 25 cm) &amp; Custom AI Voice Warning</div>
+        <ul class="help-list">
+          <li>Default detection range is <strong>400 cm</strong> and Red Danger Zone is <strong>25 cm</strong>.</li>
+          <li><strong>Custom Short Voice:</strong> Go to <strong>Settings → AI Voice Warning → Custom Alert Message</strong> to set any short word like <span class="code-pill">Alert!</span>, <span class="code-pill">Danger!</span>, or dynamic tags like <span class="code-pill">Alert! {dist} cm</span>.</li>
+          <li><strong>Native APK + Chrome Support:</strong> Uses Android's built-in Native TTS inside the APK and Web Speech API on Wireless Chrome browsers.</li>
+          <li><strong>Echo-Free Dual-Phone Tip:</strong> Audio switches are independent per device. Keep Phone 1 muted and let Phone 2 play loud alerts!</li>
+        </ul>
+      </div>
 
-      <div class="locked-credit-box">
-        <span>🔒 Verified System UI &amp; Bridge by</span>
+      <div class="help-card">
+        <div class="help-h"><span class="help-num">4</span> Demo Without Hardware &amp; Exhibition Controls</div>
+        <ul class="help-list">
+          <li><strong>Simulate Mode:</strong> Open Slidebar → tap <strong>Simulate</strong> to test radar targets, 18 cm buzzer alert, AI voice, and Wireless Phone 2 sync without connecting Arduino.</li>
+          <li><strong>Gesture Shortcut:</strong> Swipe right from the left screen edge anytime to open the glass Slidebar.</li>
+          <li><strong>Intruder Black-Box:</strong> Every ≤ 25 cm breach is logged with exact timestamp, angle &amp; cm distance inside <strong>Intruder Black-Box &amp; Logs</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="lock-banner">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0v3H9V6z"/></svg>
+        <span>System Architecture &amp; UI by</span>
         <strong>Mohammad Arshad</strong>
       </div>
     </div>
   </div>
 </div>
 
-<!-- SETTINGS MODAL -->
-<div class="modal-backdrop" id="settings-modal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div class="modal-title">SYSTEM CONFIGURATION</div>
-      <button class="modal-close" id="settings-close">SAVE &amp; CLOSE</button>
+<!-- ================= TEAM & PROJECT SHEET ================= -->
+<div class="sheet-backdrop" id="team-modal">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <div class="sheet-title">Science Exhibition Manifest</div>
+      <button class="sheet-close" id="team-close">Done</button>
     </div>
-    <div class="modal-body" id="settings-body"></div>
+    <div class="sheet-body">
+      <div class="hero-card">
+        <div class="hero-pill">SCIENCE EXHIBITION MODEL</div>
+        <div class="hero-school" id="modal-school"></div>
+        <div class="hero-class" id="modal-class"></div>
+        <div class="hero-proj" id="modal-proj"></div>
+      </div>
+
+      <div class="sec-cap">Project Team Members</div>
+      <div class="member-list" id="modal-members"></div>
+
+      <button class="d-btn primary full" id="team-edit-btn">Manage Team in Settings</button>
+
+      <div class="lock-banner">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0v3H9V6z"/></svg>
+        <span>Verified System UI &amp; Bridge by</span>
+        <strong>Mohammad Arshad</strong>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- DIAGNOSTICS LOG MODAL -->
-<div class="modal-backdrop" id="diag-modal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div class="modal-title">SYSTEM DIAGNOSTICS</div>
-      <button class="modal-close" id="diag-close">CLOSE</button>
+<!-- ================= SETTINGS SHEET ================= -->
+<div class="sheet-backdrop" id="settings-modal">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <div class="sheet-title">System Settings</div>
+      <button class="sheet-close" id="settings-close">Save &amp; Close</button>
     </div>
-    <div class="modal-body">
-      <div id="diag-log"></div>
+    <div class="sheet-body" id="settings-body"></div>
+  </div>
+</div>
+
+<!-- ================= BLACK-BOX LOGS SHEET ================= -->
+<div class="sheet-backdrop" id="logs-modal">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <div class="sheet-title">Intruder Black-Box &amp; Logs</div>
+      <button class="sheet-close" id="logs-close">Done</button>
+    </div>
+    <div class="sheet-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="sec-cap" style="margin:0;">Proximity Breaches (≤ 25 cm)</div>
+        <button class="sheet-close" id="clear-threats" style="height:24px;font-size:10px;">Clear</button>
+      </div>
+      <div class="log-box" id="threat-list"></div>
+
+      <div class="sec-cap">System Diagnostics</div>
+      <div class="log-box" id="diag-log"></div>
     </div>
   </div>
 </div>
 
-<script src="app.js"></script>
+<div id="toast">Copied to clipboard</div>
+
+<script>
+/* =========================================================================
+ * SPATIAL GLASS RADAR SYSTEM — Single-File Self-Contained Engine (v2)
+ * Features: USB Bridge + Native Android TTS + Custom Short Voice + Wi-Fi Sync
+ * Permanent Author Credit: Mohammad Arshad (Locked)
+ * Arduino Serial Protocol (UNCHANGED): "ANGLE,VALUE1,VALUE2."
+ * ========================================================================= */
+(function () {
+'use strict';
+
+const LOCKED_AUTHOR = Object.freeze('Mohammad Arshad');
+const STORAGE_KEY = 'spatial_radar_arshad_v7';
+const WIRELESS_PORT = 8080;
+
+/* ============================== MODERN GLASS THEMES ==================== */
+const THEMES = {
+  sapphire: { label: 'Spatial Sapphire', accent: '#4f9cff', aRgb: '79, 156, 255',  accent2: '#9b6dff', a2Rgb: '155, 109, 255' },
+  aurora:   { label: 'Nordic Aurora',    accent: '#2dd4bf', aRgb: '45, 212, 191',  accent2: '#38bdf8', a2Rgb: '56, 189, 248' },
+  nebula:   { label: 'Nebula Violet',    accent: '#c084fc', aRgb: '192, 132, 252', accent2: '#f472b6', a2Rgb: '244, 114, 182' },
+  titanium: { label: 'Titanium Pro',     accent: '#e2e8f0', aRgb: '226, 232, 240', accent2: '#60a5fa', a2Rgb: '96, 165, 250' }
+};
+
+/* ============================== CLEAN SVG ICONS ======================== */
+const ICONS = {
+  bzSafe:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`,
+  bzAlert: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  bzMute:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`,
+  micOn:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>`,
+  micOff:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2"></path></svg>`
+};
+
+/* ============================== DEFAULT CONFIG ========================= */
+const DEFAULT_CONFIG = {
+  baudRate: 9600,
+  maxRange: 400,
+  minValidValue: 1,
+  angleMode: 360,
+  dualSensor: true,
+  buzzerThreshold: 25,
+  buzzerSource: 'both',
+  buzzerAudio: true,
+  voiceEnabled: true,
+  voiceCooldownSec: 5,
+  voiceTone: 'command',
+  voiceMessage: '',            // Empty uses clean placeholder default: "Alert! {dist} cm"
+  hudTheme: 'sapphire',
+  targetLifetimeMs: 3600,
+  trailLifetimeMs: 4200,
+  sweepSmoothing: 0.35,
+  gridRings: 4,
+  schoolName: 'R.M. Gyan Dayini Inter College, Rajajipuram, Rajapur, Lakhimpur Kheri',
+  className: 'Class 12-A',
+  projectTitle: 'Dual-Sensor Ultrasonic Radar & AI Proximity Security System',
+  members: [
+    { name: 'Mohammad Arshad', role: 'Lead Software, UI & Android Bridge' },
+    { name: 'Mohad Maaz', role: 'Hardware & Circuit Wiring' },
+    { name: 'Arpit Viswakarma', role: 'Concept Design & Structural Model' },
+    { name: 'Shikhar', role: 'Sensor Calibration & Field Testing' },
+    { name: 'Umer', role: 'System Integration & Demonstration' }
+  ]
+};
+
+function loadConfig() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), JSON.parse(raw));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  }
+}
+function saveConfig() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(CONFIG)); } catch (e) {}
+}
+
+const CONFIG = loadConfig();
+
+function applyTheme() {
+  const t = THEMES[CONFIG.hudTheme] || THEMES.sapphire;
+  const s = document.documentElement.style;
+  s.setProperty('--accent', t.accent);
+  s.setProperty('--accent-rgb', t.aRgb);
+  s.setProperty('--accent-2', t.accent2);
+  s.setProperty('--accent-2-rgb', t.a2Rgb);
+}
+
+/* ============================== STATE ================================== */
+const State = {
+  conn: 'READY',
+  mode: 'OFFLINE',             // OFFLINE | LIVE | SIM | WIRELESS_CLIENT
+  running: false,
+  paused: false,
+  clearToken: 0,
+  packetsTotal: 0,
+  packetsValid: 0,
+  packetsInvalid: 0,
+  bytesReceived: 0,
+  lastPacketRaw: '',
+  lastPacketAt: 0,
+  currentAngle: 0,
+  value1: 400,
+  value2: 400,
+  buzzerActive: false,
+  buzzerMinDist: 400,
+  buzzerSector: 'Front',
+  buzzerLastTrigger: 0,
+  voiceSpeaking: false,
+  bridgeAvailable: false,
+  wirelessHostOn: false,
+  wirelessUrl: '',
+  wirelessClients: 0,
+  isWirelessClient: false,
+  lastSyncRev: -1
+};
+
+/* ============================== TOAST & CLIPBOARD ====================== */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function copyTextSmart(text, btnEl) {
+  if (!text || text.startsWith('Turn ON') || text.startsWith('Connect to')) {
+    showToast('Enable Wireless Host first');
+    return;
+  }
+  let ok = false;
+  try {
+    if (window.RadarBridge && typeof window.RadarBridge.copyToClipboard === 'function') {
+      ok = !!window.RadarBridge.copyToClipboard(text);
+    }
+  } catch (e) {}
+
+  const done = () => {
+    showToast('Address copied: ' + text);
+    if (btnEl) {
+      const old = btnEl.textContent;
+      btnEl.textContent = 'Copied';
+      btnEl.classList.add('copied');
+      setTimeout(() => { btnEl.textContent = old; btnEl.classList.remove('copied'); }, 1500);
+    }
+  };
+
+  if (ok) { done(); return; }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    cb();
+  } catch (e) {
+    showToast('Select & copy manually');
+  }
+}
+
+/* ============================== THREAT LOG & DIAGNOSTICS =============== */
+const ThreatLog = (function () {
+  const MAX = 60;
+  const items = [];
+  let lastAt = 0;
+
+  function record(sector, angle, dist) {
+    const now = Date.now();
+    if (now - lastAt < 1800) return;
+    lastAt = now;
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    items.unshift({
+      time: `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`,
+      sector,
+      angle: Math.round(angle),
+      dist: Math.round(dist)
+    });
+    if (items.length > MAX) items.pop();
+  }
+
+  function clear() { items.length = 0; render(); }
+
+  function render() {
+    const el = document.getElementById('threat-list');
+    if (!el) return;
+    if (!items.length) {
+      el.innerHTML = '<div style="color:var(--text-dim);text-align:center;padding:12px;">No proximity breaches recorded yet.</div>';
+      return;
+    }
+    el.innerHTML = items.map(e =>
+      `<div class="threat-row"><span>[${e.time}] ${e.sector} • ${String(e.angle).padStart(3, '0')}°</span><span class="threat-cm">${e.dist} cm</span></div>`
+    ).join('');
+  }
+
+  return { record, clear, render };
+})();
+
+const Diagnostics = (function () {
+  const MAX = 120;
+  const lines = [];
+  function push(level, msg) {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    const entry = { level, text: `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} [${level.toUpperCase()}] ${msg}` };
+    lines.push(entry);
+    if (lines.length > MAX) lines.shift();
+    const el = document.getElementById('diag-log');
+    if (el) {
+      const div = document.createElement('div');
+      div.className = 'l-' + level;
+      div.textContent = entry.text;
+      el.appendChild(div);
+      while (el.childNodes.length > MAX) el.removeChild(el.firstChild);
+      el.scrollTop = el.scrollHeight;
+    }
+  }
+  return {
+    info: m => push('info', m),
+    warn: m => push('warn', m),
+    err:  m => push('err', m),
+    renderAll() {
+      const el = document.getElementById('diag-log');
+      if (!el) return;
+      el.innerHTML = '';
+      for (const l of lines) {
+        const div = document.createElement('div');
+        div.className = 'l-' + l.level;
+        div.textContent = l.text;
+        el.appendChild(div);
+      }
+      el.scrollTop = el.scrollHeight;
+    }
+  };
+})();
+
+/* ============================== AI VOICE ENGINE (NATIVE APK + CHROME) == */
+const VoiceAI = (function () {
+  let lastSpokenAt = 0;
+
+  function hasNativeTts() {
+    return typeof window.RadarBridge !== 'undefined' &&
+           window.RadarBridge !== null &&
+           typeof window.RadarBridge.speak === 'function';
+  }
+
+  function hasWebSpeech() {
+    return typeof window !== 'undefined' &&
+           'speechSynthesis' in window &&
+           typeof SpeechSynthesisUtterance !== 'undefined';
+  }
+
+  function isSpeaking() {
+    try {
+      if (hasNativeTts() && typeof window.RadarBridge.isTtsSpeaking === 'function') {
+        if (window.RadarBridge.isTtsSpeaking()) return true;
+      }
+    } catch (e) {}
+    try {
+      if (hasWebSpeech() && window.speechSynthesis.speaking) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function formatMessage(sector, angle, dist) {
+    const tpl = (CONFIG.voiceMessage || '').trim() || 'Alert! {dist} cm';
+    return tpl
+      .replace(/\{dist\}/gi, Math.round(dist))
+      .replace(/\{angle\}/gi, Math.round(angle))
+      .replace(/\{sector\}/gi, String(sector || 'front').toLowerCase());
+  }
+
+  function speak(text, force) {
+    const pitch = CONFIG.voiceTone === 'command' ? 0.85 : 1.08;
+    const rate  = CONFIG.voiceTone === 'command' ? 1.0 : 1.15;
+
+    // 1. Prefer Android Native TextToSpeech inside APK (100% reliable offline)
+    if (hasNativeTts()) {
+      try {
+        const ok = window.RadarBridge.speak(text, pitch, rate, !!force);
+        if (ok) return;
+      } catch (e) {}
+    }
+
+    // 2. Fallback to Browser Web Speech API (Chrome / Wireless Phone 2)
+    if (!hasWebSpeech()) {
+      Diagnostics.warn('Voice API unavailable in this WebView preview. Open in Chrome or APK.');
+      return;
+    }
+    try {
+      if (force) window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.pitch = pitch;
+      u.rate  = rate;
+      u.volume = 1.0;
+      u.onstart = () => { State.voiceSpeaking = true; UI.syncVoiceUI(); };
+      u.onend = u.onerror = () => { State.voiceSpeaking = false; UI.syncVoiceUI(); };
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      State.voiceSpeaking = false;
+      UI.syncVoiceUI();
+    }
+  }
+
+  function warn(sector, angle, dist) {
+    if (!CONFIG.voiceEnabled) return;
+    const now = Date.now();
+    const gap = Math.max(2, Number(CONFIG.voiceCooldownSec) || 5) * 1000;
+    if (now - lastSpokenAt < gap) return;
+    if (isSpeaking()) return;
+
+    lastSpokenAt = now;
+    speak(formatMessage(sector, angle, dist), false);
+  }
+
+  function test() {
+    lastSpokenAt = Date.now();
+    speak(formatMessage('Front', 45, 18), true);
+  }
+
+  function stop() {
+    try {
+      if (hasNativeTts() && typeof window.RadarBridge.stopSpeak === 'function') {
+        window.RadarBridge.stopSpeak();
+      }
+    } catch (e) {}
+    try { if (hasWebSpeech()) window.speechSynthesis.cancel(); } catch (e) {}
+    State.voiceSpeaking = false;
+    UI.syncVoiceUI();
+  }
+
+  function init() {
+    window.__radarOnTtsState = function (active) {
+      State.voiceSpeaking = !!active;
+      UI.syncVoiceUI();
+    };
+  }
+
+  return { init, warn, test, stop };
+})();
+
+/* ============================== BUZZER WEB AUDIO ======================= */
+const BuzzerAudio = (function () {
+  let ctx = null;
+  let lastBeep = 0;
+
+  function unlock() {
+    try {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+  }
+
+  function beep(dist) {
+    if (!CONFIG.buzzerAudio) return;
+    const now = Date.now();
+    const ratio = Math.max(0.15, Math.min(1, dist / Math.max(1, CONFIG.buzzerThreshold)));
+    if (now - lastBeep < (125 + ratio * 225)) return;
+    lastBeep = now;
+
+    unlock();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1180 + (1 - ratio) * 580, ctx.currentTime);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.085);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.09);
+    } catch (e) {}
+  }
+
+  return { beep, unlock };
+})();
+
+/* ============================== TWO-WAY WIRELESS SYNC ================== */
+const WirelessSync = (function () {
+  let ipPollTimer = null;
+  let clientPollTimer = null;
+  let lastPktId = 0;
+  let applyingRemote = false;
+
+  function getSyncPayload() {
+    return {
+      angleMode: CONFIG.angleMode,
+      dualSensor: CONFIG.dualSensor,
+      buzzerThreshold: CONFIG.buzzerThreshold,
+      buzzerSource: CONFIG.buzzerSource,
+      maxRange: CONFIG.maxRange,
+      hudTheme: CONFIG.hudTheme,
+      sweepSmoothing: CONFIG.sweepSmoothing,
+      gridRings: CONFIG.gridRings,
+      voiceMessage: CONFIG.voiceMessage,
+      schoolName: CONFIG.schoolName,
+      className: CONFIG.className,
+      projectTitle: CONFIG.projectTitle,
+      members: CONFIG.members,
+      paused: State.paused,
+      clearToken: State.clearToken,
+      simActive: Simulation.active
+    };
+  }
+
+  function pushLocalChange() {
+    if (applyingRemote) return;
+    const payload = JSON.stringify(getSyncPayload());
+
+    if (State.bridgeAvailable && window.RadarBridge && typeof window.RadarBridge.pushSyncState === 'function') {
+      try { window.RadarBridge.pushSyncState(payload); } catch (e) {}
+    } else if (State.isWirelessClient) {
+      fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+      }).catch(() => {});
+    }
+  }
+
+  function applyRemoteState(obj) {
+    if (!obj || typeof obj !== 'object') return;
+    applyingRemote = true;
+    try {
+      let needClear = false;
+      if (obj.angleMode && obj.angleMode !== CONFIG.angleMode) { CONFIG.angleMode = obj.angleMode; needClear = true; }
+      if (typeof obj.dualSensor === 'boolean') CONFIG.dualSensor = obj.dualSensor;
+      if (obj.buzzerThreshold) CONFIG.buzzerThreshold = Number(obj.buzzerThreshold);
+      if (obj.buzzerSource) CONFIG.buzzerSource = obj.buzzerSource;
+      if (obj.maxRange) CONFIG.maxRange = Number(obj.maxRange);
+      if (obj.hudTheme && THEMES[obj.hudTheme]) CONFIG.hudTheme = obj.hudTheme;
+      if (obj.sweepSmoothing) CONFIG.sweepSmoothing = Number(obj.sweepSmoothing);
+      if (obj.gridRings) CONFIG.gridRings = Number(obj.gridRings);
+      if (typeof obj.voiceMessage === 'string') CONFIG.voiceMessage = obj.voiceMessage;
+      if (typeof obj.schoolName === 'string') CONFIG.schoolName = obj.schoolName;
+      if (typeof obj.className === 'string') CONFIG.className = obj.className;
+      if (typeof obj.projectTitle === 'string') CONFIG.projectTitle = obj.projectTitle;
+      if (Array.isArray(obj.members)) CONFIG.members = obj.members;
+      if (typeof obj.paused === 'boolean') State.paused = obj.paused;
+
+      if (obj.clearToken && obj.clearToken !== State.clearToken) {
+        State.clearToken = obj.clearToken;
+        needClear = true;
+      }
+
+      if (State.bridgeAvailable && typeof obj.simActive === 'boolean') {
+        if (obj.simActive && !Simulation.active) Simulation.start(true);
+        else if (!obj.simActive && Simulation.active) Simulation.stop(true);
+      }
+
+      if (needClear) { Engine.clear(); Stream.reset(); }
+      saveConfig();
+      UI.syncBranding();
+    } finally {
+      applyingRemote = false;
+    }
+  }
+
+  function startHost() {
+    if (!State.bridgeAvailable || !window.RadarBridge || typeof window.RadarBridge.startWirelessHost !== 'function') {
+      showToast('Install updated APK for Wireless Host');
+      Diagnostics.warn('Wireless Host requires the Android Bridge APK (MainActivity.kt).');
+      return;
+    }
+    try {
+      const url = window.RadarBridge.startWirelessHost(WIRELESS_PORT);
+      State.wirelessHostOn = true;
+      State.wirelessUrl = url || 'OFFLINE';
+      pushLocalChange();
+      startIpMonitor();
+      UI.syncWirelessUI();
+      Diagnostics.info('Wireless Host started: ' + State.wirelessUrl);
+      if (State.wirelessUrl === 'OFFLINE') showToast('Host ON — Turn ON Hotspot or Wi-Fi');
+      else showToast('Wireless Host Active!');
+    } catch (e) {
+      Diagnostics.err('Wireless Host failed: ' + e.message);
+    }
+  }
+
+  function stopHost() {
+    stopIpMonitor();
+    try {
+      if (window.RadarBridge && typeof window.RadarBridge.stopWirelessHost === 'function') {
+        window.RadarBridge.stopWirelessHost();
+      }
+    } catch (e) {}
+    State.wirelessHostOn = false;
+    State.wirelessClients = 0;
+    UI.syncWirelessUI();
+    Diagnostics.info('Wireless Host stopped.');
+  }
+
+  function refreshDynamicIp(manual) {
+    if (State.isWirelessClient) {
+      State.wirelessUrl = window.location.origin;
+      UI.syncWirelessUI();
+      return;
+    }
+    if (!State.bridgeAvailable || !window.RadarBridge || typeof window.RadarBridge.getWirelessUrl !== 'function') return;
+    try {
+      const newUrl = window.RadarBridge.getWirelessUrl() || 'OFFLINE';
+      const clients = typeof window.RadarBridge.getWirelessClients === 'function'
+        ? Number(window.RadarBridge.getWirelessClients()) : 0;
+
+      const changed = State.wirelessHostOn && State.wirelessUrl && newUrl !== State.wirelessUrl;
+      State.wirelessUrl = newUrl;
+      State.wirelessClients = clients;
+      UI.syncWirelessUI();
+
+      if (changed && newUrl !== 'OFFLINE') {
+        showToast('Dynamic IP updated: ' + newUrl);
+        Diagnostics.info('Dynamic IP changed -> ' + newUrl);
+      } else if (manual) {
+        showToast(newUrl === 'OFFLINE' ? 'Turn ON Hotspot / Wi-Fi' : 'IP refreshed: ' + newUrl);
+      }
+    } catch (e) {}
+  }
+
+  function startIpMonitor() {
+    stopIpMonitor();
+    ipPollTimer = setInterval(() => {
+      if (!State.wirelessHostOn) { stopIpMonitor(); return; }
+      refreshDynamicIp(false);
+    }, 2500);
+  }
+
+  function stopIpMonitor() {
+    if (ipPollTimer) { clearInterval(ipPollTimer); ipPollTimer = null; }
+  }
+
+  function detectAndStartClient() {
+    if (State.bridgeAvailable) return false;
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return false;
+
+    fetch('/api/stream?since=0', { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || typeof data.pktId === 'undefined') return;
+        State.isWirelessClient = true;
+        State.wirelessUrl = window.location.origin;
+        State.mode = 'WIRELESS_CLIENT';
+        State.running = true;
+        UI.setMode('WIRELESS_CLIENT');
+        UI.setConnection('WIRELESS LIVE');
+        UI.syncWirelessUI();
+        Diagnostics.info('Connected wirelessly to Phone 1 Host: ' + window.location.origin);
+        startClientPolling();
+      })
+      .catch(() => {});
+    return true;
+  }
+
+  function startClientPolling() {
+    if (clientPollTimer) clearInterval(clientPollTimer);
+    let busy = false;
+    clientPollTimer = setInterval(() => {
+      if (busy || document.hidden) return;
+      busy = true;
+      fetch('/api/stream?since=' + lastPktId, { cache: 'no-store' })
+        .then(r => r.json())
+        .then(data => {
+          busy = false;
+          if (!data) return;
+          if (data.hostUrl) State.wirelessUrl = data.hostUrl;
+          State.wirelessClients = data.clients || 1;
+          UI.setConnection(data.conn === 'RECEIVING' ? 'WIRELESS LIVE' : ('HOST: ' + (data.conn || 'READY')));
+          UI.syncWirelessUI();
+
+          if (typeof data.syncRev === 'number' && data.syncRev !== State.lastSyncRev && data.sync) {
+            State.lastSyncRev = data.syncRev;
+            applyRemoteState(data.sync);
+          }
+
+          if (Array.isArray(data.packets) && data.packets.length) {
+            for (const p of data.packets) {
+              if (p.id > lastPktId) {
+                lastPktId = p.id;
+                let str = String(p.raw || '');
+                if (str && !str.endsWith('.')) str += '.';
+                Stream.feed(str);
+              }
+            }
+          }
+        })
+        .catch(() => {
+          busy = false;
+          UI.setConnection('RECONNECTING');
+        });
+    }, 65);
+  }
+
+  function init() {
+    window.__radarOnRemoteSync = function (jsonStr) {
+      try {
+        const obj = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+        applyRemoteState(obj);
+      } catch (e) {}
+    };
+    window.__radarOnIpChanged = function (newUrl) {
+      if (newUrl && newUrl !== State.wirelessUrl) {
+        State.wirelessUrl = newUrl;
+        UI.syncWirelessUI();
+        showToast('Dynamic IP updated');
+      }
+    };
+
+    if (State.bridgeAvailable) {
+      pushLocalChange();
+      try {
+        if (window.RadarBridge && typeof window.RadarBridge.isWirelessRunning === 'function' && window.RadarBridge.isWirelessRunning()) {
+          State.wirelessHostOn = true;
+          refreshDynamicIp(false);
+          startIpMonitor();
+        }
+      } catch (e) {}
+    } else {
+      detectAndStartClient();
+    }
+  }
+
+  return { init, startHost, stopHost, refreshDynamicIp, pushLocalChange };
+})();
+
+/* ============================== ANDROID USB BRIDGE ===================== */
+const Bridge = (function () {
+  let native = null;
+  let pollTimer = null;
+
+  function available() {
+    return typeof window.RadarBridge !== 'undefined' && window.RadarBridge !== null;
+  }
+
+  function setConn(s) {
+    State.conn = s;
+    UI.setConnection(s);
+  }
+
+  function onSerialData(data) {
+    let str = typeof data === 'string' ? data : String(data);
+    if (str && !str.endsWith('.')) str += '.';
+    Stream.feed(str);
+  }
+
+  function connect() {
+    BuzzerAudio.unlock();
+    if (State.isWirelessClient) {
+      showToast('Already connected wirelessly to Host');
+      return false;
+    }
+    if (!available()) {
+      setConn('PREVIEW MODE');
+      showToast('Browser preview — tap Simulate to test');
+      Diagnostics.err('Android USB Bridge unavailable in preview. Tap Simulate in Slidebar.');
+      return false;
+    }
+    if (State.mode === 'SIM') Simulation.stop();
+    setConn('CONNECTING');
+    Diagnostics.info('Connecting USB @ ' + CONFIG.baudRate + ' baud...');
+    try {
+      const res = native.connect(CONFIG.baudRate);
+      Diagnostics.info('Bridge: ' + res);
+      if (res === 'CONNECTED' || res === 'RECEIVING') {
+        State.mode = 'LIVE';
+        State.running = true;
+        State.paused = false;
+        UI.setMode('LIVE');
+        setConn('CONNECTED');
+        startPolling();
+        return true;
+      }
+      setConn(res || 'USB ERROR');
+      return false;
+    } catch (e) {
+      setConn('USB ERROR');
+      Diagnostics.err('Bridge error: ' + e.message);
+      return false;
+    }
+  }
+
+  function disconnect(reason) {
+    stopPolling();
+    VoiceAI.stop();
+    if (available()) { try { native.disconnect(); } catch (e) {} }
+    if (!State.isWirelessClient) {
+      State.mode = 'OFFLINE';
+      State.running = false;
+      State.buzzerActive = false;
+      UI.syncBuzzerUI();
+      UI.setMode('OFFLINE');
+      setConn(reason || 'DISCONNECTED');
+    }
+    Diagnostics.info('Disconnected (' + (reason || 'manual') + ')');
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(() => {
+      if (State.mode !== 'LIVE') { stopPolling(); return; }
+      try {
+        if (native.state() === 'DISCONNECTED UNEXPECTEDLY') {
+          Diagnostics.err('USB cable detached.');
+          disconnect('USB DETACHED');
+        }
+      } catch (e) {}
+      if (State.packetsTotal > 0 && Date.now() - State.lastPacketAt > 3500) {
+        if (State.conn !== 'NO DATA') setConn('NO DATA');
+      }
+    }, 1800);
+  }
+
+  function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+  function init() {
+    State.bridgeAvailable = available();
+    native = available() ? window.RadarBridge : null;
+    window.__radarOnSerialData = onSerialData;
+    if (available()) {
+      Diagnostics.info('Android USB Bridge ready.');
+      setConn('USB READY');
+    } else {
+      Diagnostics.warn('Running browser/preview mode.');
+      setConn('PREVIEW');
+    }
+  }
+
+  return { init, connect, disconnect, available };
+})();
+
+/* ============================== SERIAL PARSER ========================== */
+const Stream = (function () {
+  let buf = '';
+  function feed(chunk) {
+    if (!chunk) return;
+    State.bytesReceived += chunk.length;
+    buf += chunk;
+    if (buf.length > 32768) { buf = ''; return; }
+    let idx;
+    while ((idx = buf.indexOf('.')) !== -1) {
+      const pkt = buf.slice(0, idx);
+      buf = buf.slice(idx + 1);
+      if (pkt.length > 0) Parser.handle(pkt);
+    }
+  }
+  function reset() { buf = ''; }
+  return { feed, reset };
+})();
+
+const Parser = (function () {
+  function handle(raw) {
+    State.packetsTotal++;
+    State.lastPacketRaw = raw;
+    State.lastPacketAt = Date.now();
+
+    const parts = raw.trim().split(',');
+    if (parts.length < 2 || parts.length > 6) { State.packetsInvalid++; return; }
+
+    const nums = [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i].trim();
+      if (!/^[-+]?\d+(\.\d+)?$/.test(p)) { State.packetsInvalid++; return; }
+      const v = Number(p);
+      if (!isFinite(v)) { State.packetsInvalid++; return; }
+      nums.push(v);
+    }
+
+    const angle = nums[0];
+    if (angle < -360 || angle > 360) { State.packetsInvalid++; return; }
+    const v1 = nums[1];
+    const v2 = nums.length > 2 ? nums[2] : CONFIG.maxRange;
+
+    State.packetsValid++;
+    if (State.mode === 'LIVE' && State.conn !== 'RECEIVING') {
+      State.conn = 'RECEIVING';
+      UI.setConnection('RECEIVING');
+    }
+    Engine.ingest({ angle, value1: v1, value2: v2, timestamp: Date.now() });
+  }
+  return { handle };
+})();
+
+/* ============================== RADAR ENGINE =========================== */
+const Engine = (function () {
+  const DEG2RAD = Math.PI / 180;
+  let sweepAngle = 0;
+  const targets = new Map();
+
+  function normAngle(a) {
+    if (CONFIG.angleMode === 180) return Math.max(0, Math.min(180, a));
+    return ((a % 360) + 360) % 360;
+  }
+
+  function recordTarget(sensorTag, angleDeg, dist, now) {
+    if (dist < CONFIG.minValidValue || dist >= CONFIG.maxRange - 1) return;
+    const a = normAngle(angleDeg);
+    const bin = sensorTag + '_' + Math.round(a / 3);
+    const isDanger = dist <= CONFIG.buzzerThreshold;
+
+    let t = targets.get(bin);
+    if (!t) {
+      t = { sensor: sensorTag, angle: a, dist, t: now, danger: isDanger, trail: [] };
+      targets.set(bin, t);
+    } else {
+      t.dist = t.dist * 0.4 + dist * 0.6;
+      t.angle = a;
+      t.t = now;
+      t.danger = isDanger;
+    }
+
+    const last = t.trail[t.trail.length - 1];
+    if (!last || now - last.t > 120) {
+      t.trail.push({ angle: a, dist: t.dist, t: now });
+      if (t.trail.length > 14) t.trail.shift();
+    }
+  }
+
+  function checkAlert(angle, v1, v2, now) {
+    const h1 = v1 >= CONFIG.minValidValue && v1 <= CONFIG.buzzerThreshold;
+    const h2 = v2 >= CONFIG.minValidValue && v2 <= CONFIG.buzzerThreshold;
+    let hit = false, dist = CONFIG.maxRange, sector = 'Front', hitA = angle;
+
+    if (CONFIG.buzzerSource === 'both') {
+      hit = h1 || h2;
+      if (h1 && h2) {
+        if (v1 <= v2) { dist = v1; sector = 'Front'; hitA = angle; }
+        else { dist = v2; sector = 'Rear'; hitA = (angle + 180) % 360; }
+      } else if (h1) { dist = v1; sector = 'Front'; hitA = angle; }
+      else if (h2) { dist = v2; sector = 'Rear'; hitA = (angle + 180) % 360; }
+    } else if (CONFIG.buzzerSource === 'v1') {
+      hit = h1; dist = v1; sector = 'Front'; hitA = angle;
+    } else {
+      hit = h2; dist = v2; sector = 'Rear'; hitA = (angle + 180) % 360;
+    }
+
+    if (hit) {
+      State.buzzerActive = true;
+      State.buzzerMinDist = Math.round(dist);
+      State.buzzerSector = sector;
+      State.buzzerLastTrigger = now;
+      BuzzerAudio.beep(dist);
+      VoiceAI.warn(sector, hitA, dist);
+      ThreatLog.record(sector, hitA, dist);
+    } else if (now - State.buzzerLastTrigger > 480) {
+      State.buzzerActive = false;
+    }
+    UI.syncBuzzerUI();
+  }
+
+  function ingest(n) {
+    if (State.paused) return;
+    State.currentAngle = n.angle;
+    State.value1 = n.value1;
+    State.value2 = n.value2;
+
+    if (CONFIG.angleMode === 180) {
+      const targetA = Math.max(0, Math.min(180, n.angle));
+      sweepAngle = sweepAngle + (targetA - sweepAngle) * CONFIG.sweepSmoothing;
+    } else {
+      let diff = ((n.angle - sweepAngle) % 360 + 540) % 360 - 180;
+      sweepAngle = (sweepAngle + diff * CONFIG.sweepSmoothing + 360) % 360;
+    }
+
+    recordTarget('F', n.angle, n.value1, n.timestamp);
+    if (CONFIG.dualSensor && CONFIG.angleMode === 360) {
+      recordTarget('R', (n.angle + 180) % 360, n.value2, n.timestamp);
+    }
+    checkAlert(n.angle, n.value1, n.value2, n.timestamp);
+    UI.updateLiveTag(n);
+  }
+
+  function prune(now) {
+    for (const [k, t] of targets) {
+      if (now - t.t > CONFIG.targetLifetimeMs) targets.delete(k);
+      else {
+        while (t.trail.length && now - t.trail[0].t > CONFIG.trailLifetimeMs) t.trail.shift();
+      }
+    }
+    if (State.buzzerActive && now - State.buzzerLastTrigger > 900) {
+      State.buzzerActive = false;
+      UI.syncBuzzerUI();
+    }
+  }
+
+  function clear() {
+    targets.clear();
+    sweepAngle = 0;
+    State.buzzerActive = false;
+    UI.syncBuzzerUI();
+  }
+
+  function angleToXY(angleDeg, r) {
+    if (CONFIG.angleMode === 180) {
+      const rad = -angleDeg * DEG2RAD;
+      return { x: Math.cos(rad) * r, y: Math.sin(rad) * r };
+    }
+    const rad = (angleDeg - 90) * DEG2RAD;
+    return { x: Math.cos(rad) * r, y: Math.sin(rad) * r };
+  }
+
+  return {
+    ingest, prune, clear, angleToXY,
+    get sweepAngle() { return sweepAngle; },
+    get targets() { return targets; }
+  };
+})();
+
+/* ============================== SPATIAL GLASS RENDERER ================= */
+const Renderer = (function () {
+  let canvas, ctx, dpr = 1, W = 0, H = 0, rafId = null;
+
+  function init() {
+    canvas = document.getElementById('radar');
+    ctx = canvas.getContext('2d');
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => setTimeout(resize, 160));
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function resize() {
+    if (!canvas) return;
+    const r = canvas.getBoundingClientRect();
+    dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    W = Math.max(1, Math.round(r.width));
+    H = Math.max(1, Math.round(r.height));
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function loop() {
+    rafId = requestAnimationFrame(loop);
+    if (document.hidden) return;
+    const now = Date.now();
+    Engine.prune(now);
+    draw(now);
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    const theme = THEMES[CONFIG.hudTheme] || THEMES.sapphire;
+    const is180 = CONFIG.angleMode === 180;
+    const cx = W / 2;
+    const cy = is180 ? H - 46 : H / 2 + 2;
+    const R = is180
+      ? Math.max(52, Math.min(W / 2 - 22, H - 92))
+      : Math.max(52, Math.min(W, H) / 2 - 28);
+
+    const rgb = State.buzzerActive ? '255, 51, 95' : theme.aRgb;
+    const rgb2 = theme.a2Rgb;
+
+    const discGrad = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
+    discGrad.addColorStop(0, `rgba(${rgb}, 0.16)`);
+    discGrad.addColorStop(0.62, `rgba(${rgb2}, 0.06)`);
+    discGrad.addColorStop(1, 'rgba(255, 255, 255, 0.025)');
+    ctx.fillStyle = discGrad;
+    ctx.beginPath();
+    if (is180) { ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, Math.PI, Math.PI * 2); ctx.closePath(); }
+    else { ctx.arc(cx, cy, R, 0, Math.PI * 2); }
+    ctx.fill();
+
+    const bzR = Math.max(16, Math.min(R, R * (CONFIG.buzzerThreshold / CONFIG.maxRange)));
+    ctx.fillStyle = State.buzzerActive ? 'rgba(255, 51, 95, 0.28)' : 'rgba(255, 51, 95, 0.1)';
+    ctx.beginPath();
+    if (is180) { ctx.moveTo(cx, cy); ctx.arc(cx, cy, bzR, Math.PI, Math.PI * 2); ctx.closePath(); }
+    else { ctx.arc(cx, cy, bzR, 0, Math.PI * 2); }
+    ctx.fill();
+
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = State.buzzerActive ? 'rgba(255, 110, 140, 0.95)' : 'rgba(255, 51, 95, 0.48)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    if (is180) ctx.arc(cx, cy, bzR, Math.PI, Math.PI * 2);
+    else ctx.arc(cx, cy, bzR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    drawRings(cx, cy, R, is180, rgb);
+    drawTargets(cx, cy, R, now, rgb, rgb2);
+    if (State.mode === 'LIVE' || State.mode === 'SIM' || State.mode === 'WIRELESS_CLIENT') {
+      drawBeam(cx, cy, R, is180, rgb, rgb2);
+    }
+    drawCore(cx, cy, rgb, now);
+  }
+
+  function drawRings(cx, cy, R, is180, rgb) {
+    const rings = CONFIG.gridRings;
+    for (let i = 1; i <= rings; i++) {
+      const rr = (R * i) / rings;
+      ctx.lineWidth = i === rings ? 1.5 : 1;
+      ctx.strokeStyle = i === rings ? `rgba(${rgb}, 0.52)` : 'rgba(255, 255, 255, 0.1)';
+      ctx.beginPath();
+      if (is180) ctx.arc(cx, cy, rr, Math.PI, Math.PI * 2);
+      else ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.font = '600 9.5px -apple-system, system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(230, 238, 255, 0.58)';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(Math.round((CONFIG.maxRange * i) / rings) + ' cm', cx + 6, cy - rr + 10);
+    }
+
+    const maxDeg = is180 ? 180 : 360;
+    for (let a = 0; a <= maxDeg; a += 15) {
+      if (!is180 && a === 360) continue;
+      const major = a % 45 === 0 || (is180 && a % 30 === 0);
+      const p1 = Engine.angleToXY(a, R - (major ? 7 : 3));
+      const p2 = Engine.angleToXY(a, R);
+      ctx.lineWidth = major ? 1.3 : 0.8;
+      ctx.strokeStyle = major ? `rgba(${rgb}, 0.62)` : 'rgba(255, 255, 255, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(cx + p1.x, cy + p1.y);
+      ctx.lineTo(cx + p2.x, cy + p2.y);
+      ctx.stroke();
+    }
+
+    const step = is180 ? 30 : 45;
+    for (let a = 0; a <= maxDeg; a += step) {
+      if (!is180 && a === 360) continue;
+      const p = Engine.angleToXY(a, R);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + p.x, cy + p.y);
+      ctx.stroke();
+
+      const lp = Engine.angleToXY(a, R + 15);
+      ctx.fillStyle = 'rgba(235, 242, 255, 0.72)';
+      ctx.font = '700 9.5px -apple-system, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(a + '°', cx + lp.x, cy + lp.y);
+    }
+
+    if (is180) {
+      ctx.strokeStyle = `rgba(${rgb}, 0.55)`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx - R, cy);
+      ctx.lineTo(cx + R, cy);
+      ctx.stroke();
+    }
+  }
+
+  function drawBeam(cx, cy, R, is180, rgb, rgb2) {
+    const a = Engine.sweepAngle;
+    const trailArc = is180 ? 34 : 52;
+    const steps = 18;
+    for (let i = 0; i < steps; i++) {
+      const a1 = a - (trailArc * i) / steps;
+      const a2 = a - (trailArc * (i + 1)) / steps;
+      if (is180 && (a1 < 0 || a2 < 0)) continue;
+      const alpha = Math.pow(1 - i / steps, 1.4) * 0.28;
+      const p1 = Engine.angleToXY(a1, R);
+      const p2 = Engine.angleToXY(a2, R);
+      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + p1.x, cy + p1.y);
+      ctx.lineTo(cx + p2.x, cy + p2.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    const head = Engine.angleToXY(a, R);
+    ctx.save();
+    ctx.shadowColor = `rgba(${rgb}, 0.9)`;
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = `rgba(${rgb}, 0.96)`;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + head.x, cy + head.y);
+    ctx.stroke();
+    ctx.restore();
+
+    if (!is180 && CONFIG.dualSensor) {
+      const rear = Engine.angleToXY((a + 180) % 360, R);
+      ctx.strokeStyle = `rgba(${rgb2}, 0.52)`;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + rear.x, cy + rear.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(cx + head.x, cy + head.y, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawTargets(cx, cy, R, now, rgb1, rgb2) {
+    for (const t of Engine.targets.values()) {
+      const age = now - t.t;
+      if (age > CONFIG.targetLifetimeMs) continue;
+      const fade = Math.max(0.1, 1 - age / CONFIG.targetLifetimeMs);
+      const rr = Math.min(R, (R * t.dist) / CONFIG.maxRange);
+      const p = Engine.angleToXY(t.angle, rr);
+      const x = cx + p.x;
+      const y = cy + p.y;
+
+      for (let i = 0; i < t.trail.length; i++) {
+        const tr = t.trail[i];
+        const trFade = Math.max(0, 1 - (now - tr.t) / CONFIG.trailLifetimeMs);
+        const trP = Engine.angleToXY(tr.angle, Math.min(R, (R * tr.dist) / CONFIG.maxRange));
+        ctx.fillStyle = t.danger
+          ? `rgba(255, 51, 95, ${(0.38 * trFade).toFixed(2)})`
+          : `rgba(${rgb2}, ${(0.32 * trFade).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(cx + trP.x, cy + trP.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const cRgb = t.danger ? '255, 51, 95' : (t.sensor === 'R' ? rgb2 : rgb1);
+      const sz = t.danger ? 5.2 : 4.2;
+
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, sz * 4.5);
+      glow.addColorStop(0, `rgba(${cRgb}, ${(0.72 * fade).toFixed(2)})`);
+      glow.addColorStop(1, `rgba(${cRgb}, 0)`);
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y, sz * 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, sz * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(${cRgb}, ${fade.toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, sz + 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (age < 1700) {
+        const label = Math.round(t.dist) + ' cm';
+        ctx.font = '700 10px -apple-system, system-ui, sans-serif';
+        const tw = ctx.measureText(label).width + 12;
+        const th = 18;
+        const tx = Math.min(W - tw - 8, x + 10);
+        const ty = Math.max(18, y - 9);
+
+        ctx.fillStyle = t.danger ? 'rgba(215, 22, 65, 0.92)' : 'rgba(14, 20, 38, 0.85)';
+        roundRect(ctx, tx, ty - th / 2, tw, th, 9);
+        ctx.fill();
+        ctx.strokeStyle = t.danger ? 'rgba(255, 180, 198, 0.7)' : `rgba(${cRgb}, 0.65)`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, tx + tw / 2, ty);
+      }
+    }
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function drawCore(cx, cy, rgb, now) {
+    if (State.buzzerActive) {
+      const k = (now % 950) / 950;
+      ctx.strokeStyle = `rgba(255, 51, 95, ${(1 - k).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8 + k * 38, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = `rgba(${rgb}, 0.95)`;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  return { init, resize };
+})();
+
+/* ============================== SIMULATION MODE ======================== */
+const Simulation = (function () {
+  let timer = null, angle = 0, dir = 1;
+  const mocks = [
+    { a: 48,  d: 18,  back: false },
+    { a: 132, d: 180, back: false },
+    { a: 72,  d: 265, back: true }
+  ];
+
+  function step() {
+    if (CONFIG.angleMode === 180) {
+      angle += dir * 2;
+      if (angle >= 180) { angle = 180; dir = -1; }
+      if (angle <= 0)   { angle = 0; dir = 1; }
+    } else {
+      angle = (angle + 2) % 360;
+    }
+    let v1 = CONFIG.maxRange, v2 = CONFIG.maxRange;
+    for (const m of mocks) {
+      if (Math.abs(angle - m.a) < 7) {
+        const j = Math.round((Math.random() - 0.5) * 4);
+        if (!m.back) v1 = Math.max(5, m.d + j);
+        else v2 = Math.max(5, m.d + j);
+      }
+    }
+    const raw = angle + ',' + v1 + ',' + v2;
+    Parser.handle(raw);
+
+    if (State.wirelessHostOn && window.RadarBridge && typeof window.RadarBridge.pushSimPacket === 'function') {
+      try { window.RadarBridge.pushSimPacket(raw + '.'); } catch (e) {}
+    }
+  }
+
+  function start(fromRemote) {
+    if (timer) return;
+    BuzzerAudio.unlock();
+    if (State.isWirelessClient && !fromRemote) {
+      State.paused = false;
+      WirelessSync.pushLocalChange();
+      showToast('Requested Simulate on Host');
+      return;
+    }
+    if (State.mode === 'LIVE') Bridge.disconnect('SWITCH TO SIM');
+    State.mode = 'SIM';
+    State.running = true;
+    State.paused = false;
+    UI.setMode('SIM');
+    UI.setConnection('SIMULATION');
+    UI.syncSlidebarButtons();
+    Diagnostics.info('Simulation active (18 cm danger target).');
+    timer = setInterval(step, 45);
+    if (!fromRemote) WirelessSync.pushLocalChange();
+  }
+
+  function stop(fromRemote) {
+    if (timer) { clearInterval(timer); timer = null; }
+    VoiceAI.stop();
+    if (State.mode === 'SIM') {
+      State.mode = 'OFFLINE';
+      State.running = false;
+      State.buzzerActive = false;
+      UI.syncBuzzerUI();
+      UI.setMode('OFFLINE');
+      UI.setConnection(State.bridgeAvailable ? 'USB READY' : 'PREVIEW');
+      UI.syncSlidebarButtons();
+    }
+    if (!fromRemote) WirelessSync.pushLocalChange();
+  }
+
+  return { start, stop, get active() { return !!timer; } };
+})();
+
+/* ============================== UI CONTROLLER ========================== */
+const UI = (function () {
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+  }
+
+  function openDrawer() {
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('drawer-backdrop').classList.add('open');
+    if (State.wirelessHostOn) WirelessSync.refreshDynamicIp(false);
+  }
+  function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('drawer-backdrop').classList.remove('open');
+  }
+
+  function bindSwipeGestures() {
+    let sx = 0, sy = 0;
+    document.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = Math.abs(e.changedTouches[0].clientY - sy);
+      if (dy > 60) return;
+      if (sx < 34 && dx > 55) openDrawer();
+      else if (dx < -60 && document.getElementById('drawer').classList.contains('open')) closeDrawer();
+    }, { passive: true });
+  }
+
+  function syncBranding() {
+    applyTheme();
+    document.getElementById('top-project-name').textContent = CONFIG.projectTitle;
+    document.getElementById('drawer-project-title').textContent = CONFIG.projectTitle;
+    document.getElementById('footer-school').textContent = CONFIG.schoolName;
+    document.getElementById('footer-class').textContent = CONFIG.className;
+    document.getElementById('drawer-school-sub').textContent = CONFIG.schoolName + ' • ' + CONFIG.className;
+    document.getElementById('range-pill').textContent = `Max ${CONFIG.maxRange} cm • BZ ≤ ${CONFIG.buzzerThreshold} cm`;
+
+    document.getElementById('seg-360').classList.toggle('active', CONFIG.angleMode === 360);
+    document.getElementById('seg-180').classList.toggle('active', CONFIG.angleMode === 180);
+
+    document.getElementById('sw-voice').classList.toggle('on', CONFIG.voiceEnabled);
+    document.getElementById('sw-buzzer').classList.toggle('on', CONFIG.buzzerAudio);
+    document.getElementById('sw-dual').classList.toggle('on', CONFIG.dualSensor);
+
+    document.getElementById('modal-school').textContent = CONFIG.schoolName;
+    document.getElementById('modal-class').textContent = CONFIG.className;
+    document.getElementById('modal-proj').textContent = CONFIG.projectTitle;
+
+    const list = document.getElementById('modal-members');
+    list.innerHTML = '';
+    if (!CONFIG.members.length) {
+      list.innerHTML = '<div style="color:var(--text-dim);text-align:center;padding:12px;">No members added yet.</div>';
+    } else {
+      CONFIG.members.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'member-card';
+        const init = (m.name || '?').trim().charAt(0).toUpperCase();
+        card.innerHTML = `<div class="avatar">${esc(init)}</div><div class="m-info"><div class="m-name">${esc(m.name)}</div><div class="m-role">${esc(m.role || 'Team Member')}</div></div>`;
+        list.appendChild(card);
+      });
+    }
+
+    syncBuzzerUI();
+    syncVoiceUI();
+    syncWirelessUI();
+    syncSlidebarButtons();
+  }
+
+  function syncWirelessUI() {
+    const sw = document.getElementById('sw-wireless');
+    const urlEl = document.getElementById('wireless-url-text');
+    const helpUrlEl = document.getElementById('help-url-text');
+    const clientsEl = document.getElementById('wc-clients');
+    const topWifiBtn = document.getElementById('btn-wifi-top');
+    const topWifiLbl = document.getElementById('top-wifi-label');
+    const wcTitle = document.getElementById('wc-title');
+    const wcSub = document.getElementById('wc-sub');
+
+    if (State.isWirelessClient) {
+      sw.classList.add('on');
+      wcTitle.textContent = 'Wireless Client Active';
+      wcSub.textContent = 'Synced live with Phone 1 Host';
+      urlEl.textContent = State.wirelessUrl || window.location.origin;
+      helpUrlEl.textContent = State.wirelessUrl || window.location.origin;
+      clientsEl.textContent = 'Synced Live';
+      topWifiBtn.classList.add('wifi-on');
+      topWifiLbl.textContent = 'Synced';
+      document.getElementById('connect-btn-txt').textContent = 'Wireless Live Connected';
+      return;
+    }
+
+    sw.classList.toggle('on', State.wirelessHostOn);
+    topWifiBtn.classList.toggle('wifi-on', State.wirelessHostOn);
+    topWifiLbl.textContent = State.wirelessHostOn ? (State.wirelessClients > 0 ? `Host (${State.wirelessClients})` : 'Host ON') : 'Wireless';
+
+    if (State.wirelessHostOn) {
+      const displayUrl = (!State.wirelessUrl || State.wirelessUrl === 'OFFLINE')
+        ? 'Connect to Wi-Fi / Turn ON Hotspot'
+        : State.wirelessUrl;
+      urlEl.textContent = displayUrl;
+      helpUrlEl.textContent = displayUrl;
+      clientsEl.textContent = State.wirelessClients + (State.wirelessClients === 1 ? ' Device' : ' Devices');
+    } else {
+      urlEl.textContent = 'Turn ON Host to get IP';
+      helpUrlEl.textContent = 'Turn ON Wireless Host in Slidebar';
+      clientsEl.textContent = 'Host Off';
+    }
+  }
+
+  function syncSlidebarButtons() {
+    const simBtn = document.getElementById('act-sim');
+    document.getElementById('sim-btn-txt').textContent = Simulation.active ? 'Stop Sim' : 'Simulate';
+    simBtn.classList.toggle('active-state', Simulation.active);
+
+    const pBtn = document.getElementById('act-pause');
+    document.getElementById('pause-btn-txt').textContent = State.paused ? 'Resume' : 'Pause';
+    pBtn.classList.toggle('active-state', State.paused);
+
+    document.getElementById('drawer-conn-badge').textContent =
+      `${State.conn} • Max ${CONFIG.maxRange} cm • BZ ≤${CONFIG.buzzerThreshold} cm`;
+  }
+
+  function syncVoiceUI() {
+    const pill = document.getElementById('voice-pill');
+    const icon = document.getElementById('voice-pill-icon');
+    const txt  = document.getElementById('voice-pill-text');
+    pill.classList.remove('active', 'speaking');
+
+    if (!CONFIG.voiceEnabled) {
+      icon.innerHTML = ICONS.micOff;
+      txt.textContent = 'AI Voice Off';
+    } else if (State.voiceSpeaking) {
+      pill.classList.add('speaking');
+      icon.innerHTML = ICONS.micOn;
+      txt.textContent = 'Voice Alert Active';
+    } else {
+      pill.classList.add('active');
+      icon.innerHTML = ICONS.micOn;
+      txt.textContent = 'AI Voice Ready';
+    }
+  }
+
+  function syncBuzzerUI() {
+    const topBtn = document.getElementById('btn-buzzer-top');
+    const icon   = document.getElementById('top-bz-icon');
+    const lbl    = document.getElementById('top-bz-label');
+    const alertT = document.getElementById('alert-text');
+
+    document.body.classList.toggle('alert-active', State.buzzerActive);
+    topBtn.classList.remove('alert', 'muted');
+
+    if (State.buzzerActive) {
+      topBtn.classList.add('alert');
+      icon.innerHTML = ICONS.bzAlert;
+      lbl.textContent = State.buzzerMinDist + ' cm';
+      alertT.textContent = `${State.buzzerSector} Intruder • ${State.buzzerMinDist} cm`;
+    } else if (!CONFIG.buzzerAudio) {
+      topBtn.classList.add('muted');
+      icon.innerHTML = ICONS.bzMute;
+      lbl.textContent = 'Muted';
+    } else {
+      icon.innerHTML = ICONS.bzSafe;
+      lbl.textContent = 'Safe';
+    }
+  }
+
+  function setConnection(s) {
+    document.getElementById('conn-state').textContent = s;
+    const dot = document.getElementById('conn-dot');
+    dot.className = '';
+    if (s === 'CONNECTED' || s === 'RECEIVING' || s === 'SIMULATION' || s === 'WIRELESS LIVE') dot.classList.add('ok');
+    else if (s.indexOf('HOST:') === 0 || s === 'CONNECTING' || s === 'NO DATA' || s === 'USB READY' || s === 'PREVIEW') dot.classList.add('warn');
+    syncSlidebarButtons();
+  }
+
+  function setMode(m) {
+    const tag = document.getElementById('canvas-mode-tag');
+    tag.className = 'stage-badge';
+    if (m === 'LIVE') { tag.textContent = 'LIVE USB'; tag.classList.add('live'); }
+    else if (m === 'SIM') { tag.textContent = 'SIMULATION'; tag.classList.add('sim'); }
+    else if (m === 'WIRELESS_CLIENT') { tag.textContent = 'WIRELESS SYNC'; tag.classList.add('wifi'); }
+    else { tag.textContent = 'STANDBY'; }
+  }
+
+  function updateLiveTag(n) {
+    const minD = Math.min(n.value1, n.value2);
+    document.getElementById('canvas-live-tag').textContent =
+      `AZ ${String(Math.round(n.angle)).padStart(3, '0')}° • ${Math.round(minD)} cm`;
+  }
+
+  function refreshMetrics() {
+    if (State.paused) return;
+    const ang = Math.round(State.currentAngle);
+    const v1  = Math.round(State.value1);
+    const v2  = Math.round(State.value2);
+
+    document.getElementById('val-angle').textContent = String(ang).padStart(3, '0');
+    document.getElementById('bar-angle').style.width = ((ang % (CONFIG.angleMode === 180 ? 181 : 360)) / (CONFIG.angleMode === 180 ? 180 : 360) * 100) + '%';
+
+    document.getElementById('val-front').textContent = v1;
+    document.getElementById('bar-front').style.width = Math.max(4, Math.min(100, 100 - (v1 / CONFIG.maxRange) * 100)) + '%';
+    document.getElementById('card-front').classList.toggle('alert', v1 >= CONFIG.minValidValue && v1 <= CONFIG.buzzerThreshold);
+
+    document.getElementById('val-rear').textContent = v2;
+    document.getElementById('bar-rear').style.width = Math.max(4, Math.min(100, 100 - (v2 / CONFIG.maxRange) * 100)) + '%';
+    document.getElementById('card-rear').classList.toggle('alert', v2 >= CONFIG.minValidValue && v2 <= CONFIG.buzzerThreshold);
+
+    document.getElementById('val-status').textContent = State.buzzerActive ? 'ALERT' : 'SAFE';
+    document.getElementById('card-status').classList.toggle('alert', State.buzzerActive);
+  }
+
+  /* -------- SETTINGS BUILDER (CUSTOM VOICE WITH PLACEHOLDER + LOCKED CREDIT) -------- */
+  function buildSettings() {
+    const body = document.getElementById('settings-body');
+    body.innerHTML = '';
+
+    const cap = txt => { const d = document.createElement('div'); d.className = 'sec-cap'; d.textContent = txt; body.appendChild(d); };
+    const row = (lbl, hint, ctrl, col) => {
+      const r = document.createElement('div'); r.className = 'set-row' + (col ? ' col' : '');
+      const l = document.createElement('div'); l.className = 'set-lbl';
+      l.innerHTML = esc(lbl) + (hint ? `<small>${esc(hint)}</small>` : '');
+      r.appendChild(l); r.appendChild(ctrl); body.appendChild(r);
+    };
+    const sel = (opts, val, fn) => {
+      const s = document.createElement('select'); s.className = 'set-sel';
+      opts.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); });
+      s.value = String(val);
+      s.addEventListener('change', () => { fn(s.value); saveConfig(); syncBranding(); WirelessSync.pushLocalChange(); });
+      return s;
+    };
+    const num = (val, min, max, fn) => {
+      const i = document.createElement('input'); i.type = 'number'; i.className = 'set-in';
+      i.min = min; i.max = max; i.value = val;
+      i.addEventListener('change', () => {
+        const v = Number(i.value);
+        if (isFinite(v) && v >= min && v <= max) { fn(v); saveConfig(); syncBranding(); WirelessSync.pushLocalChange(); }
+      });
+      return i;
+    };
+    const txt = (val, fn, ph) => {
+      const i = document.createElement('input'); i.type = 'text'; i.className = 'set-in'; i.value = val;
+      if (ph) i.placeholder = ph;
+      i.addEventListener('input', () => { fn(i.value); saveConfig(); syncBranding(); WirelessSync.pushLocalChange(); });
+      return i;
+    };
+
+    cap('Glass Theme & Visuals');
+    row('Color Palette', 'Syncs across both wireless phones',
+      sel(Object.keys(THEMES).map(k => [k, THEMES[k].label]), CONFIG.hudTheme, v => { CONFIG.hudTheme = v; }));
+    row('Sweep Smoothing', 'Needle interpolation feel',
+      sel([['0.65', 'Snappy'], ['0.35', 'Balanced'], ['0.18', 'Liquid Smooth']], CONFIG.sweepSmoothing, v => { CONFIG.sweepSmoothing = Number(v); }));
+    row('Range Rings', 'Concentric cm distance circles',
+      sel([['3', '3 Rings'], ['4', '4 Rings'], ['5', '5 Rings']], CONFIG.gridRings, v => { CONFIG.gridRings = Number(v); }));
+
+    cap('AI Voice Warning');
+    row('Voice Announcement', 'Per-device speaker toggle (avoids echo)',
+      sel([['true', 'Enabled'], ['false', 'Disabled']], CONFIG.voiceEnabled, v => {
+        CONFIG.voiceEnabled = (v === 'true');
+        if (!CONFIG.voiceEnabled) VoiceAI.stop();
+      }));
+    row('Voice Tone', 'Pitch & cadence style',
+      sel([['command', 'Deep Command'], ['alert', 'Fast Urgent']], CONFIG.voiceTone, v => { CONFIG.voiceTone = v; }));
+    row('Repeat Cooldown', 'Gap between voice callouts',
+      sel([['2', '2 sec'], ['3', '3 sec'], ['5', '5 sec'], ['8', '8 sec'], ['12', '12 sec']], CONFIG.voiceCooldownSec, v => { CONFIG.voiceCooldownSec = Number(v); }));
+    row(
+      'Custom Alert Message',
+      'Type any short word, or use {dist}, {angle}, {sector}',
+      txt(CONFIG.voiceMessage, v => { CONFIG.voiceMessage = v; }, 'Alert! {dist} cm  (e.g. Danger!)'),
+      true
+    );
+
+    const testVoice = document.createElement('button');
+    testVoice.className = 'd-btn primary full';
+    testVoice.textContent = 'Test AI Voice Alert';
+    testVoice.addEventListener('click', () => VoiceAI.test());
+    body.appendChild(testVoice);
+
+    cap('Buzzer & Hardware Calibration');
+    row('Buzzer Limit (cm)', 'Default 25 cm alert zone',
+      num(CONFIG.buzzerThreshold, 2, 400, v => { CONFIG.buzzerThreshold = v; }));
+    row('Buzzer Sensor Source', 'Active proximity channel',
+      sel([['both', 'Front & Rear'], ['v1', 'Front Only'], ['v2', 'Rear Only']], CONFIG.buzzerSource, v => { CONFIG.buzzerSource = v; }));
+    row('Max Range (cm)', 'Default 400 cm ultrasonic range',
+      num(CONFIG.maxRange, 40, 2000, v => { CONFIG.maxRange = v; }));
+    row('USB Baud Rate', 'Must match Arduino Serial.begin()',
+      num(CONFIG.baudRate, 300, 115200, v => { CONFIG.baudRate = v; }));
+
+    cap('School & Exhibition Details');
+    row('Project Name', 'Shown in top glass header', txt(CONFIG.projectTitle, v => { CONFIG.projectTitle = v; }, 'Enter project title'), true);
+    row('Full School Name', 'Shown in full at bottom footer', txt(CONFIG.schoolName, v => { CONFIG.schoolName = v; }, 'Enter school name'), true);
+    row('Class / Section', '', txt(CONFIG.className, v => { CONFIG.className = v; }, 'Class 12-A'), true);
+
+    cap('Project Team Members');
+    const mList = document.createElement('div');
+    mList.className = 'member-list';
+    function renderMembersEdit() {
+      mList.innerHTML = '';
+      CONFIG.members.forEach((m, idx) => {
+        const c = document.createElement('div'); c.className = 'member-card';
+        c.innerHTML = `<div class="m-info"><div class="m-name">${esc(m.name)}</div><div class="m-role">${esc(m.role || 'Member')}</div></div>`;
+        const del = document.createElement('button'); del.className = 'm-del'; del.textContent = '×';
+        del.addEventListener('click', () => {
+          CONFIG.members.splice(idx, 1);
+          saveConfig(); syncBranding(); renderMembersEdit(); WirelessSync.pushLocalChange();
+        });
+        c.appendChild(del); mList.appendChild(c);
+      });
+    }
+    renderMembersEdit();
+    body.appendChild(mList);
+
+    const addBox = document.createElement('div'); addBox.className = 'add-grid';
+    const nIn = document.createElement('input'); nIn.className = 'set-in'; nIn.placeholder = 'Member Name';
+    const rIn = document.createElement('input'); rIn.className = 'set-in'; rIn.placeholder = 'Role (e.g. Hardware)';
+    const addB = document.createElement('button'); addB.className = 'd-btn primary'; addB.textContent = 'Add Team Member';
+    addB.addEventListener('click', () => {
+      const name = nIn.value.trim();
+      if (!name) return;
+      CONFIG.members.push({ name, role: rIn.value.trim() || 'Project Member' });
+      nIn.value = ''; rIn.value = '';
+      saveConfig(); syncBranding(); renderMembersEdit(); WirelessSync.pushLocalChange();
+    });
+    addBox.appendChild(nIn); addBox.appendChild(rIn); addBox.appendChild(addB);
+    body.appendChild(addBox);
+
+    const resetB = document.createElement('button');
+    resetB.className = 'd-btn danger full';
+    resetB.textContent = 'Reset to Factory Defaults';
+    resetB.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      Object.assign(CONFIG, JSON.parse(JSON.stringify(DEFAULT_CONFIG)));
+      saveConfig(); syncBranding(); buildSettings(); WirelessSync.pushLocalChange();
+    });
+    body.appendChild(resetB);
+
+    const lock = document.createElement('div');
+    lock.className = 'lock-banner';
+    lock.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0v3H9V6z"/></svg><span>Developer Credit Locked:</span><strong>${LOCKED_AUTHOR}</strong>`;
+    body.appendChild(lock);
+  }
+
+  function bindEvents() {
+    document.getElementById('btn-drawer-open').addEventListener('click', openDrawer);
+    document.getElementById('btn-drawer-close').addEventListener('click', closeDrawer);
+    document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+    bindSwipeGestures();
+
+    document.getElementById('seg-360').addEventListener('click', () => {
+      if (CONFIG.angleMode === 360) return;
+      CONFIG.angleMode = 360; saveConfig(); Engine.clear(); syncBranding(); WirelessSync.pushLocalChange();
+    });
+    document.getElementById('seg-180').addEventListener('click', () => {
+      if (CONFIG.angleMode === 180) return;
+      CONFIG.angleMode = 180; saveConfig(); Engine.clear(); syncBranding(); WirelessSync.pushLocalChange();
+    });
+
+    document.getElementById('btn-wifi-top').addEventListener('click', openDrawer);
+
+    document.getElementById('btn-buzzer-top').addEventListener('click', () => {
+      BuzzerAudio.unlock();
+      CONFIG.buzzerAudio = !CONFIG.buzzerAudio;
+      saveConfig(); syncBranding();
+    });
+
+    document.getElementById('sw-wireless').addEventListener('click', () => {
+      if (State.isWirelessClient) { showToast('Connected to Host as Wireless Client'); return; }
+      if (State.wirelessHostOn) WirelessSync.stopHost();
+      else WirelessSync.startHost();
+    });
+    document.getElementById('btn-refresh-ip').addEventListener('click', () => WirelessSync.refreshDynamicIp(true));
+    document.getElementById('btn-copy-url').addEventListener('click', function () {
+      copyTextSmart(document.getElementById('wireless-url-text').textContent.trim(), this);
+    });
+    document.getElementById('btn-help-copy').addEventListener('click', function () {
+      copyTextSmart(document.getElementById('help-url-text').textContent.trim(), this);
+    });
+
+    document.getElementById('act-connect').addEventListener('click', () => { Bridge.connect(); closeDrawer(); });
+    document.getElementById('act-disconnect').addEventListener('click', () => { Bridge.disconnect('DISCONNECTED'); closeDrawer(); });
+    document.getElementById('act-sim').addEventListener('click', () => {
+      if (Simulation.active) Simulation.stop();
+      else Simulation.start();
+      closeDrawer();
+    });
+    document.getElementById('act-pause').addEventListener('click', () => {
+      State.paused = !State.paused;
+      syncSlidebarButtons();
+      WirelessSync.pushLocalChange();
+      closeDrawer();
+    });
+    document.getElementById('act-clear').addEventListener('click', () => {
+      State.clearToken = Date.now();
+      Engine.clear(); Stream.reset();
+      WirelessSync.pushLocalChange();
+      closeDrawer();
+    });
+
+    document.getElementById('sw-voice').addEventListener('click', () => {
+      CONFIG.voiceEnabled = !CONFIG.voiceEnabled;
+      saveConfig();
+      if (CONFIG.voiceEnabled) VoiceAI.test();
+      else VoiceAI.stop();
+      syncBranding();
+    });
+    document.getElementById('sw-buzzer').addEventListener('click', () => {
+      BuzzerAudio.unlock();
+      CONFIG.buzzerAudio = !CONFIG.buzzerAudio;
+      saveConfig(); syncBranding();
+    });
+    document.getElementById('sw-dual').addEventListener('click', () => {
+      CONFIG.dualSensor = !CONFIG.dualSensor;
+      saveConfig(); Engine.clear(); syncBranding(); WirelessSync.pushLocalChange();
+    });
+
+    const openHelp = () => { closeDrawer(); syncWirelessUI(); document.getElementById('help-modal').classList.add('open'); };
+    const openTeam = () => { closeDrawer(); syncBranding(); document.getElementById('team-modal').classList.add('open'); };
+    const openSettings = () => { closeDrawer(); buildSettings(); document.getElementById('settings-modal').classList.add('open'); };
+    const openLogs = () => { closeDrawer(); ThreatLog.render(); Diagnostics.renderAll(); document.getElementById('logs-modal').classList.add('open'); };
+
+    document.getElementById('btn-help-top').addEventListener('click', openHelp);
+    document.getElementById('nav-help').addEventListener('click', openHelp);
+    document.getElementById('brand-footer').addEventListener('click', openTeam);
+    document.getElementById('nav-team').addEventListener('click', openTeam);
+    document.getElementById('nav-settings').addEventListener('click', openSettings);
+    document.getElementById('nav-logs').addEventListener('click', openLogs);
+
+    document.getElementById('help-close').addEventListener('click', () => document.getElementById('help-modal').classList.remove('open'));
+    document.getElementById('team-edit-btn').addEventListener('click', () => {
+      document.getElementById('team-modal').classList.remove('open');
+      openSettings();
+    });
+    document.getElementById('team-close').addEventListener('click', () => document.getElementById('team-modal').classList.remove('open'));
+    document.getElementById('settings-close').addEventListener('click', () => {
+      document.getElementById('settings-modal').classList.remove('open');
+      syncBranding(); Renderer.resize();
+    });
+    document.getElementById('logs-close').addEventListener('click', () => document.getElementById('logs-modal').classList.remove('open'));
+    document.getElementById('clear-threats').addEventListener('click', () => ThreatLog.clear());
+  }
+
+  function init() {
+    applyTheme();
+    syncBranding();
+    bindEvents();
+    setInterval(refreshMetrics, 160);
+  }
+
+  return { init, setConnection, setMode, updateLiveTag, syncBuzzerUI, syncVoiceUI, syncWirelessUI, syncSlidebarButtons, syncBranding };
+})();
+
+/* ============================== BOOT =================================== */
+function boot() {
+  UI.init();
+  VoiceAI.init();
+  Renderer.init();
+  Bridge.init();
+  WirelessSync.init();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+
+})();
+</script>
 </body>
 </html>
