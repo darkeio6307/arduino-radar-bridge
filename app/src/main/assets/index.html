@@ -3,419 +3,634 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#040714">
-<title>180° Ultrasonic Radar & AI Security</title>
+<meta name="theme-color" content="#020611">
+<title>Radar Bridge Ultra — R.M. Gyan Dayini Inter College</title>
 <style>
 :root{
-  --bg:#040714;
-  --bg2:#090f24;
-  --glass:rgba(14,22,46,0.62);
-  --glass-strong:rgba(12,19,40,0.88);
-  --border:rgba(130,185,255,0.18);
-  --text:#eef4ff;
-  --muted:#8fa3c8;
+  --bg:#020611;
+  --bg-grid:rgba(56,189,248,0.045);
+  --surface:rgba(10,18,38,0.72);
+  --surface-strong:rgba(7,12,28,0.96);
+  --surface-hi:rgba(255,255,255,0.06);
+  --border:rgba(136,196,255,0.18);
+  --border-hi:rgba(56,189,248,0.50);
+  --specular:inset 0 1px 0 rgba(255,255,255,0.14);
+  --text:#f2f7ff;
+  --muted:#8aa2ca;
   --accent:#38bdf8;
   --accent2:#6366f1;
   --accent-rgb:56,189,248;
-  --danger:#ff3b5c;
-  --danger-rgb:255,59,92;
-  --safe:#22d3ee;
+  --danger:#ff3358;
+  --danger-rgb:255,51,88;
   --ok:#34d399;
+  --warn:#fbbf24;
   --orb1:rgba(56,189,248,0.22);
   --orb2:rgba(99,102,241,0.20);
-  --radius:20px;
 }
 [data-theme="aurora"]{
-  --bg:#031112;--bg2:#071e20;--glass:rgba(8,30,32,0.62);--glass-strong:rgba(6,24,26,0.9);
-  --border:rgba(52,211,153,0.22);--accent:#34d399;--accent2:#06b6d4;--accent-rgb:52,211,153;
-  --safe:#34d399;--orb1:rgba(52,211,153,0.22);--orb2:rgba(6,182,212,0.18);
+  --bg:#020f11;--bg-grid:rgba(52,211,153,0.045);
+  --surface:rgba(7,26,30,0.74);--surface-strong:rgba(4,18,21,0.96);
+  --border:rgba(52,211,153,0.22);--border-hi:rgba(52,211,153,0.55);
+  --accent:#34d399;--accent2:#06b6d4;--accent-rgb:52,211,153;
+  --orb1:rgba(52,211,153,0.24);--orb2:rgba(6,182,212,0.18);
 }
 [data-theme="nebula"]{
-  --bg:#0b0618;--bg2:#150c2b;--glass:rgba(24,14,48,0.64);--glass-strong:rgba(20,11,40,0.9);
-  --border:rgba(192,132,252,0.22);--accent:#c084fc;--accent2:#ec4899;--accent-rgb:192,132,252;
-  --safe:#e879f9;--orb1:rgba(192,132,252,0.24);--orb2:rgba(236,72,153,0.18);
+  --bg:#090416;--bg-grid:rgba(192,132,252,0.045);
+  --surface:rgba(21,11,42,0.74);--surface-strong:rgba(15,8,32,0.96);
+  --border:rgba(192,132,252,0.24);--border-hi:rgba(192,132,252,0.58);
+  --accent:#c084fc;--accent2:#ec4899;--accent-rgb:192,132,252;
+  --orb1:rgba(192,132,252,0.25);--orb2:rgba(236,72,153,0.19);
 }
 [data-theme="titanium"]{
-  --bg:#080a0f;--bg2:#11151f;--glass:rgba(22,27,38,0.68);--glass-strong:rgba(18,22,32,0.92);
-  --border:rgba(203,213,225,0.20);--accent:#e2e8f0;--accent2:#94a3b8;--accent-rgb:226,232,240;
-  --safe:#cbd5e1;--orb1:rgba(226,232,240,0.15);--orb2:rgba(100,116,139,0.16);
+  --bg:#06080d;--bg-grid:rgba(226,232,240,0.035);
+  --surface:rgba(19,24,35,0.78);--surface-strong:rgba(12,16,25,0.97);
+  --border:rgba(203,213,225,0.20);--border-hi:rgba(226,232,240,0.52);
+  --accent:#e2e8f0;--accent2:#94a3b8;--accent-rgb:226,232,240;
+  --orb1:rgba(226,232,240,0.15);--orb2:rgba(100,116,139,0.16);
 }
 body.alert-active{
-  --border:rgba(255,59,92,0.48);
-  --orb1:rgba(255,59,92,0.34);
-  --orb2:rgba(255,100,60,0.22);
+  --border:rgba(255,51,88,0.58);
+  --orb1:rgba(255,51,88,0.36);
+  --orb2:rgba(255,95,55,0.24);
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{
-  width:100%;min-height:100%;background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
-  overflow-x:hidden;overscroll-behavior:none;
+  width:100%;height:100%;height:100dvh;max-height:100dvh;
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,"Noto Sans Devanagari",sans-serif;
+  overflow:hidden;overscroll-behavior:none;user-select:none;
 }
-body{padding-bottom:104px;}
-body.wireless-mode{padding-bottom:28px;}
 
-/* Ambient Spatial Orbs */
-.bg-orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
-.orb{
-  position:absolute;border-radius:50%;filter:blur(75px);opacity:0.85;
-  transition:background 0.45s ease;
+/* Spatial Micro-Grid + Ambient Orbs */
+.bg-layer{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--bg-grid) 1px, transparent 0);
+  background-size:22px 22px;
 }
-.orb.o1{width:300px;height:300px;top:-90px;left:-70px;background:var(--orb1);}
-.orb.o2{width:320px;height:320px;bottom:-110px;right:-80px;background:var(--orb2);}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.9;transition:background 0.45s ease;}
+.orb.o1{width:300px;height:300px;top:-100px;left:-80px;background:var(--orb1);}
+.orb.o2{width:320px;height:320px;bottom:-110px;right:-90px;background:var(--orb2);}
 
-/* Dynamic Island Alert */
+/* ==================== ALERT MODE TACTICAL EDGE PULSE ==================== */
+.alert-vignette{
+  position:fixed;inset:0;z-index:500;pointer-events:none;opacity:0;
+  box-shadow:inset 0 0 0 2.5px rgba(255,51,88,0.85), inset 0 0 50px rgba(255,51,88,0.45);
+  transition:opacity 0.25s ease;
+}
+body.alert-active .alert-vignette{opacity:1;animation:alertEdge 1.05s ease-in-out infinite;}
+@keyframes alertEdge{
+  0%,100%{box-shadow:inset 0 0 0 2px rgba(255,51,88,0.65), inset 0 0 32px rgba(255,51,88,0.32);}
+  50%{box-shadow:inset 0 0 0 4px rgba(255,51,88,1), inset 0 0 70px rgba(255,51,88,0.62);}
+}
+
+/* Dynamic Island Tactical Alert */
 .dynamic-island{
-  position:fixed;top:10px;left:50%;transform:translate(-50%,-120px) scale(0.88);
+  position:fixed;top:8px;left:50%;transform:translate(-50%,-125px) scale(0.86);
   z-index:950;display:flex;align-items:center;gap:10px;
-  padding:10px 18px;border-radius:999px;
-  background:rgba(30,8,16,0.92);border:1px solid rgba(255,59,92,0.65);
-  box-shadow:0 10px 32px rgba(255,59,92,0.38);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  opacity:0;pointer-events:none;transition:transform 0.3s cubic-bezier(.2,.9,.3,1),opacity 0.25s ease;
-  max-width:92vw;white-space:nowrap;
+  padding:8px 14px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(52,6,18,0.97),rgba(18,4,10,0.97));
+  border:1px solid rgba(255,51,88,0.85);
+  box-shadow:0 12px 34px rgba(255,51,88,0.48), 0 0 22px rgba(255,51,88,0.32);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  opacity:0;pointer-events:none;
+  transition:transform 0.32s cubic-bezier(.2,.95,.3,1),opacity 0.22s ease;
+  max-width:94vw;white-space:nowrap;
 }
-.dynamic-island.show{transform:translate(-50%,0) scale(1);opacity:1;}
-.di-dot{width:10px;height:10px;border-radius:50%;background:var(--danger);box-shadow:0 0 12px var(--danger);animation:pulseDot 0.8s infinite;}
-.di-text{font-size:13px;font-weight:700;letter-spacing:0.2px;color:#fff;}
-.di-sub{font-size:11px;color:#ffb4c1;font-weight:600;}
-
-@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.45);opacity:0.55;}}
-
-/* App Shell */
-.app{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:12px 14px 20px;}
-
-/* Header */
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:10px 12px;border-radius:var(--radius);
-  background:var(--glass);border:1px solid var(--border);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  margin-bottom:12px;transition:border-color 0.3s;
+.dynamic-island.show{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto;}
+.di-icon{
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,51,88,0.24);color:#ff607d;animation:pulseRing 0.85s infinite;flex-shrink:0;
 }
+.di-body{display:flex;flex-direction:column;line-height:1.15;}
+.di-title{font-size:11px;font-weight:900;letter-spacing:0.75px;color:#fff;text-transform:uppercase;}
+.di-sub{font-size:10.5px;font-weight:700;color:#ffa3b5;font-variant-numeric:tabular-nums;}
+.di-bar{width:38px;height:5px;border-radius:99px;background:rgba(255,255,255,0.14);overflow:hidden;flex-shrink:0;}
+.di-bar-fill{height:100%;width:100%;background:linear-gradient(90deg,#ff3358,#ff8a4c);animation:threatScan 0.7s linear infinite;}
+@keyframes pulseRing{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,51,88,0.65);}50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,51,88,0);}}
+@keyframes threatScan{0%{transform:translateX(-60%);}100%{transform:translateX(60%);}}
+
+/* ==================== ZERO-SCROLL ULTRA-PREMIUM SHELL (100dvh) ==================== */
+.app{
+  position:relative;z-index:2;
+  width:100%;max-width:650px;height:100dvh;margin:0 auto;
+  padding:7px 9px calc(7px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:6px;overflow:hidden;
+}
+
+/* ULTRA-PREMIUM EXHIBITION CREST + LIVE HOST HEADER */
+.crest-header{
+  flex:0 0 auto;border-radius:17px;padding:7px 9px;
+  background:linear-gradient(145deg,rgba(var(--accent-rgb),0.13),rgba(9,16,36,0.82) 55%);
+  border:1px solid var(--border);box-shadow:var(--specular), 0 8px 24px rgba(0,0,0,0.38);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  display:flex;flex-direction:column;gap:5px;transition:border-color 0.25s;
+}
+.crest-top{display:flex;align-items:center;gap:7px;}
 .icon-btn{
-  width:40px;height:40px;border-radius:13px;border:1px solid var(--border);
-  background:rgba(255,255,255,0.05);color:var(--text);
+  width:32px;height:32px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface-hi);color:var(--text);box-shadow:var(--specular);
   display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-  flex-shrink:0;transition:transform 0.14s,background 0.2s,border-color 0.2s;
+  flex-shrink:0;transition:transform 0.12s,background 0.2s,border-color 0.2s;
 }
-.icon-btn:active{transform:scale(0.93);}
-.icon-btn.active{background:rgba(var(--accent-rgb),0.2);border-color:var(--accent);color:var(--accent);}
-.title-wrap{flex:1;min-width:0;}
-.app-title{font-size:14px;font-weight:800;letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.app-sub{font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px;}
+.icon-btn:active{transform:scale(0.92);}
+.icon-btn.active{background:rgba(var(--accent-rgb),0.22);border-color:var(--accent);color:var(--accent);}
+.icon-btn.locked-on{background:rgba(251,191,36,0.2);border-color:rgba(251,191,36,0.6);color:#fcd34d;}
+
+.project-identity{flex:1;min-width:0;}
+.project-name{
+  font-size:12.5px;font-weight:900;letter-spacing:0.35px;line-height:1.15;
+  background:linear-gradient(90deg,#ffffff,#cfe8ff 65%,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.school-full{
+  font-size:9.8px;font-weight:700;color:#b8cceb;line-height:1.22;margin-top:1px;
+}
+
+.crest-status-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);
+}
+.host-live-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:2.5px 8px;border-radius:999px;
+  background:rgba(52,211,153,0.13);border:1px solid rgba(52,211,153,0.40);
+  color:#86efac;font-size:9.3px;font-weight:800;letter-spacing:0.35px;min-width:0;
+}
+.host-live-badge.offline{
+  background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.14);color:var(--muted);
+}
+.live-dot{
+  width:6px;height:6px;border-radius:50%;background:#34d399;flex-shrink:0;
+  box-shadow:0 0 8px #34d399;animation:livePulse 1.4s infinite;
+}
+.host-live-badge.offline .live-dot{background:#94a3b8;box-shadow:none;animation:none;}
+@keyframes livePulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.45);opacity:0.45;}}
+.host-live-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.status-pills-right{display:flex;align-items:center;gap:5px;flex-shrink:0;}
 .status-pill{
-  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
-  font-size:10.5px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;
-  background:rgba(var(--accent-rgb),0.14);border:1px solid rgba(var(--accent-rgb),0.36);color:var(--accent);
-  flex-shrink:0;
+  display:inline-flex;align-items:center;gap:4px;padding:2.5px 8px;border-radius:999px;
+  font-size:9.2px;font-weight:800;letter-spacing:0.45px;text-transform:uppercase;
+  background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.40);color:var(--accent);
 }
-.status-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
-.status-pill.alert{background:rgba(var(--danger-rgb),0.2);border-color:var(--danger);color:#ff7b93;}
 .status-pill.live{background:rgba(52,211,153,0.16);border-color:rgba(52,211,153,0.45);color:#34d399;}
-
-/* Wireless Follow Banner (Phone 2) */
-.wireless-bar{
-  display:none;align-items:center;justify-content:space-between;gap:8px;
-  padding:8px 12px;border-radius:14px;margin-bottom:10px;
-  background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.34);
-  font-size:11.5px;font-weight:600;color:#b7f7de;
+.status-pill.alert{
+  background:rgba(var(--danger-rgb),0.26);border-color:var(--danger);color:#ff8ea3;
+  animation:pillBlink 0.7s infinite;
 }
-body.wireless-mode .wireless-bar{display:flex;}
-.wireless-bar .wb-left{display:flex;align-items:center;gap:7px;}
-.wb-lock-btn{
-  padding:5px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);
-  background:rgba(255,255,255,0.08);color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;
+.status-pill.remote-lock{
+  background:rgba(251,191,36,0.18);border-color:rgba(251,191,36,0.52);color:#fde047;
 }
+@keyframes pillBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,51,88,0.5);}50%{box-shadow:0 0 12px 2px rgba(255,51,88,0.48);}}
 
-/* Radar Card (180° Semi-Circle) */
+/* ==================== ULTRA-PREMIUM RADAR VIEWPORT ==================== */
 .radar-card{
-  position:relative;border-radius:24px;padding:12px 12px 10px;
-  background:var(--glass);border:1px solid var(--border);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  box-shadow:0 16px 40px rgba(0,0,0,0.42);
-  margin-bottom:12px;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s;
+  flex:1 1 0;min-height:145px;position:relative;border-radius:20px;padding:6px;
+  background:linear-gradient(180deg,rgba(10,18,40,0.82),rgba(4,9,22,0.88));
+  border:1px solid var(--border);
+  box-shadow:var(--specular), 0 14px 36px rgba(0,0,0,0.48);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:border-color 0.25s,box-shadow 0.25s;
 }
 body.alert-active .radar-card{
-  border-color:rgba(255,59,92,0.55);
-  box-shadow:0 16px 46px rgba(255,59,92,0.22);
+  border-color:rgba(255,51,88,0.78);
+  box-shadow:0 12px 42px rgba(255,51,88,0.32), inset 0 0 24px rgba(255,51,88,0.12);
 }
-.radar-meta{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;
+/* Precision Tactical Corner Brackets */
+.corner{position:absolute;width:13px;height:13px;pointer-events:none;z-index:4;border-color:rgba(var(--accent-rgb),0.55);border-style:solid;}
+.corner.tl{top:6px;left:6px;border-width:2px 0 0 2px;border-radius:4px 0 0 0;}
+.corner.tr{top:6px;right:6px;border-width:2px 2px 0 0;border-radius:0 4px 0 0;}
+.corner.bl{bottom:6px;left:6px;border-width:0 0 2px 2px;border-radius:0 0 0 4px;}
+.corner.br{bottom:6px;right:6px;border-width:0 2px 2px 0;border-radius:0 0 4px 0;}
+body.alert-active .corner{border-color:rgba(255,51,88,0.9);}
+
+.radar-hud-top{
+  position:absolute;top:8px;left:10px;right:10px;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;gap:5px;pointer-events:none;
 }
-.badge-chip{
-  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
-  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
-  font-size:10.5px;font-weight:700;color:var(--muted);
+.hud-chip{
+  padding:3px 8px;border-radius:999px;font-size:9.3px;font-weight:800;
+  background:rgba(4,9,24,0.78);border:1px solid rgba(255,255,255,0.14);
+  color:var(--muted);backdrop-filter:blur(10px);
+  display:inline-flex;align-items:center;gap:4px;
 }
-.badge-chip strong{color:var(--text);}
-.radar-stage{
-  position:relative;width:100%;aspect-ratio:16 / 9.4;min-height:205px;max-height:330px;
+.hud-chip strong{color:#fff;}
+.hud-chip.clickable{
+  pointer-events:auto;cursor:pointer;border-color:rgba(var(--accent-rgb),0.45);
+  background:rgba(var(--accent-rgb),0.16);color:#d7f1ff;
+  transition:transform 0.12s,background 0.2s;
 }
-canvas#radarCanvas{
-  width:100%;height:100%;display:block;border-radius:16px;
-}
+.hud-chip.clickable:active{transform:scale(0.93);}
+.hud-chip.danger-chip{border-color:rgba(255,51,88,0.48);color:#ff9fb2;pointer-events:auto;cursor:pointer;}
+
+.radar-stage{position:relative;flex:1 1 0;width:100%;min-height:0;}
+canvas#radarCanvas{width:100%;height:100%;display:block;border-radius:14px;}
 .radar-focus-tag{
-  position:absolute;top:8px;left:50%;transform:translateX(-50%);
-  padding:4px 11px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:0.6px;
-  text-transform:uppercase;background:rgba(var(--accent-rgb),0.2);
-  border:1px solid rgba(var(--accent-rgb),0.55);color:#fff;
-  backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity 0.25s;
+  position:absolute;bottom:7px;left:50%;transform:translateX(-50%);z-index:5;
+  padding:3px 10px;border-radius:999px;font-size:9.3px;font-weight:800;letter-spacing:0.45px;
+  background:rgba(var(--accent-rgb),0.24);border:1px solid rgba(var(--accent-rgb),0.6);color:#fff;
+  backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity 0.22s;white-space:nowrap;
 }
 .radar-focus-tag.show{opacity:1;}
 
-/* Telemetry Grid */
+/* ==================== COMPACT TELEMETRY STRIP ==================== */
 .telemetry-grid{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
 }
 .tele-tile{
-  padding:10px 8px;border-radius:16px;text-align:center;
-  background:var(--glass);border:1px solid var(--border);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  transition:border-color 0.25s,background 0.25s;
+  padding:6px 4px;border-radius:13px;text-align:center;
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--specular);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:border-color 0.22s,background 0.22s;
 }
-.tele-label{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);}
-.tele-val{font-size:17px;font-weight:800;margin-top:3px;color:var(--text);font-variant-numeric:tabular-nums;}
-.tele-unit{font-size:10px;font-weight:600;color:var(--muted);}
-.tele-tile.danger-tile{border-color:rgba(255,59,92,0.65);background:rgba(255,59,92,0.14);}
-.tele-tile.danger-tile .tele-val{color:#ff7b93;}
-
-/* ==================== EXPLAINER CARD DECK (12 CARDS) ==================== */
-.explainer-wrap{
-  margin-bottom:12px;display:none;
-  animation:cardEnter 0.28s cubic-bezier(.2,.9,.3,1);
+.tele-label{font-size:8.2px;font-weight:800;text-transform:uppercase;letter-spacing:0.65px;color:var(--muted);}
+.tele-val{font-size:14.5px;font-weight:900;margin-top:2px;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.1;}
+.tele-unit{font-size:8.8px;font-weight:700;color:var(--muted);}
+.tele-tile.danger-tile{
+  border-color:rgba(255,51,88,0.85);background:rgba(255,51,88,0.18);
+  box-shadow:0 0 18px rgba(255,51,88,0.24);
 }
-.explainer-wrap.show{display:block;}
-@keyframes cardEnter{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.tele-tile.danger-tile .tele-val{color:#ff7a94;}
 
+/* ==================== ANIMATED HINDI EXPLAINER CARDS (180° + CARDS ON) ==================== */
+.explainer-shell{
+  flex:0 0 auto;overflow:hidden;
+  max-height:248px;opacity:1;transform:translateY(0) scale(1);
+  transition:max-height 0.36s cubic-bezier(.2,.9,.3,1), opacity 0.25s ease, transform 0.3s cubic-bezier(.2,.9,.3,1), margin 0.28s ease;
+}
+.explainer-shell.collapsed{
+  max-height:0 !important;opacity:0;transform:translateY(14px) scale(0.97);
+  pointer-events:none;margin-top:-6px;
+}
 .explainer-card{
-  position:relative;border-radius:22px;padding:15px 15px 14px;
-  background:linear-gradient(155deg,rgba(var(--accent-rgb),0.14),rgba(10,16,36,0.86) 55%);
-  border:1px solid rgba(var(--accent-rgb),0.36);
+  position:relative;border-radius:18px;padding:10px 11px 9px;
+  background:linear-gradient(155deg,rgba(var(--accent-rgb),0.15),rgba(8,14,32,0.9) 60%);
+  border:1px solid rgba(var(--accent-rgb),0.38);box-shadow:var(--specular), 0 12px 28px rgba(0,0,0,0.44);
   backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-  box-shadow:0 16px 38px rgba(0,0,0,0.42);
-  overflow:hidden;
+  overflow:hidden;touch-action:pan-y;
 }
-.exp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.card-anim-next{animation:slideNext 0.3s cubic-bezier(.2,.92,.3,1);}
+.card-anim-prev{animation:slidePrev 0.3s cubic-bezier(.2,.92,.3,1);}
+@keyframes slideNext{from{opacity:0;transform:translateX(24px) scale(0.97);}to{opacity:1;transform:translateX(0) scale(1);}}
+@keyframes slidePrev{from{opacity:0;transform:translateX(-24px) scale(0.97);}to{opacity:1;transform:translateX(0) scale(1);}}
+
+.exp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;}
 .exp-step-badge{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
-  background:rgba(var(--accent-rgb),0.2);border:1px solid rgba(var(--accent-rgb),0.45);
-  color:var(--accent);font-size:10.5px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;
+  padding:2.5px 8px;border-radius:999px;font-size:9.8px;font-weight:800;
+  background:rgba(var(--accent-rgb),0.22);border:1px solid rgba(var(--accent-rgb),0.48);color:var(--accent);
 }
-.exp-cat{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;}
-.exp-title{font-size:17px;font-weight:800;line-height:1.28;color:#fff;margin-bottom:6px;}
-.exp-subtitle{font-size:12.5px;color:#c9d8f4;line-height:1.5;margin-bottom:10px;}
+.exp-cat{font-size:9.8px;font-weight:700;color:var(--muted);}
+.exp-title{font-size:14px;font-weight:800;line-height:1.25;color:#fff;margin-bottom:3px;}
+.exp-subtitle{font-size:11px;color:#cddcf6;line-height:1.38;margin-bottom:6px;}
 .exp-formula{
-  display:none;padding:9px 12px;border-radius:12px;margin-bottom:10px;
-  background:rgba(4,7,20,0.72);border:1px solid rgba(var(--accent-rgb),0.32);
-  font-family:"SFMono-Regular",Consolas,monospace;font-size:12px;font-weight:700;
-  color:var(--accent);text-align:center;letter-spacing:0.3px;
+  display:none;padding:5px 8px;border-radius:9px;margin-bottom:6px;
+  background:rgba(2,6,17,0.78);border:1px solid rgba(var(--accent-rgb),0.34);
+  font-family:"SFMono-Regular",Consolas,monospace;font-size:10px;font-weight:700;
+  color:var(--accent);text-align:center;
 }
 .exp-formula.show{display:block;}
-.exp-points{list-style:none;display:grid;gap:6px;margin-bottom:10px;}
+.exp-points{list-style:none;display:grid;gap:4px;margin-bottom:7px;max-height:76px;overflow-y:auto;}
 .exp-points li{
-  display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;color:#dce7fb;
-  padding:7px 10px;border-radius:11px;background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.07);
+  display:flex;align-items:flex-start;gap:6px;font-size:10.6px;line-height:1.34;color:#e0ebff;
+  padding:4.5px 7px;border-radius:8px;background:rgba(255,255,255,0.048);border:1px solid rgba(255,255,255,0.07);
 }
 .exp-points li .pt-dot{
-  width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:6px;flex-shrink:0;
-  box-shadow:0 0 8px var(--accent);
+  width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:4.5px;flex-shrink:0;
+  box-shadow:0 0 7px var(--accent);
 }
-.exp-flow{
-  display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
-  padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);
-  border:1px dashed rgba(var(--accent-rgb),0.35);margin-bottom:8px;
-}
-.exp-flow.show{display:flex;}
-.flow-node{
-  padding:4px 9px;border-radius:8px;background:rgba(var(--accent-rgb),0.16);
-  border:1px solid rgba(var(--accent-rgb),0.35);font-size:10.5px;font-weight:700;color:#fff;
-}
-.flow-arrow{color:var(--accent);font-size:11px;font-weight:800;}
+.exp-dots{display:flex;gap:3px;}
+.exp-dots span{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,0.14);transition:background 0.25s;}
+.exp-dots span.active{background:var(--accent);box-shadow:0 0 8px rgba(var(--accent-rgb),0.75);}
 
-.exp-dots{display:flex;gap:4px;margin-top:8px;}
-.exp-dots span{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,0.14);transition:background 0.25s;}
-.exp-dots span.active{background:var(--accent);box-shadow:0 0 8px rgba(var(--accent-rgb),0.7);}
+/* Animated Finale Completion Screen */
+.finale-view{display:none;position:relative;text-align:center;padding:6px 4px 4px;overflow:hidden;}
+.finale-view.show{display:block;animation:finalePop 0.42s cubic-bezier(.18,.95,.3,1);}
+@keyframes finalePop{0%{opacity:0;transform:scale(0.88);}100%{opacity:1;transform:scale(1);}}
+.finale-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;animation:sparkFloat 2.3s ease-in-out infinite;}
+.spark.s1{left:12%;top:22%;background:#34d399;box-shadow:0 0 10px #34d399;}
+.spark.s2{left:84%;top:18%;animation-delay:0.4s;background:#38bdf8;box-shadow:0 0 10px #38bdf8;}
+.spark.s3{left:20%;top:74%;animation-delay:0.8s;background:#c084fc;box-shadow:0 0 10px #c084fc;}
+.spark.s4{left:80%;top:70%;animation-delay:1.1s;background:#fbbf24;box-shadow:0 0 10px #fbbf24;}
+@keyframes sparkFloat{0%,100%{transform:translateY(0) scale(0.75);opacity:0.45;}50%{transform:translateY(-11px) scale(1.3);opacity:1;}}
+.finale-badge{
+  width:42px;height:42px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(52,211,153,0.26),rgba(var(--accent-rgb),0.26));
+  border:1.5px solid rgba(52,211,153,0.78);color:#34d399;
+  box-shadow:0 0 22px rgba(52,211,153,0.4);animation:badgeGlow 1.8s ease-in-out infinite;
+}
+@keyframes badgeGlow{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+.finale-title{font-size:15px;font-weight:900;color:#fff;margin-bottom:3px;}
+.finale-msg{font-size:11px;color:#d6e6ff;line-height:1.4;margin-bottom:5px;}
+.finale-school{
+  display:inline-block;padding:3px 9px;border-radius:999px;margin-bottom:8px;
+  font-size:9.5px;font-weight:800;color:var(--accent);
+  background:rgba(var(--accent-rgb),0.15);border:1px solid rgba(var(--accent-rgb),0.38);
+}
+.finale-actions{display:flex;gap:7px;justify-content:center;}
+.finale-btn{
+  padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);
+  background:rgba(255,255,255,0.08);color:#fff;font-size:10.5px;font-weight:800;cursor:pointer;
+}
+.finale-btn.primary{background:rgba(var(--accent-rgb),0.24);border-color:var(--accent);color:var(--accent);}
 
-/* School & Team Footer Card */
-.school-card{
-  border-radius:20px;padding:13px 14px;
-  background:var(--glass);border:1px solid var(--border);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  margin-bottom:12px;
+/* ==================== SMART TACTICAL INTEL DECK (SHOWS WHEN 180° CARDS ARE HIDDEN!) ==================== */
+.tactical-shell{
+  flex:0 0 auto;overflow:hidden;
+  max-height:0;opacity:0;transform:translateY(12px);pointer-events:none;margin-top:-6px;
+  transition:max-height 0.36s cubic-bezier(.2,.9,.3,1), opacity 0.28s ease, transform 0.3s ease, margin 0.28s ease;
 }
-.school-name{font-size:12.5px;font-weight:800;color:#fff;line-height:1.35;}
-.school-loc{font-size:11px;color:var(--muted);margin-top:2px;}
-.team-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
-.team-chip{
-  padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:700;
-  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.11);color:#dbe7ff;
+.tactical-shell.show{
+  max-height:145px;opacity:1;transform:translateY(0);pointer-events:auto;margin-top:0;
 }
-.team-chip.lead{
-  background:rgba(var(--accent-rgb),0.18);border-color:rgba(var(--accent-rgb),0.45);color:var(--accent);
+.tactical-deck{
+  border-radius:17px;padding:9px 11px;
+  background:linear-gradient(155deg,rgba(var(--accent-rgb),0.12),rgba(8,14,32,0.88) 65%);
+  border:1px solid var(--border);box-shadow:var(--specular), 0 10px 26px rgba(0,0,0,0.4);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  display:flex;flex-direction:column;gap:7px;
 }
+.tac-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.tac-title{
+  display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:900;
+  letter-spacing:0.6px;text-transform:uppercase;color:var(--accent);
+}
+.tac-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.tac-box{
+  padding:6px 7px;border-radius:11px;background:rgba(255,255,255,0.045);
+  border:1px solid rgba(255,255,255,0.08);
+}
+.tac-k{font-size:8.2px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.tac-v{font-size:11.5px;font-weight:800;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tac-physics{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:5px 9px;border-radius:10px;background:rgba(2,6,17,0.72);
+  border:1px solid rgba(var(--accent-rgb),0.26);font-family:monospace;font-size:10px;color:#cfe7ff;
+}
+.tac-physics strong{color:var(--accent);}
 
-/* ==================== PRESENTER CONTROL DOCK (HOST ONLY) ==================== */
+/* ==================== ULTRA-PREMIUM BOTTOM CONTROL DOCK ==================== */
 .presenter-dock{
-  position:fixed;left:50%;bottom:10px;transform:translateX(-50%);
-  width:calc(100% - 20px);max-width:650px;z-index:700;
-  padding:8px 10px;border-radius:22px;
-  background:rgba(9,14,32,0.9);border:1px solid rgba(var(--accent-rgb),0.36);
-  box-shadow:0 14px 36px rgba(0,0,0,0.62);
+  flex:0 0 auto;width:100%;padding:5px 6px;border-radius:16px;
+  background:rgba(7,12,28,0.92);border:1px solid rgba(var(--accent-rgb),0.36);
+  box-shadow:var(--specular), 0 10px 26px rgba(0,0,0,0.55);
   backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
 }
 body.wireless-mode .presenter-dock{display:none;}
 .dock-btn{
-  height:40px;padding:0 11px;border-radius:13px;border:1px solid rgba(255,255,255,0.12);
-  background:rgba(255,255,255,0.06);color:var(--text);font-size:11.5px;font-weight:700;
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  height:35px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.055);color:var(--text);font-size:10.5px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;
   transition:transform 0.12s,background 0.2s,border-color 0.2s;white-space:nowrap;
 }
-.dock-btn:active{transform:scale(0.94);}
+.dock-btn:active{transform:scale(0.93);}
 .dock-btn.primary{background:rgba(var(--accent-rgb),0.22);border-color:var(--accent);color:var(--accent);}
-.dock-btn.laser-on{background:rgba(255,59,92,0.24);border-color:#ff3b5c;color:#ff8ea3;box-shadow:0 0 18px rgba(255,59,92,0.35);}
-.dock-mid{display:flex;align-items:center;gap:5px;flex:1;justify-content:center;}
-.dock-counter{
-  min-width:56px;text-align:center;font-size:11.5px;font-weight:800;color:#fff;
-  padding:5px 8px;border-radius:10px;background:rgba(255,255,255,0.06);cursor:pointer;
+.dock-btn.mode-pill{background:rgba(99,102,241,0.24);border-color:rgba(129,140,248,0.6);color:#d0d8ff;}
+.dock-btn.laser-on{background:rgba(255,51,88,0.26);border-color:#ff3358;color:#ff8ea3;box-shadow:0 0 16px rgba(255,51,88,0.36);}
+
+.dock-cards-grp{display:flex;align-items:center;gap:3px;flex:1;justify-content:center;}
+.dock-cards-grp.hidden{display:none;}
+.dock-alt-label{
+  display:none;flex:1;align-items:center;justify-content:center;gap:5px;
 }
+.dock-alt-label.show{display:flex;}
+.dock-counter{
+  min-width:42px;height:35px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:800;color:#fff;padding:0 6px;border-radius:9px;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.11);cursor:pointer;
+}
+
+/* ==================== HOST SELF-LOCK OVERLAY + WIRELESS STANDBY CURTAIN ==================== */
+.host-lock-overlay{
+  position:fixed;inset:0;z-index:920;display:none;
+  background:rgba(2,6,17,0.18);backdrop-filter:blur(1.5px);
+}
+.host-lock-overlay.show{display:block;}
+.host-lock-pill{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;
+  background:rgba(10,16,34,0.95);border:1.5px solid rgba(251,191,36,0.75);
+  box-shadow:0 12px 34px rgba(0,0,0,0.68), 0 0 24px rgba(251,191,36,0.22);
+  color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+}
+.host-lock-pill span{color:#fff;font-size:10.5px;padding:3px 9px;border-radius:999px;background:rgba(251,191,36,0.24);}
+
+.standby-curtain{
+  position:fixed;inset:0;z-index:910;display:none;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:radial-gradient(circle at 50% 35%,rgba(var(--accent-rgb),0.18),rgba(2,6,17,0.97) 70%);
+  backdrop-filter:blur(26px);
+}
+.standby-curtain.show{display:flex;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.standby-ring{
+  width:78px;height:78px;border-radius:50%;display:grid;place-items:center;margin-bottom:14px;
+  border:2px solid rgba(var(--accent-rgb),0.55);color:var(--accent);
+  box-shadow:0 0 36px rgba(var(--accent-rgb),0.32);animation:pulseRing 2s infinite;
+}
+.standby-title{font-size:18px;font-weight:900;color:#fff;letter-spacing:0.4px;}
+.standby-sub{font-size:12px;color:#b8cceb;margin-top:6px;max-width:340px;line-height:1.45;}
 
 /* ==================== SLIDEBAR DRAWER ==================== */
 .drawer-backdrop{
-  position:fixed;inset:0;background:rgba(2,5,15,0.62);backdrop-filter:blur(4px);
-  z-index:800;opacity:0;pointer-events:none;transition:opacity 0.25s;
+  position:fixed;inset:0;background:rgba(2,5,15,0.68);backdrop-filter:blur(4px);
+  z-index:800;opacity:0;pointer-events:none;transition:opacity 0.22s;
 }
 .drawer-backdrop.open{opacity:1;pointer-events:auto;}
 .drawer{
-  position:fixed;top:0;left:0;bottom:0;width:min(86vw,330px);z-index:820;
-  background:var(--glass-strong);border-right:1px solid var(--border);
-  backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
-  transform:translateX(-105%);transition:transform 0.28s cubic-bezier(.2,.9,.3,1);
-  display:flex;flex-direction:column;overflow-y:auto;padding:16px 14px 28px;
+  position:fixed;top:0;left:0;bottom:0;width:min(86vw,325px);z-index:820;
+  background:var(--surface-strong);border-right:1px solid var(--border);
+  backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  transform:translateX(-105%);transition:transform 0.26s cubic-bezier(.2,.9,.3,1);
+  display:flex;flex-direction:column;overflow-y:auto;padding:14px 12px 24px;
 }
 .drawer.open{transform:translateX(0);}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.drawer-title{font-size:15px;font-weight:800;}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.drawer-title{font-size:14.5px;font-weight:900;letter-spacing:0.2px;}
 .drawer-sec{
-  margin-bottom:12px;padding:12px;border-radius:16px;
-  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  margin-bottom:9px;padding:10px;border-radius:14px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.085);
 }
 .sec-label{
-  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;
-  color:var(--muted);margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;
+  font-size:9.3px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;
+  color:var(--muted);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;
 }
-.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.btn-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
 .action-btn{
-  padding:10px 10px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);
-  background:rgba(255,255,255,0.06);color:var(--text);font-size:12px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  padding:8.5px 7px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.055);color:var(--text);font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
 }
 .action-btn.on{background:rgba(var(--accent-rgb),0.22);border-color:var(--accent);color:var(--accent);}
-.action-btn.danger{background:rgba(255,59,92,0.16);border-color:rgba(255,59,92,0.5);color:#ff8ea3;}
+.action-btn.warn-on{background:rgba(251,191,36,0.2);border-color:rgba(251,191,36,0.65);color:#fde047;}
+.action-btn.danger{background:rgba(255,51,88,0.16);border-color:rgba(255,51,88,0.55);color:#ff8ea3;}
 .url-box{
-  display:flex;align-items:center;gap:6px;margin-top:8px;padding:8px 9px;border-radius:11px;
-  background:rgba(0,0,0,0.38);border:1px solid rgba(var(--accent-rgb),0.3);
+  display:flex;align-items:center;gap:6px;margin-top:7px;padding:7px 8px;border-radius:10px;
+  background:rgba(0,0,0,0.42);border:1px solid rgba(var(--accent-rgb),0.32);
 }
-.url-text{font-family:monospace;font-size:11.5px;color:var(--accent);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.url-text{font-family:monospace;font-size:10.8px;color:var(--accent);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .copy-btn{
-  padding:5px 9px;border-radius:8px;border:none;background:var(--accent);color:#040714;
-  font-size:11px;font-weight:800;cursor:pointer;
+  padding:4px 8px;border-radius:7px;border:none;background:var(--accent);color:#020611;
+  font-size:10.5px;font-weight:800;cursor:pointer;
 }
 .menu-item{
-  width:100%;padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,0.08);
-  background:rgba(255,255,255,0.04);color:var(--text);font-size:12.5px;font-weight:700;
-  display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:7px;
+  width:100%;padding:9.5px 11px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);
+  background:rgba(255,255,255,0.04);color:var(--text);font-size:11.8px;font-weight:700;
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:6px;
 }
-.menu-item-left{display:flex;align-items:center;gap:9px;}
+.menu-item-left{display:flex;align-items:center;gap:8px;}
 
 /* ==================== MODALS ==================== */
 .modal-backdrop{
-  position:fixed;inset:0;z-index:860;background:rgba(2,5,15,0.72);backdrop-filter:blur(6px);
-  display:none;align-items:flex-end;justify-content:center;padding:12px;
+  position:fixed;inset:0;z-index:860;background:rgba(2,5,15,0.75);backdrop-filter:blur(7px);
+  display:none;align-items:flex-end;justify-content:center;padding:10px;
 }
 .modal-backdrop.open{display:flex;}
 .modal-sheet{
-  width:100%;max-width:600px;max-height:84vh;overflow-y:auto;
-  border-radius:24px;padding:16px;background:var(--glass-strong);
-  border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,0.65);
+  width:100%;max-width:600px;max-height:85dvh;overflow-y:auto;
+  border-radius:22px;padding:14px;background:var(--surface-strong);
+  border:1px solid var(--border);box-shadow:var(--specular), 0 22px 54px rgba(0,0,0,0.72);
+  animation:sheetUp 0.24s cubic-bezier(.2,.9,.3,1);
 }
-.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.modal-title{font-size:15px;font-weight:800;}
+@keyframes sheetUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.modal-title{font-size:14.5px;font-weight:900;}
 
-.field-group{margin-bottom:12px;}
-.field-label{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;}
+.tab-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:13px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);margin-bottom:12px;
+}
+.tab-btn{
+  padding:8px 6px;border-radius:9px;border:none;background:transparent;color:var(--muted);
+  font-size:11.3px;font-weight:800;cursor:pointer;transition:background 0.2s,color 0.2s;
+}
+.tab-btn.active{background:rgba(var(--accent-rgb),0.22);color:var(--accent);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+.field-group{margin-bottom:11px;}
+.field-label{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;}
+.field-label strong{color:var(--accent);}
 .text-input,select.text-input{
-  width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);
-  background:rgba(0,0,0,0.36);color:#fff;font-size:13px;outline:none;
+  width:100%;padding:9px 11px;border-radius:11px;border:1px solid rgba(255,255,255,0.14);
+  background:rgba(0,0,0,0.40);color:#fff;font-size:12.5px;outline:none;user-select:text;
 }
 .text-input:focus{border-color:var(--accent);}
 input[type="range"]{width:100%;accent-color:var(--accent);}
 
-.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.theme-pill{
-  padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);
-  background:rgba(255,255,255,0.05);color:#fff;font-size:11.5px;font-weight:700;
-  display:flex;align-items:center;gap:8px;cursor:pointer;
+.preset-row{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px;}
+.preset-btn{
+  padding:6px 2px;border-radius:9px;border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.05);color:#cfe0ff;font-size:10px;font-weight:800;cursor:pointer;
 }
-.theme-pill.active{border-color:var(--accent);background:rgba(var(--accent-rgb),0.18);}
-.swatch{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+.preset-btn.active{background:rgba(var(--accent-rgb),0.24);border-color:var(--accent);color:var(--accent);}
+
+.seg-3{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px;border-radius:12px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);
+}
+.seg-btn{
+  padding:8px 4px;border-radius:9px;border:1px solid transparent;background:transparent;
+  color:var(--muted);font-size:10.8px;font-weight:800;cursor:pointer;
+}
+.seg-btn.active{
+  background:rgba(var(--accent-rgb),0.22);border-color:rgba(var(--accent-rgb),0.45);color:var(--accent);
+}
+
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.theme-pill{
+  padding:9px;border-radius:11px;border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.05);color:#fff;font-size:11px;font-weight:700;
+  display:flex;align-items:center;gap:7px;cursor:pointer;
+}
+.theme-pill.active{border-color:var(--accent);background:rgba(var(--accent-rgb),0.20);}
+.swatch{width:13px;height:13px;border-radius:50%;flex-shrink:0;}
 
 .toggle-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px;border-radius:13px;background:rgba(255,255,255,0.04);
-  border:1px solid rgba(255,255,255,0.08);margin-bottom:8px;
+  padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);margin-bottom:7px;
 }
-.toggle-row span{font-size:12.5px;font-weight:700;}
+.toggle-row span{font-size:11.8px;font-weight:700;}
 .switch{
-  width:44px;height:24px;border-radius:999px;background:rgba(255,255,255,0.16);
+  width:42px;height:22px;border-radius:999px;background:rgba(255,255,255,0.16);
   position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;border:none;
 }
 .switch::after{
-  content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
   background:#fff;transition:transform 0.2s;
 }
 .switch.on{background:var(--accent);}
 .switch.on::after{transform:translateX(20px);}
 
-/* Black-Box Log List */
-.log-list{display:grid;gap:7px;max-height:46vh;overflow-y:auto;}
+/* Team & Info Cards */
+.school-banner{
+  padding:11px 12px;border-radius:14px;margin-bottom:10px;
+  background:linear-gradient(135deg,rgba(var(--accent-rgb),0.18),rgba(99,102,241,0.14));
+  border:1px solid rgba(var(--accent-rgb),0.36);
+}
+.school-banner h4{font-size:13px;font-weight:900;color:#fff;}
+.school-banner p{font-size:10.5px;color:#cfe0ff;margin-top:2px;}
+.member-list{display:grid;gap:7px;margin-bottom:10px;}
+.member-card{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.045);
+  border:1px solid rgba(255,255,255,0.09);
+}
+.member-card.lead{border-color:rgba(var(--accent-rgb),0.48);background:rgba(var(--accent-rgb),0.11);}
+.member-name{font-size:12.5px;font-weight:800;color:#fff;}
+.member-role{font-size:10.5px;color:var(--muted);margin-top:1px;}
+.member-del{
+  padding:4px 8px;border-radius:8px;border:1px solid rgba(255,51,88,0.35);
+  background:rgba(255,51,88,0.12);color:#ff8ea3;font-size:10px;font-weight:700;cursor:pointer;
+}
+.add-member-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px;}
+
+.info-box{
+  padding:10px 11px;border-radius:13px;margin-bottom:8px;
+  background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);
+}
+.info-box h5{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:4px;}
+.info-box p{font-size:11px;color:#d6e3fa;line-height:1.45;}
+
+.log-list{display:grid;gap:7px;max-height:46dvh;overflow-y:auto;}
 .log-item{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:9px 11px;border-radius:12px;background:rgba(255,59,92,0.1);
-  border:1px solid rgba(255,59,92,0.28);font-size:11.5px;
+  padding:9px 11px;border-radius:12px;background:rgba(255,51,88,0.12);
+  border:1px solid rgba(255,51,88,0.34);font-size:11.5px;
 }
 .log-item strong{color:#ff8ea3;}
-.log-empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:12.5px;}
+.log-empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:12px;}
 
-/* Deck Quick Picker Grid */
-.deck-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.deck-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
 .deck-pick-btn{
-  text-align:left;padding:10px;border-radius:13px;border:1px solid rgba(255,255,255,0.1);
+  text-align:left;padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);
   background:rgba(255,255,255,0.05);color:#fff;cursor:pointer;
 }
-.deck-pick-btn.active{border-color:var(--accent);background:rgba(var(--accent-rgb),0.2);}
-.deck-pick-num{font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;}
-.deck-pick-name{font-size:12px;font-weight:700;margin-top:2px;line-height:1.25;}
+.deck-pick-btn.active{border-color:var(--accent);background:rgba(var(--accent-rgb),0.22);}
+.deck-pick-num{font-size:9.5px;font-weight:800;color:var(--accent);}
+.deck-pick-name{font-size:11.3px;font-weight:700;margin-top:2px;line-height:1.25;}
 
-/* ==================== LIVE NEON LASER POINTER OVERLAY ==================== */
+/* ==================== LIVE NEON LASER POINTER ==================== */
 .laser-capture{
-  position:fixed;inset:0;bottom:68px;z-index:680;display:none;touch-action:none;
-  background:rgba(255,59,92,0.03);border:2px dashed rgba(255,59,92,0.45);
+  position:fixed;inset:0;bottom:56px;z-index:680;display:none;touch-action:none;
+  background:rgba(255,51,88,0.03);border:2px dashed rgba(255,51,88,0.45);
 }
 .laser-capture.active{display:block;}
 .laser-capture-hint{
-  position:absolute;top:14px;left:50%;transform:translateX(-50%);
-  padding:6px 14px;border-radius:999px;background:rgba(255,59,92,0.9);color:#fff;
-  font-size:11px;font-weight:800;letter-spacing:0.4px;pointer-events:none;
-  box-shadow:0 8px 24px rgba(255,59,92,0.45);
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  padding:5px 13px;border-radius:999px;background:rgba(255,51,88,0.94);color:#fff;
+  font-size:10.5px;font-weight:800;letter-spacing:0.4px;pointer-events:none;white-space:nowrap;
 }
-
 .laser-dot{
   position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;
   border-radius:50%;z-index:990;pointer-events:none;opacity:0;
-  background:radial-gradient(circle,#fff 0%,#ff3b5c 45%,rgba(255,59,92,0) 75%);
-  box-shadow:0 0 18px #ff3b5c,0 0 36px rgba(255,59,92,0.85);
+  background:radial-gradient(circle,#fff 0%,#ff3358 45%,rgba(255,51,88,0) 75%);
+  box-shadow:0 0 18px #ff3358,0 0 36px rgba(255,51,88,0.85);
   transition:opacity 0.14s ease;
 }
 .laser-dot.show{opacity:1;}
@@ -425,87 +640,125 @@ input[type="range"]{width:100%;accent-color:var(--accent);}
 }
 @keyframes laserRing{0%{transform:scale(0.65);opacity:1;}100%{transform:scale(1.9);opacity:0;}}
 
-/* Toast */
 .toast{
-  position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(20px);
-  z-index:980;padding:9px 15px;border-radius:999px;background:rgba(12,20,42,0.94);
-  border:1px solid rgba(var(--accent-rgb),0.45);color:#fff;font-size:12px;font-weight:700;
+  position:fixed;bottom:62px;left:50%;transform:translateX(-50%) translateY(16px);
+  z-index:980;padding:8px 14px;border-radius:999px;background:rgba(8,15,34,0.96);
+  border:1px solid rgba(var(--accent-rgb),0.55);color:#fff;font-size:11.3px;font-weight:700;
   opacity:0;pointer-events:none;transition:opacity 0.2s,transform 0.2s;white-space:nowrap;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-/* View-Lock Shield on Wireless Phone 2 */
-.lock-shield{position:fixed;inset:0;top:56px;z-index:650;display:none;}
-body.wireless-mode.view-locked .lock-shield{display:block;}
+/* Wireless Remote View-Lock Shield */
+.lock-shield{position:fixed;inset:0;z-index:640;display:none;}
+body.wireless-mode.remote-locked .lock-shield{display:block;}
 </style>
 </head>
 <body data-theme="sapphire">
 
-<div class="bg-orbs"><div class="orb o1"></div><div class="orb o2"></div></div>
+<div class="bg-layer"><div class="orb o1"></div><div class="orb o2"></div></div>
+<div class="alert-vignette"></div>
 
-<!-- Dynamic Island Red Alert -->
+<!-- Tactical Dynamic Island Alert -->
 <div class="dynamic-island" id="dynamicIsland">
-  <span class="di-dot"></span>
-  <span class="di-text" id="diText">INTRUDER ALERT</span>
-  <span class="di-sub" id="diSub">18 cm • 90°</span>
+  <div class="di-icon">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+  </div>
+  <div class="di-body">
+    <span class="di-title" id="diText">INTRUDER BREACH</span>
+    <span class="di-sub" id="diSub">18 cm • 88° • CRITICAL</span>
+  </div>
+  <div class="di-bar"><div class="di-bar-fill"></div></div>
 </div>
 
-<!-- Neon Laser Pointer Visual (Synced on both phones) -->
+<!-- Synced Neon Laser Pointer -->
 <div class="laser-dot" id="laserDot"></div>
-
-<!-- Host Laser Touch Capture Overlay -->
 <div class="laser-capture" id="laserCapture">
-  <div class="laser-capture-hint">LASER POINTER LIVE — DRAG ANYWHERE TO POINT ON DISPLAY</div>
+  <div class="laser-capture-hint">LASER POINTER LIVE — DRAG ANYWHERE TO POINT</div>
 </div>
 
-<!-- Wireless Judge View-Lock Shield -->
+<!-- Wireless Remote Lock Shield (Controlled by Host!) -->
 <div class="lock-shield" id="lockShield"></div>
 
-<div class="app" id="appRoot">
-  <!-- Wireless Display Top Banner -->
-  <div class="wireless-bar" id="wirelessBar">
-    <div class="wb-left">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-      <span id="wirelessStatusText">WIRELESS MIRROR LIVE • FOLLOWING HOST</span>
-    </div>
-    <button class="wb-lock-btn" id="wirelessLockBtn" onclick="toggleWirelessLock()">LOCKED</button>
-  </div>
+<!-- Host Self-Lock Overlay (Prevents accidental touches while holding Phone 1) -->
+<div class="host-lock-overlay" id="hostLockOverlay">
+  <button class="host-lock-pill" id="hostUnlockBtn" onclick="handleHostUnlockTap()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    HOST SCREEN LOCKED
+    <span id="hostUnlockHint">DOUBLE TAP TO UNLOCK</span>
+  </button>
+</div>
 
-  <!-- Header -->
-  <header class="topbar">
-    <button class="icon-btn" id="menuBtn" onclick="openDrawer()" aria-label="Menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-    </button>
-    <div class="title-wrap">
-      <div class="app-title">180° Ultrasonic Radar & AI Security</div>
-      <div class="app-sub">
-        <span id="modeSubLabel">HOST • REAL-BLIP ENGINE</span>
-        <span id="clientCountTag">• 0 WIRELESS</span>
+<!-- Wireless Standby Curtain (Triggered Remotely by Host!) -->
+<div class="standby-curtain" id="standbyCurtain">
+  <div class="standby-ring">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+  </div>
+  <div class="standby-title">ULTRASONIC RADAR &amp; AI SECURITY</div>
+  <div class="standby-sub">
+    <strong>R.M. Gyan Dayini Inter College</strong><br>
+    Rajajipuram, Rajapur, Lakhimpur Kheri • Class 12-A<br><br>
+    Display paused by Live Host. Standby for live demonstration.
+  </div>
+</div>
+
+<main class="app" id="appRoot">
+  <!-- ULTRA-PREMIUM EXHIBITION CREST + LIVE HOST HEADER (FULL SCHOOL & PROJECT NAME VISIBLE!) -->
+  <header class="crest-header">
+    <div class="crest-top">
+      <button class="icon-btn" id="menuBtn" onclick="openDrawer()" aria-label="Menu">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <div class="project-identity">
+        <div class="project-name">ULTRASONIC RADAR &amp; AI SECURITY</div>
+        <div class="school-full">R.M. Gyan Dayini Inter College, Lakhimpur Kheri • Class 12-A</div>
+      </div>
+      <button class="icon-btn" id="hostLockBtn" onclick="openModal('lockModal')" aria-label="Host Lock Controls" title="Screen Lock & Remote Control">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </button>
+      <button class="icon-btn" id="infoQuickBtn" onclick="openSettingsTab('team')" aria-label="Team & Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </button>
+    </div>
+
+    <!-- Live Host Status & Active Telemetry Badges -->
+    <div class="crest-status-strip">
+      <div class="host-live-badge" id="hostLiveBadge">
+        <span class="live-dot"></span>
+        <span class="host-live-text" id="hostLiveText">LIVE HOST :8080 • 0 LINKED</span>
+      </div>
+      <div class="status-pills-right">
+        <span class="status-pill remote-lock" id="remoteLockPill" style="display:none;">LOCKED</span>
+        <div class="status-pill" id="statusPill">
+          <span id="statusPillText">STANDBY</span>
+        </div>
       </div>
     </div>
-    <div class="status-pill" id="statusPill">
-      <span class="dot"></span>
-      <span id="statusPillText">STANDBY</span>
-    </div>
-    <button class="icon-btn" id="helpBtn" onclick="openModal('helpModal')" aria-label="Help">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-    </button>
   </header>
 
-  <!-- 180° Semi-Circle Radar Card -->
+  <!-- ULTRA-PREMIUM RADAR VIEWPORT -->
   <section class="radar-card">
-    <div class="radar-meta">
-      <span class="badge-chip">SCAN <strong>0° – 180°</strong></span>
-      <span class="badge-chip">RANGE <strong>400 cm</strong></span>
-      <span class="badge-chip">ALERT <strong id="metaAlertLimit">≤ 25 cm</strong></span>
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+
+    <div class="radar-hud-top">
+      <span class="hud-chip">ARC <strong id="hudArcLabel">0°–180°</strong></span>
+      <!-- CLICKABLE CUSTOM RANGE BUTTON RIGHT ON THE RADAR! -->
+      <button class="hud-chip clickable" id="hudRangeBtn" onclick="openModal('rangeModal')" type="button">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg>
+        RANGE <strong id="hudRangeVal">400cm</strong>
+      </button>
+      <button class="hud-chip danger-chip" onclick="openModal('rangeModal')" type="button">
+        ALERT <strong id="metaAlertLimit">≤25cm</strong>
+      </button>
     </div>
+
     <div class="radar-stage">
       <canvas id="radarCanvas"></canvas>
-      <div class="radar-focus-tag" id="radarFocusTag">ULTRASONIC ECHO FOCUS</div>
+      <div class="radar-focus-tag" id="radarFocusTag"></div>
     </div>
   </section>
 
-  <!-- 4 Live Telemetry Tiles -->
+  <!-- 4 LIVE TELEMETRY TILES -->
   <section class="telemetry-grid">
     <div class="tele-tile">
       <div class="tele-label">Angle</div>
@@ -513,119 +766,163 @@ body.wireless-mode.view-locked .lock-shield{display:block;}
     </div>
     <div class="tele-tile" id="tileDist">
       <div class="tele-label">Distance</div>
-      <div class="tele-val"><span id="valDist">--</span> <span class="tele-unit">cm</span></div>
+      <div class="tele-val"><span id="valDist">--</span><span class="tele-unit"> cm</span></div>
     </div>
     <div class="tele-tile">
-      <div class="tele-label">Targets</div>
-      <div class="tele-val" id="valTargets">0</div>
+      <div class="tele-label">Blip Mode</div>
+      <div class="tele-val" id="valBlipMode" style="font-size:12px;">1 DOT</div>
     </div>
     <div class="tele-tile" id="tileBuzzer">
-      <div class="tele-label">Alert</div>
+      <div class="tele-label">Status</div>
       <div class="tele-val" id="valBuzzer">SAFE</div>
     </div>
   </section>
 
-  <!-- 12 ON-SCREEN EXPLAINER CARDS (Live Mirrored to Phone 2!) -->
-  <section class="explainer-wrap show" id="explainerWrap">
-    <div class="explainer-card">
-      <div class="exp-head">
-        <span class="exp-step-badge" id="expStepBadge">CARD 1 / 12</span>
-        <span class="exp-cat" id="expCat">OVERVIEW</span>
+  <!-- 12 ANIMATED HINDI EXPLAINER CARDS (180° MODE WHEN CARDS = ON) -->
+  <section class="explainer-shell" id="explainerShell">
+    <div class="explainer-card" id="explainerCard">
+      <div id="cardNormalView">
+        <div class="exp-head">
+          <span class="exp-step-badge" id="expStepBadge">कार्ड 1 / 12</span>
+          <span class="exp-cat" id="expCat">01 • परिचय</span>
+        </div>
+        <div class="exp-title" id="expTitle"></div>
+        <div class="exp-subtitle" id="expSub"></div>
+        <div class="exp-formula" id="expFormula"></div>
+        <ul class="exp-points" id="expPoints"></ul>
       </div>
-      <div class="exp-title" id="expTitle">180° Ultrasonic Radar & AI Security</div>
-      <div class="exp-subtitle" id="expSub">Live exhibition explainer card synced wirelessly from Phone 1 to Phone 2.</div>
-      <div class="exp-formula" id="expFormula"></div>
-      <div class="exp-flow" id="expFlow"></div>
-      <ul class="exp-points" id="expPoints"></ul>
+
+      <!-- Animated Finale Completion Screen -->
+      <div class="finale-view" id="cardFinaleView">
+        <div class="finale-particles">
+          <span class="spark s1"></span><span class="spark s2"></span>
+          <span class="spark s3"></span><span class="spark s4"></span>
+        </div>
+        <div class="finale-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="finale-title">प्रेज़ेंटेशन पूर्ण! — धन्यवाद</div>
+        <div class="finale-msg">
+          हमारे 180° / 360° अल्ट्रासोनिक रडार और AI सिक्योरिटी प्रोजेक्ट को देखने के लिए हार्दिक धन्यवाद!
+        </div>
+        <div class="finale-school">R.M. Gyan Dayini Inter College • कक्षा 12-A</div>
+        <div class="finale-actions">
+          <button class="finale-btn primary" onclick="selectCard(0)">फिर से देखें</button>
+          <button class="finale-btn" onclick="toggleCardsVisible()">Tactical View</button>
+        </div>
+      </div>
+
       <div class="exp-dots" id="expDots"></div>
     </div>
   </section>
 
-  <!-- College & Team Card -->
-  <section class="school-card">
-    <div class="school-name">R.M. Gyan Dayini Inter College</div>
-    <div class="school-loc">Rajajipuram, Rajapur, Lakhimpur Kheri • Class 12-A Science Exhibition</div>
-    <div class="team-chips">
-      <span class="team-chip lead">Mohammad Arshad (Lead & App Dev)</span>
-      <span class="team-chip">Mohad Maaz</span>
-      <span class="team-chip">Arpit Viswakarma</span>
-      <span class="team-chip">Shikhar</span>
-      <span class="team-chip">Umer</span>
+  <!-- USEFUL LIVE TACTICAL INTEL DECK (AUTOMATICALLY FILLS SPACE WHEN 180° CARDS ARE HIDDEN!) -->
+  <section class="tactical-shell" id="tacticalShell">
+    <div class="tactical-deck">
+      <div class="tac-row">
+        <div class="tac-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="12"/></svg>
+          LIVE TACTICAL TELEMETRY
+        </div>
+        <button class="hud-chip clickable" onclick="toggleCardsVisible()" type="button">SHOW 12 CARDS</button>
+      </div>
+      <div class="tac-grid">
+        <div class="tac-box">
+          <div class="tac-k">Sector</div>
+          <div class="tac-v" id="tacSector">CENTER</div>
+        </div>
+        <div class="tac-box">
+          <div class="tac-k">Nearest Lock</div>
+          <div class="tac-v" id="tacNearest">CLEAR</div>
+        </div>
+        <div class="tac-box">
+          <div class="tac-k">Echo Time</div>
+          <div class="tac-v" id="tacEcho">0.00 ms</div>
+        </div>
+      </div>
+      <div class="tac-physics">
+        <span>d = (343 m/s × t) / 2</span>
+        <strong id="tacRangeInfo">Range: 400 cm • Single-Dot</strong>
+      </div>
     </div>
   </section>
-</div>
 
-<!-- Host Floating Presenter Control Dock (Phone 1 only) -->
-<nav class="presenter-dock" id="presenterDock">
-  <button class="dock-btn" onclick="stepCard(-1)" aria-label="Previous Card">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
-  </button>
-  <div class="dock-mid">
-    <span class="dock-counter" id="dockCounter" onclick="openModal('deckModal')">1 / 12</span>
-    <button class="dock-btn primary" id="dockCardToggle" onclick="toggleExplainerCard()">Card ON</button>
+  <!-- COMPACT ULTRA-PREMIUM BOTTOM DOCK (HOST & LOCALHOST) -->
+  <nav class="presenter-dock" id="presenterDock">
+    <button class="dock-btn mode-pill" id="dockModeBtn" onclick="toggleScanMode()">180°</button>
+    <button class="dock-btn primary" id="dockCardsToggleBtn" onclick="toggleCardsVisible()">Cards</button>
+
+    <div class="dock-cards-grp" id="dockCardsGrp">
+      <button class="dock-btn" onclick="stepCard(-1)" aria-label="Prev">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="dock-counter" id="dockCounter" onclick="openModal('deckModal')">1/12</span>
+      <button class="dock-btn" onclick="stepCard(1)" aria-label="Next">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="dock-alt-label" id="dockAltLabel">
+      <button class="dock-btn" onclick="openModal('rangeModal')" style="flex:1;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span id="dockRangeTxt">400cm</span>
+      </button>
+    </div>
+
     <button class="dock-btn" id="dockLaserBtn" onclick="toggleLaserMode()">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
       Laser
     </button>
     <button class="dock-btn" id="dockSimBtn" onclick="toggleSimulate()">Sim</button>
-  </div>
-  <button class="dock-btn" onclick="stepCard(1)" aria-label="Next Card">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
-  </button>
-</nav>
+  </nav>
+</main>
 
-<!-- Slidebar Drawer -->
+<!-- SLIDEBAR DRAWER -->
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
-    <div class="drawer-title">Radar Control Hub</div>
+    <div class="drawer-title">Radar Command Hub</div>
     <button class="icon-btn" onclick="closeDrawer()" aria-label="Close">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
 
-  <!-- Hardware & Scan Controls -->
   <div class="drawer-sec">
-    <div class="sec-label"><span>Hardware & Radar</span><span id="usbChip">USB IDLE</span></div>
+    <div class="sec-label"><span>Hardware &amp; Scan</span><span id="usbChip">USB IDLE</span></div>
     <div class="btn-grid">
-      <button class="action-btn" id="btnUsb" onclick="triggerUsbConnect()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        USB OTG
-      </button>
-      <button class="action-btn" id="btnSim" onclick="toggleSimulate()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        Simulate
-      </button>
-      <button class="action-btn" id="btnPause" onclick="togglePause()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        Pause
-      </button>
-      <button class="action-btn danger" onclick="clearRadarTargets()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-        Clear
-      </button>
+      <button class="action-btn" id="btnUsb" onclick="triggerUsbConnect()">USB OTG</button>
+      <button class="action-btn" id="btnSim" onclick="toggleSimulate()">Simulate</button>
+      <button class="action-btn" id="btnPause" onclick="togglePause()">Pause</button>
+      <button class="action-btn danger" id="btnAlertTest" onclick="toggleAlertDemo()">Alert Demo</button>
+    </div>
+    <div class="btn-grid" style="margin-top:6px;">
+      <button class="action-btn on" id="btnMode180" onclick="setScanMode(180)">180° Arc</button>
+      <button class="action-btn" id="btnMode360" onclick="setScanMode(360)">360° Full</button>
+    </div>
+    <div class="btn-grid" style="margin-top:6px;">
+      <button class="action-btn on" id="btnDrawerCards" onclick="toggleCardsVisible()">Cards: ON</button>
+      <button class="action-btn" onclick="openModal('rangeModal')">Custom Range</button>
     </div>
   </div>
 
-  <!-- Wireless Mirror Host Server -->
   <div class="drawer-sec" id="wirelessHostSec">
-    <div class="sec-label"><span>Wireless Mirror Server</span><span id="serverStateBadge">RUNNING</span></div>
+    <div class="sec-label"><span>Live Host Mirror Server</span><span id="serverStateBadge">LIVE :8080</span></div>
     <div class="btn-grid">
-      <button class="action-btn on" id="btnServerToggle" onclick="toggleHostServer()">Server ON</button>
+      <button class="action-btn on" id="btnServerToggle" onclick="toggleHostServer()">Host ON</button>
       <button class="action-btn" onclick="refreshServerInfo()">Refresh IP</button>
     </div>
     <div class="url-box">
       <span class="url-text" id="serverUrlText">http://192.168.43.1:8080</span>
       <button class="copy-btn" onclick="copyServerUrl()">Copy</button>
     </div>
-    <div style="font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.4;">
-      Phone 1 Hotspot ON karo → Phone 2 connect karo → Chrome me upar wala link kholo. Zero internet live mirror!
+    <div class="btn-grid" style="margin-top:7px;">
+      <button class="action-btn warn-on" id="btnRemoteLock" onclick="toggleRemoteLock()">Wireless Lock</button>
+      <button class="action-btn" id="btnStandbyCurtain" onclick="toggleStandbyCurtain()">Standby Screen</button>
     </div>
   </div>
 
-  <!-- Audio Controls (Independent per phone to stop Echo) -->
   <div class="drawer-sec">
-    <div class="sec-label"><span>This Phone Audio (Echo-Free)</span></div>
+    <div class="sec-label"><span>Local Phone Audio (Echo-Free)</span></div>
     <div class="toggle-row">
       <span>AI Voice Alert (TTS)</span>
       <button class="switch on" id="swVoice" onclick="toggleLocalAudio('voice')"></button>
@@ -636,106 +933,240 @@ body.wireless-mode.view-locked .lock-shield{display:block;}
     </div>
   </div>
 
-  <!-- Navigation Panels (Mirrored to Phone 2!) -->
+  <button class="menu-item" onclick="openModal('lockModal')">
+    <span class="menu-item-left">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Host &amp; Screen Lock Controls
+    </span>
+    <span style="color:#fde047;font-size:10px;">LOCK</span>
+  </button>
+
   <button class="menu-item" onclick="openModal('deckModal')">
     <span class="menu-item-left">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-      All 12 Explainer Cards
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+      12 Hindi Explainer Cards
     </span>
-    <span style="color:var(--accent);font-size:11px;">12 SLIDES</span>
+    <span style="color:var(--accent);font-size:10px;">DECK</span>
   </button>
 
   <button class="menu-item" onclick="openModal('blackboxModal')">
     <span class="menu-item-left">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       Intruder Black-Box
     </span>
-    <span id="logCountBadge" style="color:#ff8ea3;font-size:11px;">0</span>
+    <span id="logCountBadge" style="color:#ff8ea3;font-size:10px;">0</span>
   </button>
 
-  <button class="menu-item" onclick="openModal('settingsModal')">
+  <button class="menu-item" onclick="openSettingsTab('controls')">
     <span class="menu-item-left">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      Settings & AI Voice
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings, Dots &amp; Team (6)
     </span>
-    <span style="color:var(--muted);font-size:11px;">THEMES</span>
+    <span style="color:var(--muted);font-size:10px;">ULTRA</span>
   </button>
 
-  <button class="menu-item" onclick="openModal('helpModal')">
+  <button class="menu-item" onclick="clearRadarTargets()">
     <span class="menu-item-left">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      Setup & Wireless Guide
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      Clear Radar Screen
     </span>
-    <span style="color:var(--muted);font-size:11px;">INFO</span>
+    <span style="color:#ff8ea3;font-size:10px;">RESET</span>
   </button>
 </aside>
 
-<!-- MODAL 1: ALL 12 EXPLAINER CARDS PICKER -->
+<!-- MODAL A: QUICK CUSTOM RANGE & ALERT LIMIT SHEET -->
+<div class="modal-backdrop" id="rangeModal" onclick="backdropClose(event,'rangeModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">Custom Radar Range &amp; Dot Mode</div>
+      <button class="icon-btn" onclick="closeModals()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label"><span>Custom Max Radar Range</span><strong id="lblQuickRange">400 cm</strong></div>
+      <input type="range" min="20" max="500" step="10" value="400" id="rngQuickRange" oninput="setMaxRange(this.value)">
+      <div class="preset-row">
+        <button class="preset-btn" data-r="50" onclick="setMaxRange(50)">50</button>
+        <button class="preset-btn" data-r="100" onclick="setMaxRange(100)">100</button>
+        <button class="preset-btn" data-r="200" onclick="setMaxRange(200)">200</button>
+        <button class="preset-btn" data-r="300" onclick="setMaxRange(300)">300</button>
+        <button class="preset-btn active" data-r="400" onclick="setMaxRange(400)">400</button>
+        <button class="preset-btn" data-r="500" onclick="setMaxRange(500)">500</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label"><span>Red Danger Alert Limit</span><strong id="lblQuickAlert">25 cm</strong></div>
+      <input type="range" min="5" max="150" step="5" value="25" id="rngQuickAlert" oninput="setThreshold(this.value)">
+    </div>
+
+    <div class="field-group" style="margin-bottom:4px;">
+      <div class="field-label"><span>Target Dot Display Mode</span><strong id="lblQuickDotMode">1 Dot (Single)</strong></div>
+      <div class="seg-3">
+        <button class="seg-btn active" data-dm="single" onclick="setDotMode('single')">1 Dot Only</button>
+        <button class="seg-btn" data-dm="cluster" onclick="setDotMode('cluster')">Smart Multi</button>
+        <button class="seg-btn" data-dm="raw" onclick="setDotMode('raw')">Raw Dots</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL B: HOST SCREEN LOCK & WIRELESS DISPLAY CONTROL -->
+<div class="modal-backdrop" id="lockModal" onclick="backdropClose(event,'lockModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">Live Host &amp; Screen Lock Control</div>
+      <button class="icon-btn" onclick="closeModals()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+
+    <div class="info-box">
+      <h5>Live Host Status</h5>
+      <p id="lockHostSummary">Host Server: Running on Port 8080 • 0 Wireless Display linked.</p>
+    </div>
+
+    <div class="toggle-row">
+      <span>Lock Wireless Phone 2 (Judge Safe)</span>
+      <button class="switch on" id="swRemoteLock" onclick="toggleRemoteLock()"></button>
+    </div>
+    <div class="toggle-row">
+      <span>Wireless Standby Curtain (Pause Display)</span>
+      <button class="switch" id="swStandbyCurtain" onclick="toggleStandbyCurtain()"></button>
+    </div>
+    <button class="action-btn warn-on" style="width:100%;margin-top:6px;padding:11px;" onclick="activateHostSelfLock()">
+      Lock This Host Screen Now (Prevent Accidental Touches)
+    </button>
+  </div>
+</div>
+
+<!-- MODAL C: 12 EXPLAINER CARDS PICKER -->
 <div class="modal-backdrop" id="deckModal" onclick="backdropClose(event,'deckModal')">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">12 Exhibition Explainer Cards</div>
-      <button class="icon-btn" onclick="closeModals()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div class="modal-title">12 Hindi Explainer Cards + Finale</div>
+      <button class="icon-btn" onclick="closeModals()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="deck-grid" id="deckGrid"></div>
   </div>
 </div>
 
-<!-- MODAL 2: SETTINGS & AI VOICE -->
+<!-- MODAL D: UNIFIED SETTINGS + TEAM (6) + PROJECT INFO -->
 <div class="modal-backdrop" id="settingsModal" onclick="backdropClose(event,'settingsModal')">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">Settings, Themes & AI Voice</div>
-      <button class="icon-btn" onclick="closeModals()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div class="modal-title">Settings, Team &amp; Project Info</div>
+      <button class="icon-btn" onclick="closeModals()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
 
-    <div class="field-group">
-      <div class="field-label"><span>Glassmorphism Color Theme</span></div>
-      <div class="theme-grid">
-        <button class="theme-pill active" data-t="sapphire" onclick="setTheme('sapphire')"><span class="swatch" style="background:#38bdf8"></span>Spatial Sapphire</button>
-        <button class="theme-pill" data-t="aurora" onclick="setTheme('aurora')"><span class="swatch" style="background:#34d399"></span>Nordic Aurora</button>
-        <button class="theme-pill" data-t="nebula" onclick="setTheme('nebula')"><span class="swatch" style="background:#c084fc"></span>Nebula Violet</button>
-        <button class="theme-pill" data-t="titanium" onclick="setTheme('titanium')"><span class="swatch" style="background:#e2e8f0"></span>Titanium Pro</button>
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabBtnControls" onclick="switchSettingsTab('controls')">Radar &amp; AI</button>
+      <button class="tab-btn" id="tabBtnTeam" onclick="switchSettingsTab('team')">Team (6)</button>
+      <button class="tab-btn" id="tabBtnInfo" onclick="switchSettingsTab('info')">Project Info</button>
+    </div>
+
+    <!-- TAB 1: RADAR, RANGE, SINGLE-DOT MODE, THEMES & AI VOICE -->
+    <div class="tab-pane active" id="paneControls">
+      <div class="field-group">
+        <div class="field-label"><span>Target Dot Mode (Clean Single Dot vs Multi)</span><strong id="lblSettingsDotMode">1 Dot Only</strong></div>
+        <div class="seg-3">
+          <button class="seg-btn active" data-dm="single" onclick="setDotMode('single')">1 Dot Only</button>
+          <button class="seg-btn" data-dm="cluster" onclick="setDotMode('cluster')">Smart Multi</button>
+          <button class="seg-btn" data-dm="raw" onclick="setDotMode('raw')">Raw Dots</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Custom Max Range</span><strong id="lblSettingsRange">400 cm</strong></div>
+        <input type="range" min="20" max="500" step="10" value="400" id="rngSettingsRange" oninput="setMaxRange(this.value)">
+        <div class="preset-row">
+          <button class="preset-btn" data-r="50" onclick="setMaxRange(50)">50</button>
+          <button class="preset-btn" data-r="100" onclick="setMaxRange(100)">100</button>
+          <button class="preset-btn" data-r="200" onclick="setMaxRange(200)">200</button>
+          <button class="preset-btn" data-r="300" onclick="setMaxRange(300)">300</button>
+          <button class="preset-btn active" data-r="400" onclick="setMaxRange(400)">400</button>
+          <button class="preset-btn" data-r="500" onclick="setMaxRange(500)">500</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Danger Alert Limit</span><strong id="lblThreshold">25 cm</strong></div>
+        <input type="range" min="5" max="150" step="5" value="25" id="rngThreshold" oninput="setThreshold(this.value)">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Ultra-Glass Color Theme</span></div>
+        <div class="theme-grid">
+          <button class="theme-pill active" data-t="sapphire" onclick="setTheme('sapphire')"><span class="swatch" style="background:#38bdf8"></span>Spatial Sapphire</button>
+          <button class="theme-pill" data-t="aurora" onclick="setTheme('aurora')"><span class="swatch" style="background:#34d399"></span>Nordic Aurora</button>
+          <button class="theme-pill" data-t="nebula" onclick="setTheme('nebula')"><span class="swatch" style="background:#c084fc"></span>Nebula Violet</button>
+          <button class="theme-pill" data-t="titanium" onclick="setTheme('titanium')"><span class="swatch" style="background:#e2e8f0"></span>Titanium Pro</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Custom AI Voice Message</span></div>
+        <input type="text" class="text-input" id="inpCustomVoice" placeholder="Alert! {dist} cm" oninput="setCustomVoice(this.value)">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>AI Voice Tone &amp; Repeat Gap</span><strong id="lblCooldown">4s</strong></div>
+        <select class="text-input" id="selVoiceTone" onchange="setVoiceTone(this.value)" style="margin-bottom:7px;">
+          <option value="urgent">Fast Urgent Command</option>
+          <option value="deep">Deep Security Voice</option>
+          <option value="normal">Balanced Clear</option>
+        </select>
+        <input type="range" min="2" max="12" step="1" value="4" id="rngCooldown" oninput="setCooldown(this.value)">
+      </div>
+
+      <div class="btn-grid">
+        <button class="action-btn on" onclick="testAiVoice()">Test AI Voice</button>
+        <button class="action-btn danger" onclick="toggleAlertDemo()">Toggle Alert UI</button>
       </div>
     </div>
 
-    <div class="field-group">
-      <div class="field-label"><span>Danger Alert Limit</span><strong id="lblThreshold">25 cm</strong></div>
-      <input type="range" min="10" max="100" step="5" value="25" id="rngThreshold" oninput="setThreshold(this.value)">
+    <!-- TAB 2: SCHOOL & ALL 6 TEAM MEMBERS -->
+    <div class="tab-pane" id="paneTeam">
+      <div class="school-banner">
+        <h4>R.M. Gyan Dayini Inter College</h4>
+        <p>Rajajipuram, Rajapur, Lakhimpur Kheri • Class 12-A Science Exhibition</p>
+      </div>
+      <div class="member-list" id="memberList"></div>
+      <div class="field-label" style="margin-top:8px;"><span>Add New Team Member</span></div>
+      <div class="add-member-row">
+        <input type="text" class="text-input" id="newMemberName" placeholder="Name">
+        <input type="text" class="text-input" id="newMemberRole" placeholder="Role">
+        <button class="action-btn on" onclick="addTeamMember()">Add</button>
+      </div>
     </div>
 
-    <div class="field-group">
-      <div class="field-label"><span>AI Voice Custom Alert Message</span></div>
-      <input type="text" class="text-input" id="inpCustomVoice" placeholder="Alert! {dist} cm" oninput="setCustomVoice(this.value)">
-      <div style="font-size:10.5px;color:var(--muted);margin-top:5px;">Use tags: {dist} or {angle}. Blank = default "Alert! 18 cm"</div>
+    <!-- TAB 3: PROJECT INFO (RADAR + DRIVER SECURITY + WIRELESS GUIDE) -->
+    <div class="tab-pane" id="paneInfo">
+      <div class="info-box">
+        <h5>Project 1: 180° / 360° Ultrasonic Radar &amp; AI Security System</h5>
+        <p>Arduino Uno + HC-SR04 (40 kHz) + Servo Motor wired via USB OTG (9600 baud) to Phone 1. Features Custom Range (20–500 cm), Single-Dot DSP Lock, 12 Hindi Explainer Cards, Neon Laser Pointer, Remote Lock, and Zero-Internet Port 8080 Live Mirror.</p>
+      </div>
+      <div class="info-box">
+        <h5>Project 2: Driver Security System (Anti-Sleep &amp; Speed Control)</h5>
+        <p>IR Eye-Blink Sensor glasses detect driver drowsiness and trigger a Microcontroller, Buzzer Alarm, Dashboard Red LED Warning, and Relay Module for automatic vehicle engine speed control to prevent highway accidents.</p>
+      </div>
+      <div class="info-box" style="margin-bottom:0;">
+        <h5>Dual-Phone Zero-Internet Setup</h5>
+        <p>1. Turn ON Mobile Hotspot on Phone 1 (No internet required).<br>
+           2. Connect Phone 2 Wi-Fi to Phone 1 Hotspot.<br>
+           3. Open Phone 1's <b>http://192.168.x.x:8080</b> URL in Phone 2 Chrome.<br>
+           4. Use <b>Lock Icon</b> in top bar to lock Host screen or remotely lock/pause Wireless Phone 2.</p>
+      </div>
     </div>
-
-    <div class="field-group">
-      <div class="field-label"><span>AI Voice Tone</span></div>
-      <select class="text-input" id="selVoiceTone" onchange="setVoiceTone(this.value)">
-        <option value="urgent">Fast Urgent Command</option>
-        <option value="deep">Deep Security Voice</option>
-        <option value="normal">Balanced Clear</option>
-      </select>
-    </div>
-
-    <div class="field-group">
-      <div class="field-label"><span>Voice Repeat Gap</span><strong id="lblCooldown">4s</strong></div>
-      <input type="range" min="2" max="12" step="1" value="4" id="rngCooldown" oninput="setCooldown(this.value)">
-    </div>
-
-    <button class="action-btn on" style="width:100%;" onclick="testAiVoice()">Test AI Voice Alert</button>
   </div>
 </div>
 
-<!-- MODAL 3: INTRUDER BLACK-BOX -->
+<!-- MODAL E: INTRUDER BLACK-BOX -->
 <div class="modal-backdrop" id="blackboxModal" onclick="backdropClose(event,'blackboxModal')">
   <div class="modal-sheet">
     <div class="modal-head">
       <div class="modal-title">Intruder Black-Box Recorder</div>
       <div style="display:flex;gap:6px;">
         <button class="dock-btn" onclick="clearLogs()">Clear</button>
-        <button class="icon-btn" onclick="closeModals()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button class="icon-btn" onclick="closeModals()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
     </div>
     <div class="log-list" id="logList">
@@ -744,221 +1175,218 @@ body.wireless-mode.view-locked .lock-shield{display:block;}
   </div>
 </div>
 
-<!-- MODAL 4: HELP & WIRELESS GUIDE -->
-<div class="modal-backdrop" id="helpModal" onclick="backdropClose(event,'helpModal')">
-  <div class="modal-sheet">
-    <div class="modal-head">
-      <div class="modal-title">Live Mirror & Hardware Guide</div>
-      <button class="icon-btn" onclick="closeModals()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-    </div>
-    <ul class="exp-points">
-      <li><span class="pt-dot"></span><span><b>Phone 1 (Wired Host):</b> Connect Arduino via USB OTG (`9600` baud, format `ANGLE,DIST.`). Turn ON Mobile Hotspot.</span></li>
-      <li><span class="pt-dot"></span><span><b>Phone 2 (Wireless Display):</b> Connect to Phone 1's Hotspot (no internet needed) and open the `http://192.168.x.x:8080` link in Chrome.</span></li>
-      <li><span class="pt-dot"></span><span><b>Live Exhibition Mirror:</b> Every card switch, modal, theme, scroll, and neon laser finger movement on Phone 1 mirrors live on Phone 2.</span></li>
-      <li><span class="pt-dot"></span><span><b>Real Radar Blink:</b> Adjacent sensor readings are clustered into 1 crisp blinking blip per object so the screen never floods or lags.</span></li>
-    </ul>
-  </div>
-</div>
-
-<div class="toast" id="toast">Copied!</div>
+<div class="toast" id="toast">Ready</div>
 
 <script>
-/* ==================== 12 EXHIBITION EXPLAINER CARDS ==================== */
+/* ==================== 12 HINDI EXPLAINER CARDS (ONLY CARDS IN HINDI!) ==================== */
 const EXPLAINER_CARDS = [
   {
-    cat: "01 • OVERVIEW",
-    title: "180° Ultrasonic Radar & AI Proximity Security",
-    sub: "A real-time, zero-internet smart surveillance radar built with Arduino, HC-SR04, Servo Motor, and a dual-phone wireless Android display.",
-    formula: "Scan Arc: 0° to 180°  |  Max Range: 400 cm  |  Danger: ≤ 25 cm",
-    flow: ["HC-SR04 + Servo", "Arduino Uno", "USB OTG Host", "Wi-Fi Display"],
+    cat: "01 • परिचय",
+    title: "180° / 360° अल्ट्रासोनिक रडार और AI सिक्योरिटी",
+    sub: "Arduino, HC-SR04 सेंसर, सर्वो मोटर और दो स्मार्टफोन वायरलेस मिरर से बना बिना-इंटरनेट स्मार्ट सिक्योरिटी सिस्टम।",
+    formula: "कस्टम रेंज: 20–500 cm  |  खतरा: ≤ 25 cm  |  जीरो इंटरनेट",
     points: [
-      "Continuously sweeps 180° to detect objects, intruders, or obstacles with centimeter accuracy.",
-      "Eliminates the need for any PC or internet using a custom Android USB-to-Wi-Fi bridge."
+      "यह किसी भी ऑब्जेक्ट या घुसपैठिए की सटीक दूरी (cm) और दिशा (Angle) लाइव स्क्रीन पर दिखाता है।",
+      "किसी लैपटॉप या इंटरनेट के बिना फ़ोन 1 खुद लोकल सर्वर बनकर फ़ोन 2 पर पूरा डेमो चलाता है।"
     ],
     focus: "none",
     focusTag: ""
   },
   {
-    cat: "02 • PHYSICS PRINCIPLE",
-    title: "Ultrasonic Echo & Time-of-Flight (HC-SR04)",
-    sub: "Emits inaudible 40 kHz ultrasonic sound pulses from TRIG pin and measures the echo return time on ECHO pin.",
-    formula: "Distance (d) = (Speed of Sound × Time) / 2   [v = 343 m/s]",
-    flow: ["10µs TRIG", "40 kHz Wave", "Target Bounce", "ECHO Time / 2"],
+    cat: "02 • भौतिक सिद्धांत",
+    title: "अल्ट्रासोनिक इको और Time-of-Flight (HC-SR04)",
+    sub: "सेंसर 40 kHz की अल्ट्रासोनिक ध्वनि तरंगें छोड़ता है और टकराकर लौटने के समय से दूरी निकालता है।",
+    formula: "Distance = (ध्वनि की चाल × समय) / 2  [343 m/s]",
     points: [
-      "Divided by 2 because the sound pulse travels forward to the object and returns back to the sensor.",
-      "Works reliably in total darkness, fog, or low light where optical cameras fail."
+      "2 से भाग इसलिए करते हैं क्योंकि तरंग ऑब्जेक्ट तक जाती है और फिर वापस लौटती है।",
+      "यह घने अंधेरे, धुंध या कोहरे में भी कैमरे से बेहतर और सटीक काम करता है।"
     ],
     focus: "wave",
-    focusTag: "40 kHz ULTRASONIC ECHO WAVE"
+    focusTag: "40 kHz अल्ट्रासोनिक तरंगें"
   },
   {
-    cat: "03 • MECHANISM",
-    title: "180° Servo Sweep & Polar Mapping",
-    sub: "A precision servo rotates the sensor step-by-step across 0° to 180° while converting Polar coordinates to 2D Radar pixels.",
-    formula: "x = cx + r · cos(θ)    |    y = cy − r · sin(θ)",
-    flow: ["Servo θ (0°–180°)", "Distance r (cm)", "Polar → Cartesian", "Radar Plot"],
+    cat: "03 • स्कैन मैकेनिज़्म",
+    title: "180° सर्वो स्वीप और पोलर मैपिंग",
+    sub: "सर्वो मोटर सेंसर को 0° से 180° तक घुमाती है और हर एंगल को 2D रडार पिक्सल में बदलती है।",
+    formula: "x = cx + r·cos(θ)   |   y = cy − r·sin(θ)",
     points: [
-      "Every angular degree is synchronized with the exact ultrasonic reading at that angle.",
-      "Smooth sweep persistence beam mimics professional Air-Traffic Control (ATC) scopes."
+      "हर डिग्री पर सेंसर से मिली दूरी को तुरंत पोलर कोऑर्डिनेट से स्क्रीन पर प्लॉट किया जाता है।",
+      "स्मूद स्वीप बीम असली एयर-ट्रैफ़िक कंट्रोल (ATC) रडार जैसा विज़ुअल अनुभव देती है।"
     ],
     focus: "angles",
-    focusTag: "0° TO 180° POLAR SWEEP"
+    focusTag: "0° से 180° पोलर स्कैन"
   },
   {
-    cat: "04 • SIGNAL PROCESSING",
-    title: "Real Radar Single-Point Blink & Noise Filter",
-    sub: "Raw ultrasonic sensors fire dozens of noisy dots for one object. Our DSP engine merges them into one crisp military-style blinking target.",
-    formula: "3-Point Median Filter  +  Cluster Merge (±10°, ±15 cm)",
-    flow: ["Raw Readings", "Median Filter", "Cluster Center", "Single Blink Blip"],
+    cat: "04 • सिंगल-डॉट DSP",
+    title: "सिंगल-पॉइंट रडार ब्लिंक और नॉइज़ फ़िल्टर",
+    sub: "कई फालतू डॉट्स के बजाय हमारा DSP इंजन मुख्य टारगेट को सिर्फ 1 साफ चमकते हुए ब्लिंक पॉइंट में लॉक करता है।",
+    formula: "3-पॉइंट मीडियन फ़िल्टर + 1-Dot Lock / Smart Multi",
     points: [
-      "Rejects sudden 0 cm spikes and air-noise glitches before anything reaches the display.",
-      "Targets blink brightly only when crossed by the sweep beam and auto-clear when removed."
+      "हवा के शोर या अचानक 0 cm वाली गलत रीडिंग को पहले ही फ़िल्टर कर दिया जाता है।",
+      "सेटिंग्स से 1 Dot Only, Smart Multi या Raw Dots मोड लाइव बदला जा सकता है।"
     ],
     focus: "targets",
-    focusTag: "SINGLE-POINT BLIP CLUSTERING"
+    focusTag: "सिंगल-डॉट टारगेट लॉक"
   },
   {
-    cat: "05 • SECURITY PERIMETER",
-    title: "25 cm Red Danger Zone & Proximity Buzzer",
-    sub: "Any object breaching the inner red dashed perimeter triggers instant visual, acoustic, and voice defense protocols.",
-    formula: "If Distance ≤ 25 cm → Red Alert + Dynamic Island + Fast Beep",
-    flow: ["Breach ≤ 25 cm", "Red Glass UI", "Dynamic Island", "Pitch-Scaled Buzzer"],
+    cat: "05 • सुरक्षा घेरा",
+    title: "25 cm रेड डेंजर ज़ोन और स्मार्ट अलर्ट मोड",
+    sub: "लाल घेरे के अंदर कोई भी चीज़ आते ही स्क्रीन के चारों कोने लाल चमकने लगते हैं और तेज़ अलार्म बजता है।",
+    formula: "दूरी ≤ 25 cm → रेड ग्लो + डायनामिक आइलैंड + तेज़ बज़र",
     points: [
-      "Buzzer beep frequency increases as the intruder moves closer toward the sensor.",
-      "Threshold limit is adjustable live from 10 cm to 100 cm inside Settings."
+      "ऑब्जेक्ट जितना पास आता है, बज़र की बीप स्पीड उतनी ही तेज़ होती जाती है।",
+      "रेंज बटन से मैक्स रेंज (50–500 cm) और खतरा सीमा (5–150 cm) तुरंत बदल सकते हैं।"
     ],
     focus: "danger",
-    focusTag: "25 cm CRITICAL DANGER ZONE"
+    focusTag: "25 cm रेड डेंजर ज़ोन"
   },
   {
-    cat: "06 • PERFORMANCE",
-    title: "Zero-Lag Anti-Flood Data Pipeline",
-    sub: "High-speed Arduino serial streams normally freeze mobile WebViews. Our native buffer caps UI pushes while keeping 60 FPS canvas visuals.",
-    formula: "Arduino 9600 bps → Native Volatile Buffer → 20 Hz Sync → 60 FPS GPU",
-    flow: ["Serial Stream", "Latest-Value Buffer", "50ms Push", "Smooth 60 FPS"],
+    cat: "06 • परफ़ॉर्मेंस",
+    title: "ज़ीरो-लैग एंटी-फ़्लड डेटा पाइपलाइन",
+    sub: "Arduino के तेज़ डेटा से ऐप हैंग न हो, इसके लिए नेटिव बफ़र सिर्फ सबसे ताज़ा वैल्यू ही स्क्रीन को देता है।",
+    formula: "Arduino 9600 bps → 50ms नेटिव बफ़र → 60 FPS GPU",
     points: [
-      "Drops stale backlog packets automatically so the display always shows real-time position.",
-      "Telemetry text updates independently at 120 ms to save battery and prevent screen jitter."
+      "पुराने अटके पैकेट अपने आप हट जाते हैं ताकि रडार हमेशा बिल्कुल रियल-टाइम चले।",
+      "टेलीमेट्री हर 110 ms में अपडेट होती है जिससे बैटरी बचती है और लैग ज़ीरो रहता है।"
     ],
     focus: "none",
     focusTag: ""
   },
   {
-    cat: "07 • HARDWARE BRIDGE",
-    title: "Arduino USB OTG Direct Bridge",
-    sub: "Phone 1 powers and reads Arduino directly over a USB OTG cable using the felhr/usbserial driver at 9600 baud.",
-    formula: "Serial Protocol:  ANGLE,DISTANCE.   (e.g., 74,18.)",
-    flow: ["Arduino TX", "USB OTG Cable", "MainActivity.kt", "WebView Engine"],
+    cat: "07 • हार्डवेयर ब्रिज",
+    title: "Arduino USB OTG डायरेक्ट कनेक्शन",
+    sub: "फ़ोन 1 सीधे USB OTG केबल से Arduino को पावर देता है और 9600 बॉड रेट पर लाइव डेटा पढ़ता है।",
+    formula: "सीरियल फ़ॉर्मेट:  ANGLE,DISTANCE.  (जैसे 74,18.)",
     points: [
-      "Auto-detects Arduino attachment and requests USB permission with zero external laptop.",
-      "Lightweight CSV packet structure ensures fast, error-free parsing."
+      "USB लगते ही ऐप खुद डिवाइस पहचानकर ऑटो-कनेक्ट की परमिशन माँग लेता है।",
+      "हल्का CSV प्रोटोकॉल 0°–360° एंगल और 500 cm तक दूरी को बिना एरर पढ़ता है।"
     ],
     focus: "none",
     focusTag: ""
   },
   {
-    cat: "08 • WIRELESS TECH",
-    title: "Zero-Internet Dual-Phone Live Mirror (Port 8080)",
-    sub: "Phone 1 hosts an embedded HTTP server on Port 8080 over its own Hotspot. Phone 2 mirrors everything live in Chrome with zero internet.",
-    formula: "Phone 1 (Host :8080)  ⇄  Local Wi-Fi Hotspot  ⇄  Phone 2 (Chrome)",
-    flow: ["Phone 1 Server", "Hotspot Wi-Fi", "/api/state JSON", "Phone 2 Live Mirror"],
+    cat: "08 • वायरलेस मिरर",
+    title: "बिना इंटरनेट लाइव होस्ट व रिमोट लॉक (Port 8080)",
+    sub: "फ़ोन 1 के अंदर लोकल HTTP सर्वर चलता है—फ़ोन 2 सिर्फ हॉटस्पॉट से जुड़कर सब कुछ लाइव देखता है।",
+    formula: "फ़ोन 1 (होस्ट :8080) ⇄ लोकल Wi-Fi ⇄ फ़ोन 2 (Chrome)",
     points: [
-      "Mirrors radar blips, color themes, open panels, scrolling, cards, and neon laser pointer.",
-      "View-Lock on Phone 2 keeps the presentation safe while judges watch closely."
+      "कार्ड बदलना, कस्टम रेंज, थीम, अलर्ट और नियॉन लेज़र पॉइंटर सब फ़ोन 2 पर लाइव मिरर होता है।",
+      "होस्ट से फ़ोन 2 को रिमोट लॉक या स्टैंडबाई स्क्रीन पर भी किया जा सकता है।"
     ],
     focus: "wireless",
-    focusTag: "ZERO-INTERNET PORT 8080 SYNC"
+    focusTag: "बिना इंटरनेट Port 8080 सिंक"
   },
   {
-    cat: "09 • AI VOICE",
-    title: "Offline Native Android AI Voice (TTS)",
-    sub: "Uses Android's built-in TextToSpeech engine directly from Kotlin so voice warnings work 100% offline with custom short alerts.",
-    formula: "Custom Template: \"Alert! {dist} cm\"  |  Echo-Free Mute Switch",
-    flow: ["Danger Trigger", "Kotlin TTS Engine", "Custom Phrase", "Cooldown Timer"],
+    cat: "09 • AI वॉइस",
+    title: "ऑफलाइन नेटिव AI वॉइस चेतावनी (TTS)",
+    sub: "एंड्रॉइड के इनबिल्ट TextToSpeech इंजन से बिना इंटरनेट सटीक दूरी के साथ आवाज़ में चेतावनी मिलती है।",
+    formula: "कस्टम टेम्पलेट: \"Alert! {dist} cm\" | इको-फ़्री स्विच",
     points: [
-      "Supports custom alert words, Deep/Urgent pitch profiles, and adjustable repeat gaps.",
-      "Separate audio toggles on Phone 1 and Phone 2 prevent speaker echo during demos."
+      "सेटिंग्स से वॉइस टोन (Urgent / Deep) और रिपीट गैप अपने हिसाब से सेट कर सकते हैं।",
+      "दोनों फ़ोन पर अलग ऑडियो स्विच होने से डेमो के समय आवाज़ गूँजती (Echo) नहीं है।"
     ],
     focus: "danger",
-    focusTag: "OFFLINE NATIVE TTS ENGINE"
+    focusTag: "ऑफलाइन AI वॉइस इंजन"
   },
   {
-    cat: "10 • FORENSICS",
-    title: "Intruder Black-Box Incident Recorder",
-    sub: "Every perimeter breach is automatically recorded with exact timestamp, angular sector, and closest distance.",
-    formula: "Log Entry = [HH:MM:SS] • Angle (θ) • Distance (cm) • ALERT",
-    flow: ["Breach Event", "Auto Timestamp", "Black-Box Store", "Live Sync Log"],
+    cat: "10 • ब्लैक-बॉक्स",
+    title: "इंट्रूडर ब्लैक-बॉक्स इंसिडेंट रिकॉर्डर",
+    sub: "हवाई जहाज़ के ब्लैक-बॉक्स की तरह हर घुसपैठ का समय, एंगल और दूरी अपने आप रिकॉर्ड हो जाती है।",
+    formula: "लॉग = [समय] • दूरी (cm) • दिशा (Angle) • BREACH",
     points: [
-      "Acts like an aircraft flight recorder to review intrusion history after an alert passes.",
-      "Instantly synced to the wireless display phone when opened during inspection."
+      "अलर्ट खत्म होने के बाद भी पूरा सुरक्षा इतिहास Black-Box पैनल में देखा जा सकता है।",
+      "फ़ोन 1 से Black-Box खोलते ही वह फ़ोन 2 की स्क्रीन पर भी तुरंत खुल जाता है।"
     ],
     focus: "targets",
-    focusTag: "INTRUDER BLACK-BOX LOGGING"
+    focusTag: "ब्लैक-बॉक्स ऑटो रिकॉर्डिंग"
   },
   {
-    cat: "11 • REAL-WORLD USE",
-    title: "Real-World Applications & Future Scope",
-    sub: "The same low-cost ultrasonic radar architecture scales cleanly to defense, automation, and smart safety systems.",
-    formula: "Low Cost • Offline • Portable • Multi-Display Scalable",
-    flow: ["Border Defense", "Smart Parking", "Drone Avoidance", "Farm Safety"],
+    cat: "11 • उपयोग",
+    title: "असली दुनिया में उपयोग और Driver Security",
+    sub: "यह कम खर्च वाला पोर्टेबल रडार डिफेंस, स्मार्ट पार्किंग और हमारे Driver Security System के साथ काम आता है।",
+    formula: "बॉर्डर सुरक्षा • स्मार्ट पार्किंग • ड्रोन बचाव • एंटी-स्लीप कार",
     points: [
-      "Border & camp perimeter security, automated warehouse robot safety, and blind-spot parking assist.",
-      "Can be upgraded with ESP32 long-range Wi-Fi, LoRa telemetry, or thermal PIR sensors."
+      "सीमा सुरक्षा, अंधेरे में घुसपैठ पकड़ने, रोबोट नेविगेशन और कार पार्किंग में बेहद उपयोगी।",
+      "साथी प्रोजेक्ट Driver Security System नींद आने पर अलार्म बजाकर गाड़ी की स्पीड कंट्रोल करता है।"
     ],
     focus: "none",
     focusTag: ""
   },
   {
-    cat: "12 • CREDITS",
-    title: "R.M. Gyan Dayini Inter College • Class 12-A",
-    sub: "Thank you for visiting our Science Exhibition presentation! Designed and engineered completely from scratch.",
-    formula: "Rajajipuram, Rajapur, Lakhimpur Kheri (UP)",
-    flow: ["Mohammad Arshad", "Mohad Maaz", "Arpit Viswakarma", "Shikhar", "Umer"],
+    cat: "12 • टीम क्रेडिट्स",
+    title: "R.M. Gyan Dayini Inter College • कक्षा 12-A",
+    sub: "राजाजीपुरम, राजापुर, लखीमपुर खीरी की हमारी टीम द्वारा पूरी तरह स्क्रैच से तैयार साइंस एग्ज़िबिशन मॉडल।",
+    formula: "Arshad • Maaz • Arpit • Shikhar • Umer • Gyanendra",
     points: [
-      "Lead Developer & Software Architecture: Mohammad Arshad (Android APK, DSP Radar & Mirror).",
-      "Hardware Assembly, Calibration & Presentation: Full Class 12-A Exhibition Team."
+      "ऐप डेवलपमेंट व सॉफ्टवेयर: Mohammad Arshad | हार्डवेयर व सेंसर: Maaz, Arpit, Shikhar, Umer।",
+      "Driver Security System व सपोर्ट: Gyanendra Vishwakarma — पूरी लिस्ट Info/Team में देखें।"
     ],
     focus: "none",
     focusTag: ""
   }
 ];
 
-/* ==================== APP STATE ==================== */
-const IS_NATIVE_HOST = !!(window.AndroidBridge && typeof window.AndroidBridge.isNativeApp === "function");
-const IS_WIRELESS_CLIENT = !IS_NATIVE_HOST && location.protocol.startsWith("http");
+const DEFAULT_MEMBERS = [
+  { name: "Mohammad Arshad", role: "Lead & Android App Developer", lead: true },
+  { name: "Mohad Maaz", role: "Hardware & Circuit Design" },
+  { name: "Arpit Viswakarma", role: "Sensor Calibration & Wiring" },
+  { name: "Shikhar", role: "Model Fabrication & Structure" },
+  { name: "Umer", role: "Testing & Live Demonstration" },
+  { name: "Gyanendra Vishwakarma", role: "Driver Security System & Support" }
+];
 
-const MAX_RANGE = 400;
+/* ==================== HOST vs WIRELESS CLIENT DETECTION ==================== */
+const HOSTNAME = (location.hostname || "").toLowerCase();
+const IS_LOCAL_PREVIEW =
+  location.protocol === "file:" ||
+  HOSTNAME === "" ||
+  HOSTNAME === "localhost" ||
+  HOSTNAME === "127.0.0.1" ||
+  HOSTNAME === "0.0.0.0" ||
+  HOSTNAME === "::1" ||
+  location.search.includes("host=1");
+
+const IS_NATIVE_HOST = !!(window.AndroidBridge && typeof window.AndroidBridge.isNativeApp === "function");
+const IS_WIRELESS_CLIENT = !IS_NATIVE_HOST && !IS_LOCAL_PREVIEW && location.protocol.startsWith("http");
+
 const state = {
-  // Radar
+  scanMode: 180,          // 180 or 360
+  cardsVisible: true,     // 180° card show/hide toggle!
+  maxRange: 400,          // Custom range (20..500 cm)
+  threshold: 25,          // Danger alert limit (5..150 cm)
+  dotMode: "single",      // "single" (1 dot only!) | "cluster" | "raw"
+
   angle: 90,
   dist: 400,
   usbConnected: false,
   usbLabel: "Standby",
   simulating: false,
   paused: false,
-  threshold: 25,
-  // Real-radar clustered targets: [{id, angle, dist, lastSeen, blink, isDanger}]
+  alertDemo: false,
   targets: [],
   medianBuf: [],
-  prevSweepAngle: 90,
-  sweepDir: 1,
 
-  // Presentation & Mirror UI
+  // Presentation & Lock Controls
   theme: "sapphire",
   cardIndex: 0,
-  cardVisible: true,
   activeModal: "",
+  settingsTab: "controls",
   drawerOpen: false,
-  scrollRatio: 0,
   laserMode: false,
   laserActive: false,
   laserX: 0.5,
   laserY: 0.4,
-  viewLocked: true,
 
-  // Audio (local per phone for echo-free operation)
+  // Host & Remote Lock
+  hostSelfLocked: false,
+  remoteLocked: true,     // Host locks/unlocks Wireless Phone 2
+  standbyCurtain: false,  // Host can put Wireless Phone 2 into Exhibition Standby
+  hostName: "Host Device",
+  hostIp: "192.168.43.1",
+
+  // Local Audio
   voiceEnabled: true,
-  buzzerEnabled: !IS_WIRELESS_CLIENT, // Default buzzer ON on Phone 1, OFF on Phone 2 to avoid echo
+  buzzerEnabled: !IS_WIRELESS_CLIENT,
   customVoice: "",
   voiceTone: "urgent",
   voiceCooldown: 4,
@@ -967,15 +1395,29 @@ const state = {
   lastLogTime: 0,
   lastLogAngle: -999,
 
-  // Wireless server
+  // Server
   serverRunning: true,
   serverUrl: "http://192.168.43.1:8080",
   clients: 0,
   wirelessConnected: false,
 
-  // Black-box logs
-  logs: []
+  logs: [],
+  members: loadSavedMembers()
 };
+
+function loadSavedMembers() {
+  try {
+    const raw = localStorage.getItem("radar_team_v3");
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (Array.isArray(p) && p.length) return p;
+    }
+  } catch (_) {}
+  return DEFAULT_MEMBERS.map(m => ({ ...m }));
+}
+function saveMembers() {
+  try { localStorage.setItem("radar_team_v3", JSON.stringify(state.members)); } catch (_) {}
+}
 
 /* ==================== DOM REFS ==================== */
 const canvas = document.getElementById("radarCanvas");
@@ -983,59 +1425,67 @@ const ctx = canvas.getContext("2d", { alpha: true });
 const laserDot = document.getElementById("laserDot");
 const laserCapture = document.getElementById("laserCapture");
 const dynamicIsland = document.getElementById("dynamicIsland");
+const explainerShell = document.getElementById("explainerShell");
+const explainerCard = document.getElementById("explainerCard");
+const tacticalShell = document.getElementById("tacticalShell");
 
 let audioCtx = null;
 let lastTelemetryDomUpdate = 0;
 let lastHostPushTime = 0;
-let lastSyncSeqApplied = -1;
 let wirelessPollBusy = false;
+let canvasW = 500, canvasH = 260;
+let lastUnlockTap = 0;
 
 /* ==================== INIT ==================== */
 function initApp() {
   if (IS_WIRELESS_CLIENT) {
-    document.body.classList.add("wireless-mode", "view-locked");
-    document.getElementById("modeSubLabel").textContent = "WIRELESS DISPLAY • LIVE MIRROR";
+    document.body.classList.add("wireless-mode", "remote-locked");
     document.getElementById("wirelessHostSec").style.display = "none";
+    document.getElementById("hostLockBtn").style.display = "none";
     document.getElementById("swBuzzer").classList.remove("on");
-  } else if (IS_NATIVE_HOST) {
-    document.getElementById("modeSubLabel").textContent = "PHONE 1 HOST • USB + WI-FI";
+    updateHostBadge();
   } else {
-    document.getElementById("modeSubLabel").textContent = "PREVIEW HOST • 180° RADAR";
+    updateHostBadge();
   }
 
   buildDeckGrid();
-  renderExplainerCard();
+  renderMembers();
+  applyDotModeUi();
+  applyRangeUi();
+  renderExplainerCard("none");
+  applyLayoutMode();
   resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
 
-  setupSwipeDrawer();
+  window.addEventListener("resize", resizeCanvas);
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
+  }
+
+  setupSwipeGestures();
   setupLaserPointer();
-  setupScrollMirror();
 
   if (IS_NATIVE_HOST) {
     refreshServerInfo();
     setInterval(refreshServerInfo, 2500);
-    setInterval(pushStateToNativeHost, 65);
+    setInterval(() => pushStateToNativeHost(false), 65);
   } else if (IS_WIRELESS_CLIENT) {
     startWirelessPolling();
   }
 
-  // Smooth 60 FPS Radar Animation Loop
   requestAnimationFrame(renderLoop);
 }
 
-/* ==================== ZERO-LAG MEDIAN FILTER + SINGLE-POINT CLUSTERING ==================== */
+/* ==================== SINGLE-DOT / CLUSTER / RAW RADAR DSP ENGINE ==================== */
 function ingestRadarSample(rawAngle, rawDist) {
   if (state.paused) return;
-  const a = Math.max(0, Math.min(180, Math.round(rawAngle)));
-  const d = Math.max(0, Math.min(MAX_RANGE, Math.round(rawDist)));
+  const maxAng = state.scanMode === 360 ? 360 : 180;
+  const a = ((Math.round(rawAngle) % maxAng) + maxAng) % (maxAng === 360 ? 360 : 181);
+  const d = Math.max(0, Math.min(600, Math.round(rawDist)));
 
-  // Track sweep direction & crossed angles
   const prevA = state.angle;
   state.angle = a;
-  state.dist = d;
 
-  // 3-sample median filter to block random 0cm/spike noise
+  // 3-sample median noise filter
   state.medianBuf.push(d);
   if (state.medianBuf.length > 3) state.medianBuf.shift();
   const sorted = [...state.medianBuf].sort((x, y) => x - y);
@@ -1043,118 +1493,134 @@ function ingestRadarSample(rawAngle, rawDist) {
   state.dist = filteredDist;
 
   const now = performance.now();
-
-  // Trigger sweep blink on existing targets crossed by beam, or clean absent ones
+  const limit = state.maxRange;
   const minSweep = Math.min(prevA, a);
   const maxSweep = Math.max(prevA, a);
-  const sweepJumped = Math.abs(a - prevA) < 40;
+  const sweepCont = Math.abs(a - prevA) < 40;
 
-  if (filteredDist > 2 && filteredDist < MAX_RANGE - 8) {
-    // Cluster nearby angle (±10°) and distance (±15 cm) into ONE single radar blip!
-    let matched = null;
-    let bestScore = 9999;
-    for (let i = 0; i < state.targets.length; i++) {
-      const t = state.targets[i];
-      const da = Math.abs(t.angle - a);
-      const dd = Math.abs(t.dist - filteredDist);
-      if (da <= 11 && dd <= 18) {
-        const score = da * 1.5 + dd;
-        if (score < bestScore) {
-          bestScore = score;
-          matched = t;
+  if (filteredDist > 2 && filteredDist <= limit) {
+    if (state.dotMode === "single") {
+      // SINGLE-DOT LOCK MODE: Always keep ONLY ONE crisp primary target dot!
+      if (state.targets.length === 0) {
+        state.targets.push({ angle: a, dist: filteredDist, lastSeen: now, blink: 1.0, isDanger: filteredDist <= state.threshold });
+      } else {
+        const cur = state.targets[0];
+        const age = now - cur.lastSeen;
+        const nearCur = Math.abs(cur.angle - a) <= 18 && Math.abs(cur.dist - filteredDist) <= 28;
+        if (nearCur) {
+          // Smoothly track the same object without spawning extra dots
+          cur.angle = cur.angle * 0.68 + a * 0.32;
+          cur.dist = cur.dist * 0.68 + filteredDist * 0.32;
+          cur.lastSeen = now;
+          cur.blink = 1.0;
+          cur.isDanger = cur.dist <= state.threshold;
+        } else if (filteredDist < cur.dist || age > 950) {
+          // Switch single dot cleanly to the closer / newer priority target
+          cur.angle = a;
+          cur.dist = filteredDist;
+          cur.lastSeen = now;
+          cur.blink = 1.0;
+          cur.isDanger = filteredDist <= state.threshold;
+        }
+        if (state.targets.length > 1) state.targets.length = 1;
+      }
+    } else if (state.dotMode === "cluster") {
+      // SMART MULTI-OBJECT CLUSTERING (1 dot per distinct physical object, max 6)
+      let matched = null;
+      let bestScore = 9999;
+      for (let i = 0; i < state.targets.length; i++) {
+        const t = state.targets[i];
+        const da = Math.abs(t.angle - a);
+        const dd = Math.abs(t.dist - filteredDist);
+        if (da <= 12 && dd <= 20) {
+          const score = da * 1.5 + dd;
+          if (score < bestScore) { bestScore = score; matched = t; }
         }
       }
-    }
-
-    if (matched) {
-      // Smoothly converge single center point so it never jitters or splits
-      matched.angle = matched.angle * 0.72 + a * 0.28;
-      matched.dist = matched.dist * 0.72 + filteredDist * 0.28;
-      matched.lastSeen = now;
-      matched.blink = 1.0; // Fresh bright blink!
-      matched.isDanger = matched.dist <= state.threshold;
+      if (matched) {
+        matched.angle = matched.angle * 0.7 + a * 0.3;
+        matched.dist = matched.dist * 0.7 + filteredDist * 0.3;
+        matched.lastSeen = now;
+        matched.blink = 1.0;
+        matched.isDanger = matched.dist <= state.threshold;
+      } else {
+        state.targets.push({ angle: a, dist: filteredDist, lastSeen: now, blink: 1.0, isDanger: filteredDist <= state.threshold });
+        if (state.targets.length > 6) state.targets.shift();
+      }
     } else {
-      state.targets.push({
-        angle: a,
-        dist: filteredDist,
-        lastSeen: now,
-        blink: 1.0,
-        isDanger: filteredDist <= state.threshold
-      });
-      if (state.targets.length > 12) state.targets.shift();
+      // RAW DOTS MODE (Classic multi-dot trail for comparison)
+      state.targets.push({ angle: a, dist: filteredDist, lastSeen: now, blink: 0.9, isDanger: filteredDist <= state.threshold });
+      if (state.targets.length > 28) state.targets.shift();
     }
 
-    // Check Danger Alert
     if (filteredDist <= state.threshold) {
       handleDangerAlert(a, filteredDist, now);
     }
-  } else if (sweepJumped) {
-    // Beam scanned empty space — quickly decay any old ghost blip at this angle
+  } else if (sweepCont) {
     for (let i = state.targets.length - 1; i >= 0; i--) {
       const t = state.targets[i];
-      if (t.angle >= minSweep - 2 && t.angle <= maxSweep + 2 && (now - t.lastSeen) > 450) {
-        t.lastSeen -= 1400;
+      if (t.angle >= minSweep - 2 && t.angle <= maxSweep + 2 && (now - t.lastSeen) > 420) {
+        t.lastSeen -= 1500;
       }
     }
   }
 }
 
-/* ==================== REALISTIC SIMULATION ENGINE ==================== */
+/* ==================== SIMULATION ENGINE ==================== */
 const simObjects = [
-  { angle: 42, dist: 145, da: 0.04, dd: 0.08 },
-  { angle: 128, dist: 235, da: -0.03, dd: 0.05 },
-  { angle: 88, dist: 19, da: 0.02, dd: 0.03 } // Close intruder target for live demo!
+  { angle: 46, dist: 148, da: 0.04, dd: 0.06 },
+  { angle: 128, dist: 230, da: -0.03, dd: 0.05 },
+  { angle: 88, dist: 19, da: 0.02, dd: 0.02 },
+  { angle: 248, dist: 185, da: 0.03, dd: 0.05 }
 ];
 let simSweep = 0;
-let simStepDir = 1;
+let simDir = 1;
 let lastSimTick = 0;
 
 function tickSimulation(now) {
   if (!state.simulating || state.paused || IS_WIRELESS_CLIENT) return;
-  if (now - lastSimTick < 42) return;
+  if (now - lastSimTick < 40) return;
   lastSimTick = now;
 
-  simSweep += simStepDir * 2.5;
-  if (simSweep >= 180) { simSweep = 180; simStepDir = -1; }
-  if (simSweep <= 0) { simSweep = 0; simStepDir = 1; }
+  if (state.scanMode === 360) {
+    simSweep = (simSweep + 3) % 360;
+  } else {
+    simSweep += simDir * 2.5;
+    if (simSweep >= 180) { simSweep = 180; simDir = -1; }
+    if (simSweep <= 0) { simSweep = 0; simDir = 1; }
+  }
 
-  // Gently drift simulated targets
   for (const obj of simObjects) {
     obj.angle += obj.da;
-    if (obj.angle < 18 || obj.angle > 162) obj.da *= -1;
+    if (obj.angle < 16) obj.da = Math.abs(obj.da);
+    if (obj.angle > 344) obj.da = -Math.abs(obj.da);
     obj.dist += obj.dd;
-    if (obj.dist < 14 || obj.dist > 310) obj.dd *= -1;
+    if (obj.dist < 14 || obj.dist > Math.max(40, state.maxRange * 0.85)) obj.dd *= -1;
   }
 
-  let detectedDist = MAX_RANGE;
+  let detected = state.maxRange + 40;
   for (const obj of simObjects) {
+    if (state.scanMode === 180 && obj.angle > 180) continue;
     if (Math.abs(simSweep - obj.angle) <= 4.5) {
-      const jitter = (Math.random() - 0.5) * 2;
-      detectedDist = Math.min(detectedDist, Math.round(obj.dist + jitter));
+      detected = Math.min(detected, Math.round(obj.dist + (Math.random() - 0.5) * 2));
     }
   }
-  ingestRadarSample(simSweep, detectedDist);
+  ingestRadarSample(simSweep, detected);
 }
 
-/* ==================== DANGER ALERT, BUZZER, OFFLINE AI VOICE & BLACK-BOX ==================== */
+/* ==================== ALERTS, BUZZER, OFFLINE AI VOICE & BLACK-BOX ==================== */
 function handleDangerAlert(angle, dist, now) {
-  // Proximity-scaled WebAudio Buzzer
   if (state.buzzerEnabled) {
-    const gap = Math.max(120, Math.min(480, dist * 14));
+    const gap = Math.max(115, Math.min(460, dist * 13));
     if (now - state.lastBeepTime >= gap) {
       state.lastBeepTime = now;
       playBuzzerBeep(dist);
     }
   }
-
-  // Offline Native AI Voice (or Web Speech fallback on wireless phone)
   if (state.voiceEnabled && (now - state.lastVoiceTime >= state.voiceCooldown * 1000)) {
     state.lastVoiceTime = now;
-    const msg = buildVoiceText(dist, angle);
-    speakOffline(msg);
+    speakOffline(buildVoiceText(dist, angle));
   }
-
-  // Black-box logging (throttled so it never spams)
   if (!IS_WIRELESS_CLIENT && (now - state.lastLogTime > 2600 || Math.abs(angle - state.lastLogAngle) > 25)) {
     state.lastLogTime = now;
     state.lastLogAngle = angle;
@@ -1168,9 +1634,7 @@ function handleDangerAlert(angle, dist, now) {
 function buildVoiceText(dist, angle) {
   const tpl = (state.customVoice || "").trim();
   if (!tpl) return `Alert! ${Math.round(dist)} centimeters`;
-  return tpl
-    .replace(/\{dist\}/gi, String(Math.round(dist)))
-    .replace(/\{angle\}/gi, String(Math.round(angle)));
+  return tpl.replace(/\{dist\}/gi, String(Math.round(dist))).replace(/\{angle\}/gi, String(Math.round(angle)));
 }
 
 function speakOffline(text) {
@@ -1184,8 +1648,7 @@ function speakOffline(text) {
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = rate;
-      u.pitch = pitch;
+      u.rate = rate; u.pitch = pitch;
       window.speechSynthesis.speak(u);
     } catch (_) {}
   }
@@ -1201,246 +1664,265 @@ function playBuzzerBeep(dist) {
     if (audioCtx.state === "suspended") audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    const freq = Math.round(1350 - Math.min(dist, 50) * 14);
     osc.type = "sine";
-    osc.frequency.setValueAtTime(Math.max(680, freq), audioCtx.currentTime);
+    osc.frequency.setValueAtTime(Math.max(700, Math.round(1380 - Math.min(dist, 50) * 14)), audioCtx.currentTime);
     gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.095);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.095);
   } catch (_) {}
 }
 
-/* ==================== 180° SEMI-CIRCLE CANVAS RENDERER (60 FPS) ==================== */
-let canvasW = 600, canvasH = 340;
+/* ==================== 180° & 360° ULTRA-CRISP RADAR RENDERER ==================== */
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2); // Capped at 2 for zero mobile GPU lag
-  canvasW = Math.max(280, Math.floor(rect.width));
-  canvasH = Math.max(185, Math.floor(rect.height));
+  if (rect.width < 20 || rect.height < 20) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvasW = Math.floor(rect.width);
+  canvasH = Math.floor(rect.height);
   canvas.width = Math.floor(canvasW * dpr);
   canvas.height = Math.floor(canvasH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 function getThemeRgb() {
-  const style = getComputedStyle(document.body);
-  return style.getPropertyValue("--accent-rgb").trim() || "56,189,248";
+  return getComputedStyle(document.body).getPropertyValue("--accent-rgb").trim() || "56,189,248";
 }
 
 function renderLoop(now) {
   tickSimulation(now);
 
-  // Prune expired targets smoothly (> 2.8s without echo)
   let closestDanger = null;
+  let nearestTarget = null;
   for (let i = state.targets.length - 1; i >= 0; i--) {
     const t = state.targets[i];
-    const age = now - t.lastSeen;
-    if (age > 2800) {
+    if (now - t.lastSeen > 2600 || t.dist > state.maxRange) {
       state.targets.splice(i, 1);
       continue;
     }
     t.blink = Math.max(0, t.blink - 0.025);
     t.isDanger = t.dist <= state.threshold;
-    if (t.isDanger && (!closestDanger || t.dist < closestDanger.dist)) {
-      closestDanger = t;
+    if (!nearestTarget || t.dist < nearestTarget.dist) nearestTarget = t;
+    if (t.isDanger && (!closestDanger || t.dist < closestDanger.dist)) closestDanger = t;
+  }
+
+  if (state.alertDemo && !closestDanger) {
+    closestDanger = { angle: 88, dist: Math.min(16, state.threshold), isDanger: true, blink: 0.75 + 0.25 * Math.sin(now * 0.015), lastSeen: now, isDemo: true };
+    nearestTarget = closestDanger;
+    if (now - state.lastBeepTime >= 260 && state.buzzerEnabled) {
+      state.lastBeepTime = now;
+      playBuzzerBeep(16);
     }
   }
 
-  drawRadar180(now, closestDanger);
+  drawRadar(now, closestDanger);
 
-  // Throttled DOM telemetry update (~120 ms) so DOM never lags
-  if (now - lastTelemetryDomUpdate >= 120) {
+  if (now - lastTelemetryDomUpdate >= 110) {
     lastTelemetryDomUpdate = now;
-    updateTelemetryDom(closestDanger);
+    updateTelemetryDom(closestDanger, nearestTarget);
   }
-
   requestAnimationFrame(renderLoop);
 }
 
-function drawRadar180(now, closestDanger) {
+function drawRadar(now, closestDanger) {
   const w = canvasW, h = canvasH;
   ctx.clearRect(0, 0, w, h);
 
+  const is360 = state.scanMode === 360;
   const cx = w / 2;
-  const cy = h - 18;
-  const R = Math.min(w * 0.46, h - 32);
+  const cy = is360 ? (h / 2 + 5) : (h - 14);
+  const R = is360 ? Math.max(58, Math.min(w, h) * 0.43) : Math.max(58, Math.min(w * 0.46, h - 26));
   const rgb = getThemeRgb();
   const isAlert = !!closestDanger;
-  const focus = state.cardVisible ? (EXPLAINER_CARDS[state.cardIndex]?.focus || "none") : "none";
+  const maxR = state.maxRange;
+  const isCardsShowing = !is360 && state.cardsVisible && state.cardIndex < EXPLAINER_CARDS.length;
+  const focus = isCardsShowing ? (EXPLAINER_CARDS[state.cardIndex]?.focus || "none") : "none";
 
-  // Subtle dark radial dome backdrop
+  // Dome backdrop
   const domeGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
-  domeGrad.addColorStop(0, isAlert ? "rgba(255,59,92,0.14)" : `rgba(${rgb},0.12)`);
-  domeGrad.addColorStop(1, "rgba(4,7,20,0.68)");
+  domeGrad.addColorStop(0, isAlert ? "rgba(255,51,88,0.19)" : `rgba(${rgb},0.14)`);
+  domeGrad.addColorStop(1, "rgba(2,6,17,0.78)");
   ctx.beginPath();
-  ctx.arc(cx, cy, R, Math.PI, 0);
-  ctx.closePath();
+  ctx.arc(cx, cy, R, is360 ? 0 : Math.PI, is360 ? Math.PI * 2 : 0);
+  if (!is360) ctx.closePath();
   ctx.fillStyle = domeGrad;
   ctx.fill();
 
-  // Concentric range rings (100, 200, 300, 400 cm)
+  // Dynamic Custom-Range Concentric Rings (25%, 50%, 75%, 100%)
   ctx.lineWidth = 1;
-  ctx.font = "600 9.5px -apple-system, sans-serif";
+  ctx.font = "700 8.8px -apple-system, sans-serif";
   ctx.textAlign = "center";
   for (let i = 1; i <= 4; i++) {
     const rr = (R * i) / 4;
+    const cmVal = Math.round((maxR * i) / 4);
     ctx.beginPath();
-    ctx.arc(cx, cy, rr, Math.PI, 0);
-    ctx.strokeStyle = i === 4 ? `rgba(${rgb},0.34)` : `rgba(${rgb},0.16)`;
+    ctx.arc(cx, cy, rr, is360 ? 0 : Math.PI, is360 ? Math.PI * 2 : 0);
+    ctx.strokeStyle = i === 4 ? `rgba(${rgb},0.40)` : `rgba(${rgb},0.16)`;
     ctx.stroke();
-
-    ctx.fillStyle = "rgba(180,205,245,0.62)";
-    ctx.fillText(`${i * 100}`, cx + rr - 14, cy - 4);
+    ctx.fillStyle = "rgba(186,212,250,0.64)";
+    ctx.fillText(`${cmVal}`, is360 ? cx + 14 : cx + rr - 13, is360 ? cy - rr + 10 : cy - 3);
   }
 
-  // Angle radial spokes (0° to 180° every 30°)
-  for (let deg = 0; deg <= 180; deg += 30) {
-    const rad = (deg * Math.PI) / 180;
-    const x2 = cx + R * Math.cos(Math.PI - rad);
-    const y2 = cy - R * Math.sin(Math.PI - rad);
+  // Radial Angle Spokes
+  const stepDeg = is360 ? 45 : 30;
+  const endDeg = is360 ? 315 : 180;
+  for (let deg = 0; deg <= endDeg; deg += stepDeg) {
+    const rad = is360 ? ((deg - 90) * Math.PI) / 180 : Math.PI - (deg * Math.PI) / 180;
+    const x2 = cx + R * Math.cos(rad);
+    const y2 = is360 ? cy + R * Math.sin(rad) : cy - R * Math.sin(rad);
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(x2, y2);
-    ctx.strokeStyle = focus === "angles" ? `rgba(${rgb},0.48)` : `rgba(${rgb},0.14)`;
+    ctx.strokeStyle = focus === "angles" ? `rgba(${rgb},0.50)` : `rgba(${rgb},0.14)`;
     ctx.stroke();
 
-    const lx = cx + (R + 12) * Math.cos(Math.PI - rad);
-    const ly = cy - (R + 10) * Math.sin(Math.PI - rad);
-    ctx.fillStyle = focus === "angles" ? "#ffffff" : "rgba(165,190,235,0.72)";
-    ctx.fillText(`${deg}°`, lx, Math.max(11, ly + 3));
+    const lx = cx + (R + 12) * Math.cos(rad);
+    const ly = is360 ? cy + (R + 12) * Math.sin(rad) : cy - (R + 10) * Math.sin(rad);
+    ctx.fillStyle = focus === "angles" ? "#ffffff" : "rgba(165,192,238,0.74)";
+    ctx.fillText(`${deg}°`, lx, Math.max(10, ly + 3));
   }
 
-  // Danger Zone Red Dashed Arc (default 25 cm — visually scaled minimum so always clear)
-  const dangerR = Math.max(R * 0.16, (state.threshold / MAX_RANGE) * R);
-  const dangerPulse = focus === "danger" || isAlert ? (0.65 + 0.35 * Math.sin(now * 0.008)) : 0.65;
+  // Danger Zone Red Dashed Ring (proportionally scaled to Custom Range)
+  const clampedThresh = Math.min(state.threshold, maxR * 0.85);
+  const dangerR = Math.max(R * 0.14, (clampedThresh / maxR) * R);
+  const dPulse = (focus === "danger" || isAlert) ? (0.65 + 0.35 * Math.sin(now * 0.01)) : 0.65;
   ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, cy, dangerR, Math.PI, 0);
+  ctx.arc(cx, cy, dangerR, is360 ? 0 : Math.PI, is360 ? Math.PI * 2 : 0);
   ctx.setLineDash([5, 4]);
-  ctx.lineWidth = (focus === "danger" || isAlert) ? 2.2 : 1.5;
-  ctx.strokeStyle = `rgba(255,59,92,${dangerPulse})`;
+  ctx.lineWidth = (focus === "danger" || isAlert) ? 2.2 : 1.4;
+  ctx.strokeStyle = `rgba(255,51,88,${dPulse})`;
   ctx.stroke();
-  ctx.fillStyle = `rgba(255,59,92,${isAlert ? 0.18 : 0.08})`;
-  ctx.lineTo(cx, cy);
+  if (!is360) ctx.lineTo(cx, cy);
   ctx.closePath();
+  ctx.fillStyle = `rgba(255,51,88,${isAlert ? 0.22 : 0.08})`;
   ctx.fill();
   ctx.restore();
 
-  // Focus Wave Animation (Card 2: Ultrasonic Echo Principle)
-  if (focus === "wave") {
+  // Focus Wave Animation (Card 2)
+  if (focus === "wave" && !is360) {
     for (let k = 0; k < 3; k++) {
       const p = ((now * 0.00055 + k / 3) % 1);
       ctx.beginPath();
       ctx.arc(cx, cy, p * R, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.strokeStyle = `rgba(${rgb},${(1 - p) * 0.75})`;
+      ctx.strokeStyle = `rgba(${rgb},${(1 - p) * 0.8})`;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
   }
 
-  // Smooth Radar Sweep Cone + Beam Line
-  const sweepRad = Math.PI - (state.angle * Math.PI) / 180;
-  const coneSpread = 0.24;
+  // Smooth Radar Sweep Beam
+  const sweepRad = is360 ? ((state.angle - 90) * Math.PI) / 180 : Math.PI - (state.angle * Math.PI) / 180;
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx, cy);
-  ctx.arc(cx, cy, R, sweepRad - coneSpread, sweepRad + 0.02);
+  if (is360) ctx.arc(cx, cy, R, sweepRad - 0.30, sweepRad);
+  else ctx.arc(cx, cy, R, sweepRad - 0.24, sweepRad + 0.02);
   ctx.closePath();
-  const sweepGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
-  sweepGrad.addColorStop(0, isAlert ? "rgba(255,59,92,0.34)" : `rgba(${rgb},0.34)`);
-  sweepGrad.addColorStop(1, isAlert ? "rgba(255,59,92,0.03)" : `rgba(${rgb},0.03)`);
-  ctx.fillStyle = sweepGrad;
+  const sGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
+  sGrad.addColorStop(0, isAlert ? "rgba(255,51,88,0.40)" : `rgba(${rgb},0.35)`);
+  sGrad.addColorStop(1, isAlert ? "rgba(255,51,88,0.03)" : `rgba(${rgb},0.03)`);
+  ctx.fillStyle = sGrad;
   ctx.fill();
 
-  // Sharp Laser Sweep Line
   const bx = cx + R * Math.cos(sweepRad);
-  const by = cy - R * Math.sin(sweepRad);
+  const by = is360 ? cy + R * Math.sin(sweepRad) : cy - R * Math.sin(sweepRad);
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.lineTo(bx, by);
   ctx.lineWidth = 2.2;
-  ctx.strokeStyle = isAlert ? "rgba(255,95,122,0.95)" : `rgba(${rgb},0.95)`;
-  ctx.shadowColor = isAlert ? "#ff3b5c" : `rgb(${rgb})`;
+  ctx.strokeStyle = isAlert ? "rgba(255,95,122,0.96)" : `rgba(${rgb},0.96)`;
+  ctx.shadowColor = isAlert ? "#ff3358" : `rgb(${rgb})`;
   ctx.shadowBlur = 12;
   ctx.stroke();
   ctx.restore();
 
-  // REAL MILITARY RADAR SINGLE-POINT BLINKING BLIPS
-  for (let i = 0; i < state.targets.length; i++) {
-    const t = state.targets[i];
+  // Draw Targets (Single Dot = 1 crisp blip, Smart Multi, or Raw)
+  const drawList = [...state.targets];
+  if (closestDanger && closestDanger.isDemo) drawList.push(closestDanger);
+
+  for (let i = 0; i < drawList.length; i++) {
+    const t = drawList[i];
+    if (!is360 && t.angle > 180) continue;
     const age = now - t.lastSeen;
-    const fade = Math.max(0, 1 - age / 2800);
+    const fade = t.isDemo ? 1 : Math.max(0, 1 - age / 2600);
     if (fade <= 0.02) continue;
 
-    // Map distance smoothly (keep inner danger targets accurately inside red zone)
-    let rPx;
-    if (t.dist <= state.threshold) {
-      rPx = Math.max(10, (t.dist / state.threshold) * dangerR);
-    } else {
-      rPx = dangerR + ((t.dist - state.threshold) / (MAX_RANGE - state.threshold)) * (R - dangerR);
-    }
-    const rad = Math.PI - (t.angle * Math.PI) / 180;
+    let rPx = t.dist <= clampedThresh
+      ? Math.max(10, (t.dist / Math.max(1, clampedThresh)) * dangerR)
+      : dangerR + ((t.dist - clampedThresh) / Math.max(1, maxR - clampedThresh)) * (R - dangerR);
+    rPx = Math.min(R - 4, rPx);
+
+    const rad = is360 ? ((t.angle - 90) * Math.PI) / 180 : Math.PI - (t.angle * Math.PI) / 180;
     const tx = cx + rPx * Math.cos(rad);
-    const ty = cy - rPx * Math.sin(rad);
+    const ty = is360 ? cy + rPx * Math.sin(rad) : cy - rPx * Math.sin(rad);
+    const col = t.isDanger ? "255,51,88" : rgb;
+    const blink = t.blink;
 
-    const blipColor = t.isDanger ? "255,59,92" : rgb;
-    const pulse = 0.55 + 0.45 * Math.sin(now * 0.012 + i);
-    const blinkBoost = t.blink;
-
-    // Expanding Ping Ring on Fresh Sweep Hit
-    if (blinkBoost > 0.05) {
-      const ringR = 6 + (1 - blinkBoost) * 20;
+    if (blink > 0.05) {
       ctx.beginPath();
-      ctx.arc(tx, ty, ringR, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${blipColor},${blinkBoost * 0.85})`;
+      ctx.arc(tx, ty, 6 + (1 - blink) * 20, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${col},${blink * 0.85})`;
       ctx.lineWidth = 1.8;
       ctx.stroke();
     }
 
-    // Outer Halo Glow
+    // Rotating Tactical Reticle for Danger Target OR Single-Dot Primary Target
+    if (t.isDanger || state.dotMode === "single") {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(now * (t.isDanger ? 0.0045 : 0.002));
+      ctx.strokeStyle = t.isDanger ? "rgba(255,85,115,0.95)" : `rgba(${rgb},0.72)`;
+      ctx.lineWidth = t.isDanger ? 1.7 : 1.3;
+      for (let q = 0; q < 4; q++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.arc(0, 0, t.isDanger ? 12.5 : 10.5, -0.35, 0.35);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     ctx.beginPath();
-    ctx.arc(tx, ty, 7 + blinkBoost * 4, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${blipColor},${fade * 0.32 * pulse})`;
+    ctx.arc(tx, ty, 7 + blink * 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${col},${fade * 0.32})`;
     ctx.fill();
 
-    // Crisp Single Target Core Dot
     ctx.beginPath();
-    ctx.arc(tx, ty, 4.2 + blinkBoost * 1.6, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${blipColor},${Math.min(1, fade * 1.15)})`;
+    ctx.arc(tx, ty, 4 + blink * 1.4, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${col},${Math.min(1, fade * 1.15)})`;
     ctx.fill();
 
-    // Bright White Center Pinpoint
     ctx.beginPath();
-    ctx.arc(tx, ty, 1.8, 0, Math.PI * 2);
+    ctx.arc(tx, ty, 1.7, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(255,255,255,${fade})`;
     ctx.fill();
 
-    // Clean Compact Distance Label
-    ctx.font = "700 10px -apple-system, sans-serif";
-    ctx.fillStyle = `rgba(255,255,255,${Math.min(1, fade * 1.1)})`;
-    ctx.textAlign = "left";
-    ctx.fillText(`${Math.round(t.dist)}cm`, tx + 8, ty - 4);
+    if (state.dotMode !== "raw" || i === drawList.length - 1 || t.isDanger) {
+      ctx.font = "800 9.5px -apple-system, sans-serif";
+      ctx.fillStyle = `rgba(255,255,255,${Math.min(1, fade * 1.15)})`;
+      ctx.textAlign = "left";
+      ctx.fillText(`${Math.round(t.dist)}cm`, tx + 11, ty - 4);
+    }
   }
 
-  // Sensor Origin Pivot Hub
+  // Origin Pivot Hub
   ctx.beginPath();
-  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-  ctx.fillStyle = isAlert ? "#ff3b5c" : `rgb(${rgb})`;
+  ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+  ctx.fillStyle = isAlert ? "#ff3358" : `rgb(${rgb})`;
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 2, 0, Math.PI * 2);
   ctx.fillStyle = "#ffffff";
   ctx.fill();
 }
 
-function updateTelemetryDom(closestDanger) {
+function updateTelemetryDom(closestDanger, nearestTarget) {
   document.getElementById("valAngle").textContent = `${Math.round(state.angle)}°`;
-  const activeDist = state.dist >= MAX_RANGE - 5 ? "--" : String(Math.round(state.dist));
-  document.getElementById("valDist").textContent = activeDist;
-  document.getElementById("valTargets").textContent = String(state.targets.length);
+  const activeDistNum = closestDanger?.isDemo
+    ? closestDanger.dist
+    : (state.dist > state.maxRange ? null : Math.round(state.dist));
+  document.getElementById("valDist").textContent = activeDistNum === null ? "--" : String(activeDistNum);
 
   const isAlert = !!closestDanger;
   document.body.classList.toggle("alert-active", isAlert);
@@ -1448,112 +1930,316 @@ function updateTelemetryDom(closestDanger) {
   document.getElementById("tileBuzzer").classList.toggle("danger-tile", isAlert);
   document.getElementById("valBuzzer").textContent = isAlert ? "ALERT" : "SAFE";
 
+  // Update Live Tactical Intel Deck (shown when 180° cards are hidden!)
+  const ang = Math.round(state.angle);
+  const sector = ang < 60 ? "RIGHT (0°–60°)" : (ang <= 120 ? "CENTER (60°–120°)" : "LEFT (120°–180°)");
+  document.getElementById("tacSector").textContent = sector;
+  if (nearestTarget) {
+    document.getElementById("tacNearest").textContent = `${Math.round(nearestTarget.dist)}cm @ ${Math.round(nearestTarget.angle)}°`;
+    const echoMs = ((2 * (nearestTarget.dist / 100)) / 343) * 1000;
+    document.getElementById("tacEcho").textContent = `${echoMs.toFixed(2)} ms`;
+  } else {
+    document.getElementById("tacNearest").textContent = "SECTOR CLEAR";
+    document.getElementById("tacEcho").textContent = "0.00 ms";
+  }
+
   const pill = document.getElementById("statusPill");
   const pillText = document.getElementById("statusPillText");
   pill.classList.remove("alert", "live");
+
   if (isAlert) {
     pill.classList.add("alert");
     pillText.textContent = "DANGER";
-    document.getElementById("diText").textContent = "PROXIMITY ALERT";
-    document.getElementById("diSub").textContent = `${Math.round(closestDanger.dist)} cm • ${Math.round(closestDanger.angle)}°`;
+    document.getElementById("diText").textContent = closestDanger.isDemo ? "ALERT MODE PREVIEW" : "INTRUDER BREACH";
+    document.getElementById("diSub").textContent = `${Math.round(closestDanger.dist)} cm • ${Math.round(closestDanger.angle)}° • CRITICAL`;
     dynamicIsland.classList.add("show");
   } else {
     dynamicIsland.classList.remove("show");
     if (IS_WIRELESS_CLIENT) {
       pill.classList.toggle("live", state.wirelessConnected);
-      pillText.textContent = state.wirelessConnected ? "MIRROR LIVE" : "SYNCING";
+      pillText.textContent = state.wirelessConnected ? "MIRROR" : "SYNCING";
     } else if (state.usbConnected) {
       pill.classList.add("live");
       pillText.textContent = "USB LIVE";
     } else if (state.simulating) {
       pill.classList.add("live");
-      pillText.textContent = "SIMULATE";
+      pillText.textContent = "SIM";
     } else {
       pillText.textContent = state.paused ? "PAUSED" : "STANDBY";
     }
   }
 }
 
-/* ==================== 12 EXPLAINER CARDS RENDERING ==================== */
+/* ==================== LAYOUT ENGINE: 180° (CARDS ON / OFF -> TACTICAL DECK) & 360° ==================== */
+function toggleScanMode() { setScanMode(state.scanMode === 180 ? 360 : 180); }
+
+function setScanMode(mode) {
+  state.scanMode = mode === 360 ? 360 : 180;
+  applyLayoutMode();
+  showToast(state.scanMode === 180 ? "180° Mode Active" : "360° Full Radar — Max View");
+  pushStateToNativeHost(true);
+}
+
+function toggleCardsVisible() {
+  if (state.scanMode === 360) {
+    state.scanMode = 180;
+    state.cardsVisible = true;
+  } else {
+    state.cardsVisible = !state.cardsVisible;
+  }
+  applyLayoutMode();
+  showToast(state.cardsVisible ? "12 Hindi Cards Shown" : "Cards Hidden — Tactical Telemetry Active");
+  pushStateToNativeHost(true);
+}
+
+function applyLayoutMode() {
+  const is360 = state.scanMode === 360;
+  const showCards = !is360 && state.cardsVisible;
+  const showTactical = !is360 && !state.cardsVisible;
+
+  explainerShell.classList.toggle("collapsed", !showCards);
+  tacticalShell.classList.toggle("show", showTactical);
+
+  document.getElementById("hudArcLabel").textContent = is360 ? "0°–360°" : "0°–180°";
+  document.getElementById("dockModeBtn").textContent = is360 ? "360°" : "180°";
+  document.getElementById("btnMode180").classList.toggle("on", !is360);
+  document.getElementById("btnMode360").classList.toggle("on", is360);
+
+  // Bottom dock dynamic rearrangement
+  const dockCardsBtn = document.getElementById("dockCardsToggleBtn");
+  dockCardsBtn.style.display = is360 ? "none" : "inline-flex";
+  dockCardsBtn.classList.toggle("primary", showCards);
+  dockCardsBtn.textContent = showCards ? "Cards" : "Intel";
+
+  document.getElementById("dockCardsGrp").classList.toggle("hidden", !showCards);
+  document.getElementById("dockAltLabel").classList.toggle("show", !showCards);
+
+  const btnDrawerCards = document.getElementById("btnDrawerCards");
+  btnDrawerCards.textContent = state.cardsVisible ? "Cards: ON" : "Cards: OFF";
+  btnDrawerCards.classList.toggle("on", state.cardsVisible);
+
+  const focusTag = document.getElementById("radarFocusTag");
+  const curFocus = EXPLAINER_CARDS[state.cardIndex]?.focusTag || "";
+  focusTag.classList.toggle("show", showCards && !!curFocus);
+
+  setTimeout(resizeCanvas, 60);
+  setTimeout(resizeCanvas, 380);
+}
+
+/* ==================== CUSTOM RANGE & DOT MODE CONTROLS ==================== */
+function setMaxRange(val) {
+  const r = Math.max(20, Math.min(500, Math.round(Number(val) || 400)));
+  state.maxRange = r;
+  applyRangeUi();
+  pushStateToNativeHost(true);
+}
+
+function applyRangeUi() {
+  const r = state.maxRange;
+  document.getElementById("hudRangeVal").textContent = `${r}cm`;
+  document.getElementById("dockRangeTxt").textContent = `${r}cm`;
+  document.getElementById("lblQuickRange").textContent = `${r} cm`;
+  document.getElementById("lblSettingsRange").textContent = `${r} cm`;
+  document.getElementById("rngQuickRange").value = r;
+  document.getElementById("rngSettingsRange").value = r;
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.r) === r));
+  updateTacticalSummary();
+}
+
+function setThreshold(val) {
+  const th = Math.max(5, Math.min(150, Math.round(Number(val) || 25)));
+  state.threshold = th;
+  document.getElementById("lblThreshold").textContent = `${th} cm`;
+  document.getElementById("lblQuickAlert").textContent = `${th} cm`;
+  document.getElementById("metaAlertLimit").textContent = `≤${th}cm`;
+  document.getElementById("rngThreshold").value = th;
+  document.getElementById("rngQuickAlert").value = th;
+  pushStateToNativeHost(true);
+}
+
+function setDotMode(mode) {
+  if (!["single", "cluster", "raw"].includes(mode)) return;
+  state.dotMode = mode;
+  if (mode === "single" && state.targets.length > 1) {
+    state.targets.sort((a, b) => a.dist - b.dist);
+    state.targets.length = 1;
+  }
+  applyDotModeUi();
+  const labels = { single: "1 Dot Only (Ultra Clean)", cluster: "Smart Multi-Object", raw: "Raw Echo Dots" };
+  showToast(`Target Mode: ${labels[mode]}`);
+  pushStateToNativeHost(true);
+}
+
+function applyDotModeUi() {
+  const shortMap = { single: "1 DOT", cluster: "MULTI", raw: "RAW" };
+  const fullMap = { single: "1 Dot Only", cluster: "Smart Multi", raw: "Raw Dots" };
+  document.getElementById("valBlipMode").textContent = shortMap[state.dotMode];
+  document.getElementById("lblQuickDotMode").textContent = fullMap[state.dotMode];
+  document.getElementById("lblSettingsDotMode").textContent = fullMap[state.dotMode];
+  document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.dm === state.dotMode));
+  updateTacticalSummary();
+}
+
+function updateTacticalSummary() {
+  const modeTxt = state.dotMode === "single" ? "1-Dot Lock" : (state.dotMode === "cluster" ? "Smart Multi" : "Raw Trail");
+  document.getElementById("tacRangeInfo").textContent = `Range: ${state.maxRange} cm • ${modeTxt}`;
+}
+
+/* ==================== LIVE HOST BADGE & SCREEN LOCK CONTROLS ==================== */
+function updateHostBadge() {
+  const badge = document.getElementById("hostLiveBadge");
+  const txt = document.getElementById("hostLiveText");
+  const lockPill = document.getElementById("remoteLockPill");
+
+  if (IS_WIRELESS_CLIENT) {
+    badge.classList.toggle("offline", !state.wirelessConnected);
+    txt.textContent = state.wirelessConnected
+      ? `LIVE HOST: ${state.hostName || state.hostIp} • SYNCED`
+      : "RECONNECTING TO LIVE HOST...";
+    lockPill.style.display = state.remoteLocked ? "inline-flex" : "none";
+    lockPill.textContent = state.standbyCurtain ? "STANDBY" : "HOST LOCKED";
+  } else {
+    badge.classList.toggle("offline", !state.serverRunning && IS_NATIVE_HOST);
+    txt.textContent = IS_NATIVE_HOST
+      ? (state.serverRunning ? `LIVE HOST ${state.hostIp}:8080 • ${state.clients} LINKED` : "HOST SERVER PAUSED")
+      : `LIVE HOST PREVIEW • ${state.clients} LINKED`;
+    lockPill.style.display = (state.remoteLocked || state.standbyCurtain) ? "inline-flex" : "none";
+    lockPill.textContent = state.standbyCurtain ? "P2 STANDBY" : "P2 LOCKED";
+  }
+
+  document.getElementById("lockHostSummary").textContent =
+    `Host URL: ${state.serverUrl} • Linked Wireless Displays: ${state.clients} • Phone 2 Lock: ${state.remoteLocked ? "ON" : "OFF"}`;
+  document.getElementById("swRemoteLock").classList.toggle("on", state.remoteLocked);
+  document.getElementById("swStandbyCurtain").classList.toggle("on", state.standbyCurtain);
+  document.getElementById("btnRemoteLock").classList.toggle("warn-on", state.remoteLocked);
+  document.getElementById("btnStandbyCurtain").classList.toggle("warn-on", state.standbyCurtain);
+  document.getElementById("hostLockBtn").classList.toggle("locked-on", state.hostSelfLocked || state.standbyCurtain);
+}
+
+function toggleRemoteLock() {
+  state.remoteLocked = !state.remoteLocked;
+  updateHostBadge();
+  showToast(state.remoteLocked ? "Phone 2 Remotely LOCKED" : "Phone 2 Remotely UNLOCKED");
+  pushStateToNativeHost(true);
+}
+
+function toggleStandbyCurtain() {
+  state.standbyCurtain = !state.standbyCurtain;
+  updateHostBadge();
+  showToast(state.standbyCurtain ? "Phone 2 Standby Screen ON" : "Phone 2 Live Resumed");
+  pushStateToNativeHost(true);
+}
+
+function activateHostSelfLock() {
+  closeModals(true);
+  closeDrawer();
+  state.hostSelfLocked = true;
+  document.getElementById("hostLockOverlay").classList.add("show");
+  updateHostBadge();
+  showToast("Host Screen Locked — Double-Tap Badge to Unlock");
+}
+
+function handleHostUnlockTap() {
+  const now = performance.now();
+  if (now - lastUnlockTap < 550) {
+    state.hostSelfLocked = false;
+    document.getElementById("hostLockOverlay").classList.remove("show");
+    document.getElementById("hostUnlockHint").textContent = "DOUBLE TAP TO UNLOCK";
+    updateHostBadge();
+    showToast("Host Screen Unlocked");
+  } else {
+    lastUnlockTap = now;
+    document.getElementById("hostUnlockHint").textContent = "TAP AGAIN TO UNLOCK";
+    setTimeout(() => {
+      if (state.hostSelfLocked) document.getElementById("hostUnlockHint").textContent = "DOUBLE TAP TO UNLOCK";
+    }, 600);
+  }
+}
+
+/* ==================== 12 HINDI EXPLAINER CARDS + FINALE ==================== */
 function buildDeckGrid() {
   const grid = document.getElementById("deckGrid");
-  grid.innerHTML = EXPLAINER_CARDS.map((c, idx) => `
+  const items = EXPLAINER_CARDS.map((c, idx) => `
     <button class="deck-pick-btn ${idx === state.cardIndex ? "active" : ""}" onclick="selectCard(${idx})">
       <div class="deck-pick-num">${c.cat}</div>
       <div class="deck-pick-name">${c.title}</div>
     </button>
-  `).join("");
+  `);
+  items.push(`
+    <button class="deck-pick-btn ${state.cardIndex === EXPLAINER_CARDS.length ? "active" : ""}" onclick="selectCard(${EXPLAINER_CARDS.length})" style="grid-column:span 2;border-color:rgba(52,211,153,0.48);">
+      <div class="deck-pick-num" style="color:#34d399;">FINALE • COMPLETION</div>
+      <div class="deck-pick-name">प्रेज़ेंटेशन पूर्ण! — Animated Thank You Message</div>
+    </button>
+  `);
+  grid.innerHTML = items.join("");
 }
 
-function renderExplainerCard() {
-  const wrap = document.getElementById("explainerWrap");
-  wrap.classList.toggle("show", state.cardVisible);
+function renderExplainerCard(animDir) {
+  const isFinale = state.cardIndex >= EXPLAINER_CARDS.length;
+  const normalView = document.getElementById("cardNormalView");
+  const finaleView = document.getElementById("cardFinaleView");
+  const focusTag = document.getElementById("radarFocusTag");
 
-  const c = EXPLAINER_CARDS[state.cardIndex] || EXPLAINER_CARDS[0];
-  document.getElementById("expStepBadge").textContent = `CARD ${state.cardIndex + 1} / ${EXPLAINER_CARDS.length}`;
-  document.getElementById("expCat").textContent = c.cat;
-  document.getElementById("expTitle").textContent = c.title;
-  document.getElementById("expSub").textContent = c.sub;
-
-  const fEl = document.getElementById("expFormula");
-  fEl.textContent = c.formula || "";
-  fEl.classList.toggle("show", !!c.formula);
-
-  const flowEl = document.getElementById("expFlow");
-  if (c.flow && c.flow.length) {
-    flowEl.innerHTML = c.flow.map((n, i) =>
-      `<span class="flow-node">${n}</span>${i < c.flow.length - 1 ? '<span class="flow-arrow">→</span>' : ""}`
-    ).join("");
-    flowEl.classList.add("show");
-  } else {
-    flowEl.classList.remove("show");
+  explainerCard.classList.remove("card-anim-next", "card-anim-prev");
+  if (animDir === "next" || animDir === "prev") {
+    void explainerCard.offsetWidth;
+    explainerCard.classList.add(animDir === "next" ? "card-anim-next" : "card-anim-prev");
   }
 
-  document.getElementById("expPoints").innerHTML = c.points.map(p =>
-    `<li><span class="pt-dot"></span><span>${p}</span></li>`
-  ).join("");
+  if (isFinale) {
+    normalView.style.display = "none";
+    finaleView.classList.add("show");
+    focusTag.classList.remove("show");
+    document.getElementById("dockCounter").textContent = "DONE";
+  } else {
+    normalView.style.display = "block";
+    finaleView.classList.remove("show");
 
-  document.getElementById("expDots").innerHTML = EXPLAINER_CARDS.map((_, i) =>
+    const c = EXPLAINER_CARDS[state.cardIndex];
+    document.getElementById("expStepBadge").textContent = `कार्ड ${state.cardIndex + 1} / ${EXPLAINER_CARDS.length}`;
+    document.getElementById("expCat").textContent = c.cat;
+    document.getElementById("expTitle").textContent = c.title;
+    document.getElementById("expSub").textContent = c.sub;
+
+    const fEl = document.getElementById("expFormula");
+    fEl.textContent = c.formula || "";
+    fEl.classList.toggle("show", !!c.formula);
+
+    document.getElementById("expPoints").innerHTML = c.points.map(p =>
+      `<li><span class="pt-dot"></span><span>${p}</span></li>`
+    ).join("");
+
+    focusTag.textContent = c.focusTag || "";
+    focusTag.classList.toggle("show", state.scanMode === 180 && state.cardsVisible && !!c.focusTag);
+    document.getElementById("dockCounter").textContent = `${state.cardIndex + 1}/${EXPLAINER_CARDS.length}`;
+  }
+
+  const totalSlots = EXPLAINER_CARDS.length + 1;
+  document.getElementById("expDots").innerHTML = Array.from({ length: totalSlots }, (_, i) =>
     `<span class="${i === state.cardIndex ? "active" : ""}"></span>`
   ).join("");
-
-  const focusTag = document.getElementById("radarFocusTag");
-  focusTag.textContent = c.focusTag || "";
-  focusTag.classList.toggle("show", state.cardVisible && !!c.focusTag);
-
-  document.getElementById("dockCounter").textContent = `${state.cardIndex + 1} / ${EXPLAINER_CARDS.length}`;
-  const cardBtn = document.getElementById("dockCardToggle");
-  cardBtn.textContent = state.cardVisible ? "Card ON" : "Card OFF";
-  cardBtn.classList.toggle("primary", state.cardVisible);
-
-  // Update active state inside deck picker
-  document.querySelectorAll(".deck-pick-btn").forEach((el, idx) => {
-    el.classList.toggle("active", idx === state.cardIndex);
-  });
+  document.querySelectorAll(".deck-pick-btn").forEach((el, idx) => el.classList.toggle("active", idx === state.cardIndex));
 }
 
 function stepCard(delta) {
-  state.cardVisible = true;
-  state.cardIndex = (state.cardIndex + delta + EXPLAINER_CARDS.length) % EXPLAINER_CARDS.length;
-  renderExplainerCard();
+  const total = EXPLAINER_CARDS.length + 1;
+  state.cardIndex = (state.cardIndex + delta + total) % total;
+  renderExplainerCard(delta > 0 ? "next" : "prev");
   pushStateToNativeHost(true);
 }
 
 function selectCard(idx) {
-  state.cardIndex = Math.max(0, Math.min(EXPLAINER_CARDS.length - 1, idx));
-  state.cardVisible = true;
-  closeModals();
-  renderExplainerCard();
+  const prev = state.cardIndex;
+  state.cardIndex = Math.max(0, Math.min(EXPLAINER_CARDS.length, idx));
+  state.scanMode = 180;
+  state.cardsVisible = true;
+  closeModals(true);
+  applyLayoutMode();
+  renderExplainerCard(state.cardIndex >= prev ? "next" : "prev");
   pushStateToNativeHost(true);
 }
 
-function toggleExplainerCard() {
-  state.cardVisible = !state.cardVisible;
-  renderExplainerCard();
-  pushStateToNativeHost(true);
-}
-
-/* ==================== LIVE NEON LASER POINTER (HOST → WIRELESS) ==================== */
+/* ==================== LIVE NEON LASER POINTER ==================== */
 function toggleLaserMode() {
   state.laserMode = !state.laserMode;
   laserCapture.classList.toggle("active", state.laserMode);
@@ -1563,39 +2249,37 @@ function toggleLaserMode() {
     updateLaserDot(false, 0.5, 0.5);
     pushStateToNativeHost(true);
   } else {
-    showToast("Laser Pointer Active — Touch & Drag");
+    showToast("Laser Active — Touch & Drag");
   }
 }
 
 function setupLaserPointer() {
-  const handlePoint = (clientX, clientY, active) => {
-    const nx = Math.max(0.02, Math.min(0.98, clientX / window.innerWidth));
-    const ny = Math.max(0.02, Math.min(0.96, clientY / window.innerHeight));
+  const move = (x, y, active) => {
+    const nx = Math.max(0.02, Math.min(0.98, x / window.innerWidth));
+    const ny = Math.max(0.02, Math.min(0.95, y / window.innerHeight));
     state.laserActive = active;
-    state.laserX = nx;
-    state.laserY = ny;
+    state.laserX = nx; state.laserY = ny;
     updateLaserDot(active, nx, ny);
     pushStateToNativeHost(false);
   };
-
   laserCapture.addEventListener("pointerdown", e => {
     e.preventDefault();
     laserCapture.setPointerCapture(e.pointerId);
-    handlePoint(e.clientX, e.clientY, true);
+    move(e.clientX, e.clientY, true);
   });
   laserCapture.addEventListener("pointermove", e => {
     if (!state.laserActive) return;
     e.preventDefault();
-    handlePoint(e.clientX, e.clientY, true);
+    move(e.clientX, e.clientY, true);
   });
-  const endLaser = () => {
+  const end = () => {
     if (!state.laserActive) return;
     state.laserActive = false;
     updateLaserDot(false, state.laserX, state.laserY);
     pushStateToNativeHost(true);
   };
-  laserCapture.addEventListener("pointerup", endLaser);
-  laserCapture.addEventListener("pointercancel", endLaser);
+  laserCapture.addEventListener("pointerup", end);
+  laserCapture.addEventListener("pointercancel", end);
 }
 
 function updateLaserDot(active, nx, ny) {
@@ -1606,7 +2290,35 @@ function updateLaserDot(active, nx, ny) {
   }
 }
 
-/* ==================== DRAWER, SWIPE, MODALS & SCROLL MIRROR ==================== */
+/* ==================== SWIPE GESTURES ==================== */
+function setupSwipeGestures() {
+  let sx = 0, sy = 0;
+  document.addEventListener("touchstart", e => {
+    if ((IS_WIRELESS_CLIENT && state.remoteLocked) || state.laserMode || state.hostSelfLocked) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if ((IS_WIRELESS_CLIENT && state.remoteLocked) || state.laserMode || state.hostSelfLocked) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = Math.abs(e.changedTouches[0].clientY - sy);
+    if (sx < 32 && dx > 60 && dy < 55 && !state.drawerOpen) openDrawer();
+    else if (state.drawerOpen && dx < -60 && dy < 55) closeDrawer();
+  }, { passive: true });
+
+  let cx = 0, cy = 0;
+  explainerCard.addEventListener("touchstart", e => {
+    if ((IS_WIRELESS_CLIENT && state.remoteLocked) || state.hostSelfLocked) return;
+    cx = e.touches[0].clientX; cy = e.touches[0].clientY;
+  }, { passive: true });
+  explainerCard.addEventListener("touchend", e => {
+    if ((IS_WIRELESS_CLIENT && state.remoteLocked) || state.hostSelfLocked) return;
+    const dx = e.changedTouches[0].clientX - cx;
+    const dy = Math.abs(e.changedTouches[0].clientY - cy);
+    if (Math.abs(dx) > 52 && dy < 45 && cx > 34) stepCard(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+
+/* ==================== DRAWER, MODALS, TEAM & SETTINGS ==================== */
 function openDrawer() {
   state.drawerOpen = true;
   document.getElementById("drawer").classList.add("open");
@@ -1627,49 +2339,67 @@ function openModal(id) {
   if (el) el.classList.add("open");
   pushStateToNativeHost(true);
 }
+function openSettingsTab(tab) {
+  switchSettingsTab(tab, true);
+  openModal("settingsModal");
+}
+function switchSettingsTab(tab, silent) {
+  state.settingsTab = tab;
+  ["controls", "team", "info"].forEach(k => {
+    const cap = k.charAt(0).toUpperCase() + k.slice(1);
+    document.getElementById("tabBtn" + cap).classList.toggle("active", k === tab);
+    document.getElementById("pane" + cap).classList.toggle("active", k === tab);
+  });
+  if (!silent) pushStateToNativeHost(true);
+}
 function closeModals(silent) {
   state.activeModal = "";
   document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
   if (!silent) pushStateToNativeHost(true);
 }
-function backdropClose(e, id) {
-  if (e.target.id === id) closeModals();
+function backdropClose(e, id) { if (e.target.id === id) closeModals(); }
+
+function renderMembers() {
+  const list = document.getElementById("memberList");
+  document.getElementById("tabBtnTeam").textContent = `Team (${state.members.length})`;
+  list.innerHTML = state.members.map((m, idx) => `
+    <div class="member-card ${m.lead ? "lead" : ""}">
+      <div>
+        <div class="member-name">${idx + 1}. ${escapeHtml(m.name)}</div>
+        <div class="member-role">${escapeHtml(m.role)}</div>
+      </div>
+      ${m.lead ? '<span class="exp-step-badge">LEAD</span>' : `<button class="member-del" onclick="removeTeamMember(${idx})">Remove</button>`}
+    </div>
+  `).join("");
 }
 
-function setupSwipeDrawer() {
-  let sx = 0, sy = 0;
-  document.addEventListener("touchstart", e => {
-    if (IS_WIRELESS_CLIENT && state.viewLocked) return;
-    if (state.laserMode) return;
-    sx = e.touches[0].clientX;
-    sy = e.touches[0].clientY;
-  }, { passive: true });
-  document.addEventListener("touchend", e => {
-    if (IS_WIRELESS_CLIENT && state.viewLocked) return;
-    if (state.laserMode) return;
-    const dx = e.changedTouches[0].clientX - sx;
-    const dy = Math.abs(e.changedTouches[0].clientY - sy);
-    if (sx < 34 && dx > 65 && dy < 60 && !state.drawerOpen) openDrawer();
-    else if (state.drawerOpen && dx < -65 && dy < 60) closeDrawer();
-  }, { passive: true });
+function addTeamMember() {
+  const nEl = document.getElementById("newMemberName");
+  const rEl = document.getElementById("newMemberRole");
+  const name = nEl.value.trim();
+  const role = rEl.value.trim() || "Team Member";
+  if (!name) { showToast("Enter member name"); return; }
+  state.members.push({ name, role });
+  nEl.value = ""; rEl.value = "";
+  saveMembers();
+  renderMembers();
+  showToast(`Added ${name}`);
+  pushStateToNativeHost(true);
 }
 
-function setupScrollMirror() {
-  if (IS_WIRELESS_CLIENT) return;
-  let scrollTimer = null;
-  window.addEventListener("scroll", () => {
-    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    state.scrollRatio = Math.max(0, Math.min(1, window.scrollY / maxS));
-    if (!scrollTimer) {
-      scrollTimer = setTimeout(() => {
-        scrollTimer = null;
-        pushStateToNativeHost(false);
-      }, 90);
-    }
-  }, { passive: true });
+function removeTeamMember(idx) {
+  if (idx <= 0 || idx >= state.members.length) return;
+  state.members.splice(idx, 1);
+  saveMembers();
+  renderMembers();
+  pushStateToNativeHost(true);
 }
 
-/* ==================== CONTROLS & SETTINGS ==================== */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ==================== CONTROLS ==================== */
 function toggleSimulate() {
   state.simulating = !state.simulating;
   document.getElementById("btnSim").classList.toggle("on", state.simulating);
@@ -1677,57 +2407,45 @@ function toggleSimulate() {
   showToast(state.simulating ? "Simulation ON" : "Simulation OFF");
   pushStateToNativeHost(true);
 }
-
 function togglePause() {
   state.paused = !state.paused;
   document.getElementById("btnPause").classList.toggle("on", state.paused);
   showToast(state.paused ? "Radar Paused" : "Radar Resumed");
   pushStateToNativeHost(true);
 }
-
+function toggleAlertDemo() {
+  state.alertDemo = !state.alertDemo;
+  document.getElementById("btnAlertTest").classList.toggle("on", state.alertDemo);
+  if (state.alertDemo && state.voiceEnabled) speakOffline(buildVoiceText(16, 88));
+  showToast(state.alertDemo ? "Alert Mode Demo ON" : "Alert Mode Demo OFF");
+  pushStateToNativeHost(true);
+}
 function clearRadarTargets() {
   state.targets = [];
   state.medianBuf = [];
+  state.alertDemo = false;
+  document.getElementById("btnAlertTest").classList.remove("on");
   showToast("Radar Screen Cleared");
   pushStateToNativeHost(true);
 }
-
 function setTheme(name) {
   state.theme = name;
   document.body.setAttribute("data-theme", name);
   document.querySelectorAll(".theme-pill").forEach(b => b.classList.toggle("active", b.dataset.t === name));
   pushStateToNativeHost(true);
 }
-
-function setThreshold(val) {
-  state.threshold = Number(val) || 25;
-  document.getElementById("lblThreshold").textContent = `${state.threshold} cm`;
-  document.getElementById("metaAlertLimit").textContent = `≤ ${state.threshold} cm`;
-  pushStateToNativeHost(true);
-}
-
-function setCustomVoice(val) {
-  state.customVoice = val;
-  pushStateToNativeHost(false);
-}
-
-function setVoiceTone(val) {
-  state.voiceTone = val;
-  pushStateToNativeHost(true);
-}
-
+function setCustomVoice(val) { state.customVoice = val; pushStateToNativeHost(false); }
+function setVoiceTone(val) { state.voiceTone = val; pushStateToNativeHost(true); }
 function setCooldown(val) {
   state.voiceCooldown = Number(val) || 4;
   document.getElementById("lblCooldown").textContent = `${state.voiceCooldown}s`;
   pushStateToNativeHost(true);
 }
-
 function testAiVoice() {
   const msg = buildVoiceText(18, 90);
   speakOffline(msg);
   showToast(`Speaking: "${msg}"`);
 }
-
 function toggleLocalAudio(kind) {
   if (kind === "voice") {
     state.voiceEnabled = !state.voiceEnabled;
@@ -1737,14 +2455,6 @@ function toggleLocalAudio(kind) {
     document.getElementById("swBuzzer").classList.toggle("on", state.buzzerEnabled);
   }
 }
-
-function toggleWirelessLock() {
-  state.viewLocked = !state.viewLocked;
-  document.body.classList.toggle("view-locked", state.viewLocked);
-  document.getElementById("wirelessLockBtn").textContent = state.viewLocked ? "LOCKED" : "UNLOCKED";
-  showToast(state.viewLocked ? "Display Locked to Host" : "Display Unlocked");
-}
-
 function renderLogs() {
   const box = document.getElementById("logList");
   document.getElementById("logCountBadge").textContent = String(state.logs.length);
@@ -1759,103 +2469,80 @@ function renderLogs() {
     </div>
   `).join("");
 }
-
-function clearLogs() {
-  state.logs = [];
-  renderLogs();
-  pushStateToNativeHost(true);
-}
+function clearLogs() { state.logs = []; renderLogs(); pushStateToNativeHost(true); }
 
 /* ==================== NATIVE ANDROID BRIDGE & WIRELESS SYNC ==================== */
 function triggerUsbConnect() {
-  if (IS_NATIVE_HOST) {
-    window.AndroidBridge.connectUsb();
-    showToast("Scanning USB OTG...");
-  } else {
-    showToast("USB OTG works in Android APK (Host)");
-  }
+  if (IS_NATIVE_HOST) { window.AndroidBridge.connectUsb(); showToast("Scanning USB OTG..."); }
+  else showToast("USB OTG works in Android APK");
 }
-
 function toggleHostServer() {
-  if (!IS_NATIVE_HOST) return;
-  const json = state.serverRunning ? window.AndroidBridge.stopServer() : window.AndroidBridge.startServer();
-  applyServerInfoJson(json);
+  if (!IS_NATIVE_HOST) { showToast("Server runs in Android APK"); return; }
+  applyServerInfoJson(state.serverRunning ? window.AndroidBridge.stopServer() : window.AndroidBridge.startServer());
 }
-
 function refreshServerInfo() {
-  if (!IS_NATIVE_HOST) return;
-  try {
-    applyServerInfoJson(window.AndroidBridge.getServerInfo());
-  } catch (_) {}
+  if (!IS_NATIVE_HOST) { showToast("Auto-detects IP in Android APK"); return; }
+  try { applyServerInfoJson(window.AndroidBridge.getServerInfo()); } catch (_) {}
 }
-
 function applyServerInfoJson(jsonStr) {
   try {
     const info = JSON.parse(jsonStr);
     state.serverRunning = !!info.running;
-    state.serverUrl = info.url || "http://192.168.43.1:8080";
+    state.hostIp = info.ip || "192.168.43.1";
+    state.hostName = info.hostName || "Host";
+    state.serverUrl = info.url || `http://${state.hostIp}:8080`;
     state.clients = info.clients || 0;
     document.getElementById("serverUrlText").textContent = state.serverUrl;
-    document.getElementById("serverStateBadge").textContent = state.serverRunning ? "RUNNING" : "STOPPED";
+    document.getElementById("serverStateBadge").textContent = state.serverRunning ? "LIVE :8080" : "STOPPED";
     const btn = document.getElementById("btnServerToggle");
-    btn.textContent = state.serverRunning ? "Server ON" : "Server OFF";
+    btn.textContent = state.serverRunning ? "Host ON" : "Host OFF";
     btn.classList.toggle("on", state.serverRunning);
-    document.getElementById("clientCountTag").textContent = `• ${state.clients} WIRELESS`;
+    updateHostBadge();
   } catch (_) {}
 }
-
 function copyServerUrl() {
-  const url = state.serverUrl;
-  if (IS_NATIVE_HOST && window.AndroidBridge.copyToClipboard) {
-    window.AndroidBridge.copyToClipboard(url);
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).catch(() => {});
-  }
+  if (IS_NATIVE_HOST && window.AndroidBridge.copyToClipboard) window.AndroidBridge.copyToClipboard(state.serverUrl);
+  else if (navigator.clipboard) navigator.clipboard.writeText(state.serverUrl).catch(() => {});
   showToast("Wireless Link Copied!");
 }
 
-// Host pushes full compact mirror snapshot to Kotlin HTTP Server
 function pushStateToNativeHost(force) {
   if (!IS_NATIVE_HOST) return;
   const now = performance.now();
   if (!force && now - lastHostPushTime < 55) return;
   lastHostPushTime = now;
 
-  // Compact targets so JSON stays tiny (< 1.2 KB) for zero-lag Wi-Fi sync
-  const compactTargets = state.targets.map(t => ({
-    a: Math.round(t.angle),
-    d: Math.round(t.dist),
-    b: Number(t.blink.toFixed(2)),
-    r: t.isDanger ? 1 : 0
-  }));
-
   const snapshot = {
+    sm: state.scanMode,
+    cv: state.cardsVisible,
+    mr: state.maxRange,
+    dm: state.dotMode,
     a: Math.round(state.angle),
     d: Math.round(state.dist),
     sim: state.simulating,
     pause: state.paused,
+    ad: state.alertDemo,
     th: state.threshold,
     theme: state.theme,
     ci: state.cardIndex,
-    cv: state.cardVisible,
-    mod: state.activeModal,
+    mod: state.activeModal === "lockModal" ? "" : state.activeModal,
+    stab: state.settingsTab,
     drw: state.drawerOpen,
-    scr: Number(state.scrollRatio.toFixed(3)),
+    rl: state.remoteLocked,
+    sc: state.standbyCurtain,
     la: state.laserActive,
     lx: Number(state.laserX.toFixed(3)),
     ly: Number(state.laserY.toFixed(3)),
     cvTxt: state.customVoice,
     vt: state.voiceTone,
     vc: state.voiceCooldown,
-    tgts: compactTargets,
-    logs: state.logs.slice(0, 12)
+    tgts: state.targets.map(t => ({ a: Math.round(t.angle), d: Math.round(t.dist), b: Number(t.blink.toFixed(2)), r: t.isDanger ? 1 : 0 })),
+    logs: state.logs.slice(0, 12),
+    mem: state.members
   };
-  try {
-    window.AndroidBridge.pushHostState(JSON.stringify(snapshot));
-  } catch (_) {}
+  try { window.AndroidBridge.pushHostState(JSON.stringify(snapshot)); } catch (_) {}
 }
 
-// Wireless Display (Phone 2) smooth non-overlapping poll loop (~65ms)
 function startWirelessPolling() {
   const poll = async () => {
     if (!wirelessPollBusy) {
@@ -1863,12 +2550,12 @@ function startWirelessPolling() {
       try {
         const res = await fetch("/api/state", { cache: "no-store" });
         if (res.ok) {
-          const data = await res.json();
           state.wirelessConnected = true;
-          applyWirelessSnapshot(data);
+          applyWirelessSnapshot(await res.json());
         }
       } catch (_) {
         state.wirelessConnected = false;
+        updateHostBadge();
       } finally {
         wirelessPollBusy = false;
       }
@@ -1879,120 +2566,108 @@ function startWirelessPolling() {
 }
 
 function applyWirelessSnapshot(data) {
-  const host = data.host || {};
+  const h = data.host || {};
   const now = performance.now();
 
-  document.getElementById("clientCountTag").textContent = `• ${data.clients || 1} LINKED`;
-  document.getElementById("wirelessStatusText").textContent =
-    data.usbConnected ? "MIRROR LIVE • ARDUINO USB ACTIVE" :
-    (host.sim ? "MIRROR LIVE • HOST SIMULATE" : "WIRELESS MIRROR LIVE • FOLLOWING HOST");
+  if (data.hostName) state.hostName = data.hostName;
+  if (data.hostIp) state.hostIp = data.hostIp;
+  state.clients = data.clients || 1;
 
-  if (typeof host.a === "number") state.angle = host.a;
-  if (typeof host.d === "number") state.dist = host.d;
-  if (typeof host.th === "number" && host.th !== state.threshold) {
-    state.threshold = host.th;
-    document.getElementById("lblThreshold").textContent = `${state.threshold} cm`;
-    document.getElementById("metaAlertLimit").textContent = `≤ ${state.threshold} cm`;
-    document.getElementById("rngThreshold").value = state.threshold;
+  let layoutChanged = false;
+  if ((h.sm === 180 || h.sm === 360) && h.sm !== state.scanMode) { state.scanMode = h.sm; layoutChanged = true; }
+  if (typeof h.cv === "boolean" && h.cv !== state.cardsVisible) { state.cardsVisible = h.cv; layoutChanged = true; }
+  if (layoutChanged) applyLayoutMode();
+
+  if (typeof h.mr === "number" && h.mr !== state.maxRange) { state.maxRange = h.mr; applyRangeUi(); }
+  if (h.dm && h.dm !== state.dotMode) { state.dotMode = h.dm; applyDotModeUi(); }
+  if (typeof h.a === "number") state.angle = h.a;
+  if (typeof h.d === "number") state.dist = h.d;
+  if (typeof h.ad === "boolean") state.alertDemo = h.ad;
+  if (typeof h.th === "number" && h.th !== state.threshold) setThreshold(h.th);
+
+  // Remote Lock & Standby Curtain controlled by Live Host!
+  const newRemoteLock = typeof h.rl === "boolean" ? h.rl : true;
+  if (newRemoteLock !== state.remoteLocked) {
+    state.remoteLocked = newRemoteLock;
+    document.body.classList.toggle("remote-locked", state.remoteLocked);
+  }
+  const newStandby = !!h.sc;
+  if (newStandby !== state.standbyCurtain) {
+    state.standbyCurtain = newStandby;
+    document.getElementById("standbyCurtain").classList.toggle("show", state.standbyCurtain);
+  }
+  updateHostBadge();
+
+  if (Array.isArray(h.tgts)) {
+    state.targets = h.tgts.map(t => ({ angle: t.a, dist: t.d, lastSeen: now, blink: t.b || 0.3, isDanger: !!t.r }));
   }
 
-  // Mirror clustered radar targets directly (single crisp point per object!)
-  if (Array.isArray(host.tgts)) {
-    state.targets = host.tgts.map(t => ({
-      angle: t.a,
-      dist: t.d,
-      lastSeen: now,
-      blink: t.b || 0.3,
-      isDanger: !!t.r
-    }));
-  }
-
-  // Mirror Theme
-  if (host.theme && host.theme !== state.theme) {
-    state.theme = host.theme;
+  if (h.theme && h.theme !== state.theme) {
+    state.theme = h.theme;
     document.body.setAttribute("data-theme", state.theme);
     document.querySelectorAll(".theme-pill").forEach(b => b.classList.toggle("active", b.dataset.t === state.theme));
   }
 
-  // Mirror Explainer Card (12 Slides!)
-  const newCi = typeof host.ci === "number" ? host.ci : 0;
-  const newCv = typeof host.cv === "boolean" ? host.cv : true;
-  if (newCi !== state.cardIndex || newCv !== state.cardVisible) {
-    state.cardIndex = newCi;
-    state.cardVisible = newCv;
-    renderExplainerCard();
+  if (typeof h.ci === "number" && h.ci !== state.cardIndex) {
+    const dir = h.ci > state.cardIndex ? "next" : "prev";
+    state.cardIndex = h.ci;
+    renderExplainerCard(dir);
   }
 
-  // Mirror Drawer & Modals live when View-Locked
-  if (state.viewLocked) {
-    const drw = !!host.drw;
+  if (state.remoteLocked) {
+    const drw = !!h.drw;
     if (drw !== state.drawerOpen) {
       state.drawerOpen = drw;
       document.getElementById("drawer").classList.toggle("open", drw);
       document.getElementById("drawerBackdrop").classList.toggle("open", drw);
     }
-
-    const mod = host.mod || "";
+    const mod = h.mod || "";
     if (mod !== state.activeModal) {
       state.activeModal = mod;
       document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.toggle("open", m.id === mod));
     }
-
-    // Mirror Smooth Scroll Position
-    if (typeof host.scr === "number" && !state.activeModal && !state.drawerOpen) {
-      const maxS = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const targetY = Math.round(host.scr * maxS);
-      if (Math.abs(window.scrollY - targetY) > 12) {
-        window.scrollTo({ top: targetY, behavior: "smooth" });
-      }
-    }
+    if (h.stab && h.stab !== state.settingsTab) switchSettingsTab(h.stab, true);
   }
 
-  // Mirror Neon Laser Pointer!
-  updateLaserDot(!!host.la, host.lx ?? 0.5, host.ly ?? 0.5);
+  updateLaserDot(!!h.la, h.lx ?? 0.5, h.ly ?? 0.5);
 
-  // Mirror Voice Config & Trigger Local Audio only if enabled on Phone 2
-  if (typeof host.cvTxt === "string") state.customVoice = host.cvTxt;
-  if (host.vt) state.voiceTone = host.vt;
-  if (host.vc) state.voiceCooldown = host.vc;
+  if (typeof h.cvTxt === "string") state.customVoice = h.cvTxt;
+  if (h.vt) state.voiceTone = h.vt;
+  if (h.vc) state.voiceCooldown = h.vc;
 
   const dangerTgt = state.targets.find(t => t.isDanger);
-  if (dangerTgt) {
-    handleDangerAlert(dangerTgt.angle, dangerTgt.dist, now);
-  }
+  if (dangerTgt) handleDangerAlert(dangerTgt.angle, dangerTgt.dist, now);
 
-  // Mirror Intruder Black-Box Logs
-  if (Array.isArray(host.logs) && host.logs.length !== state.logs.length) {
-    state.logs = host.logs;
+  if (Array.isArray(h.logs) && h.logs.length !== state.logs.length) {
+    state.logs = h.logs;
     renderLogs();
+  }
+  if (Array.isArray(h.mem) && h.mem.length !== state.members.length) {
+    state.members = h.mem;
+    renderMembers();
   }
 }
 
-/* ==================== CALLBACKS FROM KOTLIN (MainActivity.kt) ==================== */
+/* ==================== CALLBACKS FROM KOTLIN ==================== */
 window.onNativeRadarData = function(angle, dist) {
-  if (state.simulating) return; // Keep simulation undisturbed if active
+  if (state.simulating) return;
   ingestRadarSample(angle, dist);
 };
-
 window.onNativeUsbStatus = function(connected, label) {
   state.usbConnected = !!connected;
   state.usbLabel = label || (connected ? "Connected" : "Idle");
   document.getElementById("usbChip").textContent = connected ? "USB ACTIVE" : "USB IDLE";
   document.getElementById("btnUsb").classList.toggle("on", connected);
 };
+window.onNativeServerStatus = function(jsonStr) { applyServerInfoJson(jsonStr); };
 
-window.onNativeServerStatus = function(jsonStr) {
-  applyServerInfoJson(jsonStr);
-};
-
-/* ==================== TOAST HELPER ==================== */
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
 }
 
 initApp();
